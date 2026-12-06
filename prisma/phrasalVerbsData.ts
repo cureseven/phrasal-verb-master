@@ -1238,4 +1238,9 @@ export const phrasalVerbsData: PhrasalVerbSeed[] = [
     { en: "Everyone laughed at the comedian's jokes.", ja: 'みんながそのコメディアンの冗談に笑った。' },
     { en: 'She laughed at the idea that she might fail.', ja: '彼女は自分が失敗するかもしれないという考えを一笑に付した。' },
   ] },
+  { verb: 'yell', particle: 'at', meaningJa: '（怒って）〜を怒鳴りつける、〜に向かって大声を出す', examples: [
+    { en: 'My boss yelled at me for being late.', ja: '遅刻して上司に怒鳴られた。' },
+    { en: "Please stop yelling at the kids; they didn't mean it.", ja: '子どもたちを怒鳴るのはやめて。わざとじゃないんだから。' },
+    { en: 'He yelled at us to be quiet during the movie.', ja: '彼は映画の間、私たちに静かにしろと怒鳴った。' },
+  ] },
 ];

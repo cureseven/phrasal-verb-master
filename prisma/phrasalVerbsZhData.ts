@@ -1235,4 +1235,9 @@ export const phrasalVerbsZhData: PhrasalVerbZhSeed[] = [
     "大家都被那个喜剧演员的笑话逗笑了。",
     "她对自己可能失败的想法一笑置之。",
   ] },
+  { verb: "yell", particle: "at", meaning: "（生气地）冲……吼，对……大喊", examples: [
+    "我因为迟到被老板吼了一顿。",
+    "别再冲孩子们吼了，他们不是故意的。",
+    "看电影时，他冲我们大喊让我们安静。",
+  ] },
 ];
