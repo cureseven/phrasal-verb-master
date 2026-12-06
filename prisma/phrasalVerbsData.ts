@@ -1217,4 +1217,25 @@ export const phrasalVerbsData: PhrasalVerbSeed[] = [
     { en: "Don't walk away while I'm talking to you.", ja: '話している最中に立ち去らないで。' },
     { en: 'It was hard to walk away from such a good job.', ja: 'あんなに良い仕事から手を引くのはつらかった。' },
   ] },
+  // 2026-12-05 追加: 会話で分からなかった表現（yell at 関連）
+  { verb: 'yell', particle: 'out', meaningJa: '大声で叫ぶ、大声で言う', examples: [
+    { en: 'He yelled out my name from across the room.', ja: '彼は部屋の向こうから大声で私の名前を呼んだ。' },
+    { en: 'Someone in the crowd yelled out the answer.', ja: '群衆の中の誰かが大声で答えを言った。' },
+    { en: 'She yelled out in pain when she hit her toe.', ja: '彼女はつま先をぶつけて、痛みで大声を上げた。' },
+  ] },
+  { verb: 'yell', particle: 'for', meaningJa: '大声で〜を呼ぶ、大声で〜を求める', examples: [
+    { en: 'She yelled for help when the boat started sinking.', ja: 'ボートが沈み始めたとき、彼女は大声で助けを求めた。' },
+    { en: 'The kids yelled for their mom from the backyard.', ja: '子どもたちは裏庭から大声で母親を呼んだ。' },
+    { en: 'The fans yelled for one more song.', ja: 'ファンはもう一曲を大声で求めた。' },
+  ] },
+  { verb: 'shout', particle: 'at', meaningJa: '（怒って）〜を怒鳴りつける、〜に向かって叫ぶ', examples: [
+    { en: "Please don't shout at me; I'm doing my best.", ja: '怒鳴らないで。私は精一杯やっているんだから。' },
+    { en: 'The coach shouted at the players to run faster.', ja: 'コーチは選手たちに、もっと速く走れと怒鳴った。' },
+    { en: 'He shouted at the driver who cut in front of him.', ja: '彼は前に割り込んできた運転手に怒鳴った。' },
+  ] },
+  { verb: 'laugh', particle: 'at', meaningJa: '〜をあざ笑う、〜を見て（聞いて）笑う、〜を一笑に付す', examples: [
+    { en: 'The other kids laughed at him because of his accent.', ja: 'ほかの子たちは彼のなまりをあざ笑った。' },
+    { en: "Everyone laughed at the comedian's jokes.", ja: 'みんながそのコメディアンの冗談に笑った。' },
+    { en: 'She laughed at the idea that she might fail.', ja: '彼女は自分が失敗するかもしれないという考えを一笑に付した。' },
+  ] },
 ];
