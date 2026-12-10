@@ -20,6 +20,9 @@ export const zh: Dictionary = {
     closeMenu: '关闭菜单',
     language: '语言',
   },
+  footer: {
+    privacy: '隐私政策',
+  },
   home: {
     signupCta: '免费注册',
     benefitsTitle: '注册后可以使用的功能',
@@ -53,6 +56,7 @@ export const zh: Dictionary = {
     signupFailed: '注册失败。',
     haveAccount: '已有账号？',
     loginLink: '登录',
+    privacyNotice: { before: '关于个人信息的处理，请参阅', link: '隐私政策', after: '。' },
   },
   mypage: {
     title: '个人主页',
