@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Geist, Geist_Mono } from "next/font/google";
 import "../../globals.css";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { I18nProvider } from "@/i18n/I18nContext";
 import { HTML_LANG, isLocale, LOCALES } from "@/i18n/config";
@@ -56,6 +57,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           <AuthProvider>
             <Header />
             {children}
+            <Footer />
           </AuthProvider>
         </I18nProvider>
       </body>

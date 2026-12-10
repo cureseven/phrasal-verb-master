@@ -69,6 +69,14 @@ export default function SignupPage() {
             />
           </label>
 
+          <p className="text-xs text-gray-500">
+            {t.auth.privacyNotice.before}
+            <Link href={href('/privacy')} className="text-indigo-600 underline">
+              {t.auth.privacyNotice.link}
+            </Link>
+            {t.auth.privacyNotice.after}
+          </p>
+
           {error && <p className="text-sm text-red-600">{error}</p>}
 
           <button

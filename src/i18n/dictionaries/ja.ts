@@ -18,6 +18,9 @@ export const ja = {
     closeMenu: 'メニューを閉じる',
     language: '言語',
   },
+  footer: {
+    privacy: 'プライバシーポリシー',
+  },
   home: {
     signupCta: '無料で新規登録する',
     benefitsTitle: '会員登録するとできること',
@@ -51,6 +54,7 @@ export const ja = {
     signupFailed: 'サインアップに失敗しました。',
     haveAccount: 'アカウントをお持ちの方は',
     loginLink: 'ログイン',
+    privacyNotice: { before: '個人情報の取り扱いについては、', link: 'プライバシーポリシー', after: 'をご覧ください。' },
   },
   mypage: {
     title: 'マイページ',
