@@ -7,6 +7,10 @@ import { Header } from "@/components/Header";
 import { I18nProvider } from "@/i18n/I18nContext";
 import { HTML_LANG, isLocale, LOCALES } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
+import { GoogleAnalytics } from "@next/third-parties/google";
+
+// GA4の計測ID。HTMLに埋め込まれて誰でも見られる値なので秘密情報ではない。cureseven.tokyo の全サイトで共通のプロパティ。
+const GA_MEASUREMENT_ID = "G-FY02J7EP4Z";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -55,6 +59,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           </AuthProvider>
         </I18nProvider>
       </body>
+      {/* 管理画面は別のレイアウトなので計測しない。プレビューやローカルの閲覧も数えないよう本番だけで読み込む */}
+      {process.env.VERCEL_ENV === "production" && <GoogleAnalytics gaId={GA_MEASUREMENT_ID} />}
     </html>
   );
 }
