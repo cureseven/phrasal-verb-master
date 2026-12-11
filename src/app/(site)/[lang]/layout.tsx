@@ -10,8 +10,8 @@ import { HTML_LANG, isLocale, LOCALES } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { GoogleAnalytics } from "@next/third-parties/google";
 
-// GA4の計測ID。HTMLに埋め込まれて誰でも見られる値なので秘密情報ではない。cureseven.tokyo の全サイトで共通のプロパティ。
-const GA_MEASUREMENT_ID = "G-FY02J7EP4Z";
+// GA4の計測ID（Phrasal Verb Master専用のストリーム）。HTMLに埋め込まれて誰でも見られる値なので秘密情報ではないが、アプリごとにストリームを分けるため環境変数で渡す。
+const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_ID;
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -61,8 +61,10 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           </AuthProvider>
         </I18nProvider>
       </body>
-      {/* 管理画面は別のレイアウトなので計測しない。プレビューやローカルの閲覧も数えないよう本番だけで読み込む */}
-      {process.env.VERCEL_ENV === "production" && <GoogleAnalytics gaId={GA_MEASUREMENT_ID} />}
+      {/* 管理画面は別のレイアウトなので計測しない。プレビューやローカルの閲覧も数えないよう、本番で、かつIDが設定されているときだけ読み込む */}
+      {process.env.VERCEL_ENV === "production" && GA_MEASUREMENT_ID && (
+        <GoogleAnalytics gaId={GA_MEASUREMENT_ID} />
+      )}
     </html>
   );
 }
