@@ -85,6 +85,8 @@ export const ja = {
   },
   list: {
     title: '句動詞一覧',
+    searchPlaceholder: '句動詞・意味で検索',
+    noResults: '当てはまる句動詞はありません。',
     verbAll: '動詞: すべて',
     particleAll: '副詞/前置詞: すべて',
     statusAll: '学習状況: すべて',
