@@ -5,6 +5,8 @@ import { AdminAuthProvider } from '@/contexts/AdminAuthContext';
 export const metadata: Metadata = {
   title: 'Admin | Phrasal Verb Master',
   description: '管理画面',
+  // 管理画面は検索結果に出さない
+  robots: { index: false, follow: false },
 };
 
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
