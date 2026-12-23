@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { RelatedVerbs } from '@/components/RelatedVerbs';
+import { SpeakButton } from '@/components/SpeakButton';
 import { HTML_LANG, isLocale, LOCALES, type Locale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
 import { highlightPhrasalVerb } from '@/lib/highlightPhrasalVerb';
@@ -100,9 +101,12 @@ export default async function VerbDetailPage({ params }: PageProps<'/[lang]/verb
         </Link>
 
         <header className="mt-4 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
-          <h1 className="text-3xl font-bold text-gray-900">
-            {verb.verb} <span className="text-emerald-600">{verb.particle}</span>
-          </h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-3xl font-bold text-gray-900">
+              {verb.verb} <span className="text-emerald-600">{verb.particle}</span>
+            </h1>
+            <SpeakButton text={phrase} size={22} />
+          </div>
           <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-gray-400">
             {t.verbDetail.meaning}
           </p>
@@ -113,9 +117,12 @@ export default async function VerbDetailPage({ params }: PageProps<'/[lang]/verb
           <h2 className="text-lg font-bold text-gray-900">{t.verbDetail.examples}</h2>
           <ol className="mt-4 space-y-4">
             {verb.examples.map((ex) => (
-              <li key={ex.sentenceEn}>
-                <p className="text-gray-800">{highlightPhrasalVerb(ex.sentenceEn, verb.verb, verb.particle)}</p>
-                <p className="mt-1 text-sm text-gray-500">{ex.translation}</p>
+              <li key={ex.sentenceEn} className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-gray-800">{highlightPhrasalVerb(ex.sentenceEn, verb.verb, verb.particle)}</p>
+                  <p className="mt-1 text-sm text-gray-500">{ex.translation}</p>
+                </div>
+                <SpeakButton text={ex.sentenceEn} />
               </li>
             ))}
           </ol>

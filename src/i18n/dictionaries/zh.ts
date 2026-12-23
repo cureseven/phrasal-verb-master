@@ -10,6 +10,8 @@ export const zh: Dictionary = {
     memorized: '记住了',
     reviewNeeded: '没记住',
     count: (n: number) => `${n} 个`,
+    speak: '朗读',
+    stopSpeaking: '停止朗读',
   },
   header: {
     list: '列表',

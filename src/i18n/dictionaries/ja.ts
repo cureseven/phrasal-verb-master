@@ -8,6 +8,8 @@ export const ja = {
     memorized: '覚えた',
     reviewNeeded: '覚えてない',
     count: (n: number) => `${n}件`,
+    speak: '読み上げる',
+    stopSpeaking: '読み上げを停止',
   },
   header: {
     list: '一覧',
