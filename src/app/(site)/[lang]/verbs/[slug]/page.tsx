@@ -1,0 +1,158 @@
+import type { Metadata } from 'next';
+import Image from 'next/image';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { cache } from 'react';
+import { RelatedVerbs } from '@/components/RelatedVerbs';
+import { SpeakButton } from '@/components/SpeakButton';
+import { HTML_LANG, isLocale, LOCALES, type Locale } from '@/i18n/config';
+import { getDictionary } from '@/i18n/dictionaries';
+import { highlightPhrasalVerb } from '@/lib/highlightPhrasalVerb';
+import { SITE_URL } from '@/lib/site';
+import { parseVerbSlug, toVerbSlug } from '@/lib/verbSlug';
+import { VerbsService } from '@/server/services/verbsService';
+
+const verbsService = new VerbsService();
+
+// 検索エンジン向けにHTMLを作っておき、1日ごとに作り直す（「覚えた」の数で選ぶ似た句動詞の並びを更新するため）。
+// 句動詞はDBに直接追加するので、ビルド時には作らず、初めてアクセスされたときに作る。
+export const revalidate = 86400;
+
+export function generateStaticParams() {
+  return [];
+}
+
+// generateMetadata と画面で同じ問い合わせを2回しないよう、1リクエストの中で結果を共有する
+const loadVerbPage = cache(async (lang: Locale, slug: string) => {
+  const parsed = parseVerbSlug(slug);
+  if (!parsed) {
+    return null;
+  }
+  const verb = await verbsService.getByVerbAndParticle(parsed.verb, parsed.particle, lang);
+  if (!verb) {
+    return null;
+  }
+  const [related, illustration] = await Promise.all([
+    verbsService.getDetailRelated(verb, lang, null),
+    verbsService.getIllustration(verb.id),
+  ]);
+  return { verb, related, illustration };
+});
+
+function pathFor(lang: Locale, slug: string) {
+  return `/${lang}/verbs/${slug}`;
+}
+
+export async function generateMetadata({ params }: PageProps<'/[lang]/verbs/[slug]'>): Promise<Metadata> {
+  const { lang, slug } = await params;
+  if (!isLocale(lang)) {
+    return {};
+  }
+  const data = await loadVerbPage(lang, slug);
+  if (!data) {
+    return {};
+  }
+  const { verb, related } = data;
+  const t = getDictionary(lang).verbDetail;
+  const phrase = `${verb.verb} ${verb.particle}`;
+  const relatedNames = [...related.sameParticle.slice(0, 2), ...related.sameVerb.slice(0, 2)].map(
+    (v) => `${v.verb} ${v.particle}`
+  );
+  const title = `${t.title(phrase)} | Phrasal Verb Master`;
+  const description = t.description(phrase, verb.meaning, relatedNames);
+  const canonical = pathFor(lang, toVerbSlug(verb.verb, verb.particle));
+  return {
+    title,
+    description,
+    alternates: {
+      canonical,
+      languages: Object.fromEntries(
+        LOCALES.map((l) => [HTML_LANG[l], pathFor(l, toVerbSlug(verb.verb, verb.particle))])
+      ),
+    },
+    openGraph: { title, description, url: canonical, siteName: 'Phrasal Verb Master', type: 'article' },
+  };
+}
+
+export default async function VerbDetailPage({ params }: PageProps<'/[lang]/verbs/[slug]'>) {
+  const { lang, slug } = await params;
+  if (!isLocale(lang)) {
+    notFound();
+  }
+  const data = await loadVerbPage(lang, slug);
+  if (!data) {
+    notFound();
+  }
+  const { verb, related, illustration } = data;
+  const t = getDictionary(lang);
+  const phrase = `${verb.verb} ${verb.particle}`;
+
+  // 検索結果に「用語とその意味」として出やすくするための構造化データ
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'DefinedTerm',
+    name: phrase,
+    description: verb.meaning,
+    inLanguage: 'en',
+    url: `${SITE_URL}${pathFor(lang, toVerbSlug(verb.verb, verb.particle))}`,
+  };
+
+  return (
+    <main className="flex-1 bg-gray-50 px-4 py-8 sm:py-10">
+      <article className="mx-auto w-full max-w-4xl">
+        <Link href={`/${lang}/list`} className="text-sm text-gray-500 hover:underline">
+          {t.verbDetail.backToList}
+        </Link>
+
+        <header className="mt-4 flex flex-col gap-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:p-8">
+          {illustration && (
+            // SVGは拡大しても劣化せず最適化の効果も無いため、R2から直接読み込む
+            <Image
+              src={illustration.url}
+              alt={t.verbDetail.illustrationAlt(phrase)}
+              width={illustration.width}
+              height={illustration.height}
+              unoptimized
+              priority
+              className="w-full max-w-xs self-center rounded-2xl sm:order-2 sm:w-64"
+            />
+          )}
+          <div className="flex-1">
+            <div className="flex items-center gap-2">
+              <h1 className="text-3xl font-bold text-gray-900">
+                {verb.verb} <span className="text-emerald-600">{verb.particle}</span>
+              </h1>
+              <SpeakButton text={phrase} size={22} />
+            </div>
+            <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-gray-400">
+              {t.verbDetail.meaning}
+            </p>
+            <p className="mt-1 text-lg text-gray-800">{verb.meaning}</p>
+          </div>
+        </header>
+
+        <section className="mt-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+          <h2 className="text-lg font-bold text-gray-900">{t.verbDetail.examples}</h2>
+          <ol className="mt-4 space-y-4">
+            {verb.examples.map((ex) => (
+              <li key={ex.sentenceEn} className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-gray-800">{highlightPhrasalVerb(ex.sentenceEn, verb.verb, verb.particle)}</p>
+                  <p className="mt-1 text-sm text-gray-500">{ex.translation}</p>
+                </div>
+                <SpeakButton text={ex.sentenceEn} />
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <RelatedVerbs verbId={verb.id} verb={verb.verb} particle={verb.particle} initial={related} />
+      </article>
+      <script
+        type="application/ld+json"
+        // JSON内の "<" で </script> が閉じられないようにエスケープする
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+      />
+    </main>
+  );
+}

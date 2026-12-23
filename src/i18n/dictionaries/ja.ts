@@ -8,6 +8,8 @@ export const ja = {
     memorized: '覚えた',
     reviewNeeded: '覚えてない',
     count: (n: number) => `${n}件`,
+    speak: '読み上げる',
+    stopSpeaking: '読み上げを停止',
   },
   header: {
     list: '一覧',
@@ -86,6 +88,19 @@ export const ja = {
     particleAll: '副詞/前置詞: すべて',
     statusAll: '学習状況: すべて',
     fetchFailed: '句動詞一覧の取得に失敗しました。',
+  },
+  verbDetail: {
+    title: (phrase: string) => `${phrase} の意味と例文`,
+    description: (phrase: string, meaning: string, related: string[]) =>
+      `「${phrase}」の意味は「${meaning}」。例文3つと日本語訳に加えて、${related.length ? `${related.join('・')} など` : ''}似た句動詞もまとめて覚えられます。`,
+    illustrationAlt: (phrase: string) => `${phrase} のイメージイラスト`,
+    meaning: '意味',
+    examples: '例文',
+    sameParticle: (particle: string) => `「${particle}」を使うほかの句動詞`,
+    sameVerb: (verb: string) => `「${verb}」を使うほかの句動詞`,
+    personalizedNote: 'まだ「覚えた」にしていない句動詞を表示しています',
+    noRelated: '該当する句動詞はありません。',
+    backToList: '← 句動詞一覧',
   },
   // APIのエラーコード（バックエンドの src/lib/errorCode.ts）ごとのメッセージ
   errors: {

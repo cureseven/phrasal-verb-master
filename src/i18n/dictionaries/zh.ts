@@ -10,6 +10,8 @@ export const zh: Dictionary = {
     memorized: '记住了',
     reviewNeeded: '没记住',
     count: (n: number) => `${n} 个`,
+    speak: '朗读',
+    stopSpeaking: '停止朗读',
   },
   header: {
     list: '列表',
@@ -87,6 +89,19 @@ export const zh: Dictionary = {
     particleAll: '副词/介词：全部',
     statusAll: '学习状态：全部',
     fetchFailed: '获取短语动词列表失败。',
+  },
+  verbDetail: {
+    title: (phrase: string) => `${phrase} 的意思和例句`,
+    description: (phrase: string, meaning: string, related: string[]) =>
+      `“${phrase}”的意思是“${meaning}”。提供3个例句及中文翻译，还可以一起记住${related.length ? `${related.join('、')}等` : ''}相似的短语动词。`,
+    illustrationAlt: (phrase: string) => `${phrase} 的示意插图`,
+    meaning: '意思',
+    examples: '例句',
+    sameParticle: (particle: string) => `使用“${particle}”的其他短语动词`,
+    sameVerb: (verb: string) => `使用“${verb}”的其他短语动词`,
+    personalizedNote: '显示的是你还没有标记为“记住了”的短语动词',
+    noRelated: '没有相关的短语动词。',
+    backToList: '← 短语动词列表',
   },
   errors: {
     AUTH_REQUIRED: '请先登录。',
