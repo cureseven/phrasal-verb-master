@@ -1,15 +1,17 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { apiFetch } from '@/lib/api';
 import { PhrasalVerb } from '@/types/phrasalVerb';
 import { highlightPhrasalVerb } from '@/lib/highlightPhrasalVerb';
+import { toVerbSlug } from '@/lib/verbSlug';
 import { useI18n } from '@/i18n/I18nContext';
 
 type RelatedType = 'verb' | 'particle';
 
 export function FlashcardDemo() {
-  const { locale, t, errorMessage } = useI18n();
+  const { locale, t, href, errorMessage } = useI18n();
   const [card, setCard] = useState<PhrasalVerb | null>(null);
   const [showMeaning, setShowMeaning] = useState(false);
   const [alwaysShow, setAlwaysShow] = useState(false);
@@ -131,6 +133,13 @@ export function FlashcardDemo() {
         />
         {t.card.alwaysShowTranslation}
       </label>
+
+      <Link
+        href={href(`/verbs/${toVerbSlug(card.verb, card.particle)}`)}
+        className="text-sm font-semibold text-indigo-600 hover:underline"
+      >
+        {t.card.viewDetail(`${card.verb} ${card.particle}`)}
+      </Link>
 
       <p className="text-xs text-gray-400">{t.card.switchHint}</p>
     </div>
