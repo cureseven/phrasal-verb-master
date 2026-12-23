@@ -87,8 +87,8 @@ export function RelatedVerbs({ verbId, verb, particle, initial }: Props) {
         <p className="mb-3 text-xs text-gray-500">{t.verbDetail.personalizedNote}</p>
       )}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {column(t.verbDetail.sameParticle(particle), sets.sameParticle)}
         {column(t.verbDetail.sameVerb(verb), sets.sameVerb)}
+        {column(t.verbDetail.sameParticle(particle), sets.sameParticle)}
       </div>
     </div>
   );
