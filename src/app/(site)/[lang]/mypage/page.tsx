@@ -88,7 +88,7 @@ export default function MyPage() {
 
             <Link
               href={href('/list?status=review_needed')}
-              className="mt-2 w-full py-3 text-center bg-indigo-600 text-white font-semibold rounded-xl shadow hover:bg-indigo-700 transition"
+              className="mt-2 w-full py-3 text-center bg-indigo-600 text-on-accent font-semibold rounded-xl shadow hover:bg-indigo-700 transition"
             >
               {t.mypage.reviewLink}
             </Link>

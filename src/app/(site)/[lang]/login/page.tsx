@@ -69,7 +69,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="mt-2 w-full py-3 bg-indigo-600 text-white font-semibold rounded-xl shadow hover:bg-indigo-700 transition disabled:opacity-50"
+            className="mt-2 w-full py-3 bg-indigo-600 text-on-accent font-semibold rounded-xl shadow hover:bg-indigo-700 transition disabled:opacity-50"
           >
             {submitting ? t.auth.loginSubmitting : t.auth.loginSubmit}
           </button>
