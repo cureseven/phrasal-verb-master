@@ -1,17 +1,19 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { apiFetch } from '@/lib/api';
 import { PhrasalVerb } from '@/types/phrasalVerb';
 import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/i18n/I18nContext';
 import { highlightPhrasalVerb } from '@/lib/highlightPhrasalVerb';
+import { toVerbSlug } from '@/lib/verbSlug';
 
 type StatusFilter = '' | 'memorized' | 'review_needed';
 
 export default function ListPage() {
   const { user } = useAuth();
-  const { locale, t } = useI18n();
+  const { locale, t, href } = useI18n();
   const [allVerbs, setAllVerbs] = useState<PhrasalVerb[]>([]);
   const [statusFilteredVerbs, setStatusFilteredVerbs] = useState<PhrasalVerb[] | null>(null);
   const [loading, setLoading] = useState(true);
@@ -136,9 +138,10 @@ export default function ListPage() {
             <p className="text-sm text-gray-500 mb-3">{t.common.count(filteredVerbs.length)}</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               {filteredVerbs.map((v) => (
-                <div
+                <Link
                   key={v.id}
-                  className="bg-white rounded-xl border border-gray-200 shadow-sm p-4"
+                  href={href(`/verbs/${toVerbSlug(v.verb, v.particle)}`)}
+                  className="block bg-white rounded-xl border border-gray-200 shadow-sm p-4 hover:border-indigo-300 hover:shadow transition"
                 >
                   <p className="font-bold text-gray-900">
                     {v.verb} <span className="text-emerald-600">{v.particle}</span>
@@ -149,7 +152,7 @@ export default function ListPage() {
                       &quot;{highlightPhrasalVerb(v.examples[0].sentenceEn, v.verb, v.particle)}&quot;
                     </p>
                   )}
-                </div>
+                </Link>
               ))}
             </div>
           </>

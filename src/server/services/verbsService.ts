@@ -119,6 +119,29 @@ function exampleCreateData(examples: ExampleInput[]) {
   }));
 }
 
+const RELATED_LIMIT = 5;
+
+/** 詳細ページの「似た句動詞」 */
+export interface DetailRelated {
+  /** 副詞/前置詞が同じで、動詞が違うもの */
+  sameParticle: PublicPhrasalVerb[];
+  /** 動詞が同じで、副詞/前置詞が違うもの */
+  sameVerb: PublicPhrasalVerb[];
+}
+
+/** 「覚えた」の数が多い順、同数なら登録の早い順（idはUUIDで順序の意味が無いため、最後の決め手にだけ使う）に並べる */
+export function rankByMemorized<T extends { id: string; createdAt: Date }>(
+  verbs: T[],
+  memorizedCount: (v: T) => number
+): T[] {
+  return [...verbs].sort(
+    (a, b) =>
+      memorizedCount(b) - memorizedCount(a) ||
+      a.createdAt.getTime() - b.createdAt.getTime() ||
+      a.id.localeCompare(b.id)
+  );
+}
+
 export class VerbsService {
   async list({ verb, particle, status, userId, locale }: ListVerbsParams) {
     const where: Prisma.PhrasalVerbWhereInput = {};
@@ -214,6 +237,58 @@ export class VerbsService {
       include: VERB_INCLUDE,
     });
     return verbs.map((v) => toPublicVerb(v, locale));
+  }
+
+  /** 詳細ページ用。動詞と副詞/前置詞の組み合わせで1件引く */
+  async getByVerbAndParticle(verb: string, particle: string, locale: Locale) {
+    const found = await prisma.phrasalVerb.findFirst({
+      where: { verb, particle },
+      include: VERB_INCLUDE,
+    });
+    return found ? toPublicVerb(found, locale) : null;
+  }
+
+  /** 全句動詞の詳細ページのURLを作るための一覧（sitemap用） */
+  async listForSitemap() {
+    return prisma.phrasalVerb.findMany({
+      select: { verb: true, particle: true, createdAt: true },
+      orderBy: [{ verb: 'asc' }, { particle: 'asc' }],
+    });
+  }
+
+  /**
+   * 詳細ページの「似た句動詞」。副詞/前置詞が同じで動詞が違うもの・動詞が同じで副詞/前置詞が違うものを、それぞれ最大 limit 件返す。
+   * 並び順は、全ユーザーの「覚えた」が多い順、同数なら登録の早い順。
+   * userId を渡すと、その人が「覚えた」にしたものを除く。
+   */
+  async getDetailRelated(
+    base: { id: string; verb: string; particle: string },
+    locale: Locale,
+    userId: string | null,
+    limit = RELATED_LIMIT
+  ): Promise<DetailRelated> {
+    const excludeMemorized: Prisma.PhrasalVerbWhereInput = userId
+      ? { userPhraseStatuses: { none: { userId, status: LearningStatus.MEMORIZED } } }
+      : {};
+    const find = (where: Prisma.PhrasalVerbWhereInput) =>
+      prisma.phrasalVerb.findMany({
+        where: { ...where, ...excludeMemorized, id: { not: base.id } },
+        include: {
+          ...VERB_INCLUDE,
+          _count: {
+            select: { userPhraseStatuses: { where: { status: LearningStatus.MEMORIZED } } },
+          },
+        },
+      });
+    const [sameParticle, sameVerb] = await Promise.all([
+      find({ particle: base.particle, verb: { not: base.verb } }),
+      find({ verb: base.verb, particle: { not: base.particle } }),
+    ]);
+    const pick = (verbs: typeof sameParticle) =>
+      rankByMemorized(verbs, (v) => v._count.userPhraseStatuses)
+        .slice(0, limit)
+        .map((v) => toPublicVerb(v, locale));
+    return { sameParticle: pick(sameParticle), sameVerb: pick(sameVerb) };
   }
 
   /** クイズ用。条件に合う句動詞を全件返す（ランダムに1件選ぶのは呼び出し側） */

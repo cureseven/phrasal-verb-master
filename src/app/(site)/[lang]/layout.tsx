@@ -8,6 +8,7 @@ import { Header } from "@/components/Header";
 import { I18nProvider } from "@/i18n/I18nContext";
 import { HTML_LANG, isLocale, LOCALES } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
+import { SITE_URL } from "@/lib/site";
 import { GoogleAnalytics } from "@next/third-parties/google";
 
 // GA4の計測ID（Phrasal Verb Master専用のストリーム）。HTMLに埋め込まれて誰でも見られる値なので秘密情報ではないが、アプリごとにストリームを分けるため環境変数で渡す。
@@ -33,6 +34,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
     return {};
   }
   return {
+    metadataBase: new URL(SITE_URL),
     title: "Phrasal Verb Master",
     description: getDictionary(lang).meta.description,
     alternates: {
