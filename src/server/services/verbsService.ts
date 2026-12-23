@@ -1,6 +1,7 @@
 import { LearningStatus, Prisma } from '@/generated/prisma/client';
 import { prisma } from '@/server/lib/prisma';
 import { DEFAULT_LOCALE, LOCALES, type Locale } from '@/i18n/config';
+import { mediaUrl } from '@/lib/media';
 
 const STATUS_MAP: Record<string, LearningStatus> = {
   memorized: LearningStatus.MEMORIZED,
@@ -117,6 +118,12 @@ function exampleCreateData(examples: ExampleInput[]) {
       create: LOCALES.map((locale) => ({ locale, sentence: ex.translations[locale] })),
     },
   }));
+}
+
+export interface VerbIllustration {
+  url: string;
+  width: number;
+  height: number;
 }
 
 const RELATED_LIMIT = 5;
@@ -246,6 +253,16 @@ export class VerbsService {
       include: VERB_INCLUDE,
     });
     return found ? toPublicVerb(found, locale) : null;
+  }
+
+  /** 詳細ページ用のイメージイラスト。登録が無い・公開URLの設定が無いときは null */
+  async getIllustration(phrasalVerbId: string): Promise<VerbIllustration | null> {
+    const found = await prisma.phrasalVerbIllustration.findUnique({
+      where: { phrasalVerbId },
+      select: { objectKey: true, width: true, height: true },
+    });
+    const url = found ? mediaUrl(found.objectKey) : null;
+    return found && url ? { url, width: found.width, height: found.height } : null;
   }
 
   /** 全句動詞の詳細ページのURLを作るための一覧（sitemap用） */

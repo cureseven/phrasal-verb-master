@@ -94,6 +94,7 @@ export const zh: Dictionary = {
     title: (phrase: string) => `${phrase} 的意思和例句`,
     description: (phrase: string, meaning: string, related: string[]) =>
       `“${phrase}”的意思是“${meaning}”。提供3个例句及中文翻译，还可以一起记住${related.length ? `${related.join('、')}等` : ''}相似的短语动词。`,
+    illustrationAlt: (phrase: string) => `${phrase} 的示意插图`,
     meaning: '意思',
     examples: '例句',
     sameParticle: (particle: string) => `使用“${particle}”的其他短语动词`,

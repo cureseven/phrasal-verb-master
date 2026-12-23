@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
@@ -31,8 +32,11 @@ const loadVerbPage = cache(async (lang: Locale, slug: string) => {
   if (!verb) {
     return null;
   }
-  const related = await verbsService.getDetailRelated(verb, lang, null);
-  return { verb, related };
+  const [related, illustration] = await Promise.all([
+    verbsService.getDetailRelated(verb, lang, null),
+    verbsService.getIllustration(verb.id),
+  ]);
+  return { verb, related, illustration };
 });
 
 function pathFor(lang: Locale, slug: string) {
@@ -79,7 +83,7 @@ export default async function VerbDetailPage({ params }: PageProps<'/[lang]/verb
   if (!data) {
     notFound();
   }
-  const { verb, related } = data;
+  const { verb, related, illustration } = data;
   const t = getDictionary(lang);
   const phrase = `${verb.verb} ${verb.particle}`;
 
@@ -100,17 +104,31 @@ export default async function VerbDetailPage({ params }: PageProps<'/[lang]/verb
           {t.verbDetail.backToList}
         </Link>
 
-        <header className="mt-4 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
-          <div className="flex items-center gap-2">
-            <h1 className="text-3xl font-bold text-gray-900">
-              {verb.verb} <span className="text-emerald-600">{verb.particle}</span>
-            </h1>
-            <SpeakButton text={phrase} size={22} />
+        <header className="mt-4 flex flex-col gap-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:p-8">
+          {illustration && (
+            // SVGは拡大しても劣化せず最適化の効果も無いため、R2から直接読み込む
+            <Image
+              src={illustration.url}
+              alt={t.verbDetail.illustrationAlt(phrase)}
+              width={illustration.width}
+              height={illustration.height}
+              unoptimized
+              priority
+              className="w-full max-w-xs self-center rounded-2xl sm:order-2 sm:w-64"
+            />
+          )}
+          <div className="flex-1">
+            <div className="flex items-center gap-2">
+              <h1 className="text-3xl font-bold text-gray-900">
+                {verb.verb} <span className="text-emerald-600">{verb.particle}</span>
+              </h1>
+              <SpeakButton text={phrase} size={22} />
+            </div>
+            <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-gray-400">
+              {t.verbDetail.meaning}
+            </p>
+            <p className="mt-1 text-lg text-gray-800">{verb.meaning}</p>
           </div>
-          <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-gray-400">
-            {t.verbDetail.meaning}
-          </p>
-          <p className="mt-1 text-lg text-gray-800">{verb.meaning}</p>
         </header>
 
         <section className="mt-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">

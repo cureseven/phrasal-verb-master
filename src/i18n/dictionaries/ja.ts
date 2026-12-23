@@ -93,6 +93,7 @@ export const ja = {
     title: (phrase: string) => `${phrase} の意味と例文`,
     description: (phrase: string, meaning: string, related: string[]) =>
       `「${phrase}」の意味は「${meaning}」。例文3つと日本語訳に加えて、${related.length ? `${related.join('・')} など` : ''}似た句動詞もまとめて覚えられます。`,
+    illustrationAlt: (phrase: string) => `${phrase} のイメージイラスト`,
     meaning: '意味',
     examples: '例文',
     sameParticle: (particle: string) => `「${particle}」を使うほかの句動詞`,
