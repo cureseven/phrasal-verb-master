@@ -200,7 +200,7 @@ export function Quiz() {
 
         <button
           onClick={handleNext}
-          className="w-full py-3 bg-indigo-600 text-white font-semibold rounded-xl shadow-lg hover:bg-indigo-700 transition"
+          className="w-full py-3 bg-indigo-600 text-on-accent font-semibold rounded-xl shadow-lg hover:bg-indigo-700 transition"
         >
           {t.card.next}
         </button>

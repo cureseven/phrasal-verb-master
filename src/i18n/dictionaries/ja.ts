@@ -19,6 +19,7 @@ export const ja = {
     openMenu: 'メニューを開く',
     closeMenu: 'メニューを閉じる',
     language: '言語',
+    toggleTheme: 'ライトとダークを切り替える',
   },
   footer: {
     privacy: 'プライバシーポリシー',

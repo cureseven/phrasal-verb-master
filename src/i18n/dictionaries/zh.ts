@@ -21,6 +21,7 @@ export const zh: Dictionary = {
     openMenu: '打开菜单',
     closeMenu: '关闭菜单',
     language: '语言',
+    toggleTheme: '切换浅色和深色模式',
   },
   footer: {
     privacy: '隐私政策',

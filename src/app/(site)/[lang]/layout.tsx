@@ -9,6 +9,7 @@ import { I18nProvider } from "@/i18n/I18nContext";
 import { HTML_LANG, isLocale, LOCALES } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { SITE_URL } from "@/lib/site";
+import { ThemeScript } from "@/components/ThemeScript";
 import { GoogleAnalytics } from "@next/third-parties/google";
 
 // GA4の計測ID（Phrasal Verb Master専用のストリーム）。HTMLに埋め込まれて誰でも見られる値なので秘密情報ではないが、アプリごとにストリームを分けるため環境変数で渡す。
@@ -53,7 +54,12 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
     <html
       lang={HTML_LANG[lang]}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      // data-theme は描画前にインラインスクリプトが付けるので、サーバーのHTMLとの差を許す
+      suppressHydrationWarning
     >
+      <head>
+        <ThemeScript />
+      </head>
       <body className="min-h-full flex flex-col">
         <I18nProvider locale={lang}>
           <AuthProvider>

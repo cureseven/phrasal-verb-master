@@ -7,6 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/i18n/I18nContext';
 import { Logo } from '@/components/Logo';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 export function Header() {
   const { user, loading, logout } = useAuth();
@@ -38,63 +39,67 @@ export function Header() {
           )}
         </div>
 
-        <nav className="hidden sm:flex items-center gap-4 text-sm">
-          <LanguageSwitcher />
-          {loading ? null : user ? (
-            <>
-              <Link href={href('/mypage')} className="text-gray-600 hover:underline">
-                {user.username || user.email}
-              </Link>
-              <button
-                onClick={handleLogout}
-                className="text-indigo-600 font-semibold hover:underline"
-              >
-                {t.header.logout}
-              </button>
-            </>
-          ) : (
-            <>
-              <Link href={href('/login')} className="text-gray-600 hover:underline">
-                {t.header.login}
-              </Link>
-              <Link href={href('/signup')} className="text-indigo-600 font-semibold hover:underline">
-                {t.header.signup}
-              </Link>
-            </>
-          )}
-        </nav>
+        <div className="flex items-center gap-2 sm:gap-4">
+          <nav className="hidden sm:flex items-center gap-4 text-sm">
+            <LanguageSwitcher />
+            {loading ? null : user ? (
+              <>
+                <Link href={href('/mypage')} className="text-gray-600 hover:underline">
+                  {user.username || user.email}
+                </Link>
+                <button
+                  onClick={handleLogout}
+                  className="text-indigo-600 font-semibold hover:underline"
+                >
+                  {t.header.logout}
+                </button>
+              </>
+            ) : (
+              <>
+                <Link href={href('/login')} className="text-gray-600 hover:underline">
+                  {t.header.login}
+                </Link>
+                <Link href={href('/signup')} className="text-indigo-600 font-semibold hover:underline">
+                  {t.header.signup}
+                </Link>
+              </>
+            )}
+          </nav>
 
-        <button
-          type="button"
-          onClick={() => setMenuOpen((prev) => !prev)}
-          className="sm:hidden flex items-center justify-center w-9 h-9 text-gray-600"
-          aria-label={menuOpen ? t.header.closeMenu : t.header.openMenu}
-          aria-expanded={menuOpen}
-        >
-          {menuOpen ? (
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="w-6 h-6"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          ) : (
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="w-6 h-6"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          )}
-        </button>
+          <ThemeToggle />
+
+          <button
+            type="button"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            className="sm:hidden flex items-center justify-center w-9 h-9 text-gray-600"
+            aria-label={menuOpen ? t.header.closeMenu : t.header.openMenu}
+            aria-expanded={menuOpen}
+          >
+            {menuOpen ? (
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="w-6 h-6"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            ) : (
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="w-6 h-6"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            )}
+          </button>
+        </div>
       </div>
 
       {menuOpen && (

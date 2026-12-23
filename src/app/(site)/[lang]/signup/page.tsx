@@ -82,7 +82,7 @@ export default function SignupPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="mt-2 w-full py-3 bg-indigo-600 text-white font-semibold rounded-xl shadow hover:bg-indigo-700 transition disabled:opacity-50"
+            className="mt-2 w-full py-3 bg-indigo-600 text-on-accent font-semibold rounded-xl shadow hover:bg-indigo-700 transition disabled:opacity-50"
           >
             {submitting ? t.auth.signupSubmitting : t.auth.signupSubmit}
           </button>
