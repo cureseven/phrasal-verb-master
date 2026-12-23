@@ -8,6 +8,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/i18n/I18nContext';
 import { highlightPhrasalVerb } from '@/lib/highlightPhrasalVerb';
 import { toVerbSlug } from '@/lib/verbSlug';
+import { searchVerbs } from '@/lib/searchVerbs';
 
 type StatusFilter = '' | 'memorized' | 'review_needed';
 
@@ -18,6 +19,7 @@ export default function ListPage() {
   const [statusFilteredVerbs, setStatusFilteredVerbs] = useState<PhrasalVerb[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [keyword, setKeyword] = useState('');
   const [selectedVerb, setSelectedVerb] = useState('');
   const [selectedParticle, setSelectedParticle] = useState('');
   const [selectedStatus, setSelectedStatus] = useState<StatusFilter>('');
@@ -77,12 +79,12 @@ export default function ListPage() {
 
   const filteredVerbs = useMemo(
     () =>
-      baseVerbs.filter(
+      searchVerbs(baseVerbs, keyword).filter(
         (v) =>
           (!selectedVerb || v.verb === selectedVerb) &&
           (!selectedParticle || v.particle === selectedParticle)
       ),
-    [baseVerbs, selectedVerb, selectedParticle]
+    [baseVerbs, keyword, selectedVerb, selectedParticle]
   );
 
   return (
@@ -90,7 +92,16 @@ export default function ListPage() {
       <div className="w-full max-w-4xl">
         <h1 className="text-xl font-bold text-gray-900 mb-6">{t.list.title}</h1>
 
-        <div className="flex gap-4 mb-6">
+        <input
+          type="search"
+          value={keyword}
+          onChange={(e) => setKeyword(e.target.value)}
+          placeholder={t.list.searchPlaceholder}
+          aria-label={t.list.searchPlaceholder}
+          className="w-full mb-4 rounded-lg border border-gray-300 px-4 py-2 bg-white text-base focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        />
+
+        <div className="flex flex-wrap gap-4 mb-6">
           <select
             value={selectedVerb}
             onChange={(e) => setSelectedVerb(e.target.value)}
@@ -136,6 +147,7 @@ export default function ListPage() {
         {!loading && !error && (
           <>
             <p className="text-sm text-gray-500 mb-3">{t.common.count(filteredVerbs.length)}</p>
+            {filteredVerbs.length === 0 && <p className="text-gray-500">{t.list.noResults}</p>}
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               {filteredVerbs.map((v) => (
                 <Link

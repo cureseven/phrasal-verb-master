@@ -86,6 +86,8 @@ export const zh: Dictionary = {
   },
   list: {
     title: '短语动词列表',
+    searchPlaceholder: '按短语动词或意思搜索',
+    noResults: '没有符合条件的短语动词。',
     verbAll: '动词：全部',
     particleAll: '副词/介词：全部',
     statusAll: '学习状态：全部',
