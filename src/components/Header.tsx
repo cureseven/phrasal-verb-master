@@ -8,12 +8,15 @@ import { useI18n } from '@/i18n/I18nContext';
 import { Logo } from '@/components/Logo';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { BLOG_ENTRY_VISIBLE, BLOG_LOCALES } from '@/lib/blog';
 
 export function Header() {
   const { user, loading, logout } = useAuth();
-  const { t, href } = useI18n();
+  const { locale, t, href } = useI18n();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+  // 記事を書いていない言語では、入口を出さない
+  const showBlog = BLOG_ENTRY_VISIBLE && BLOG_LOCALES.includes(locale);
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -35,6 +38,11 @@ export function Header() {
           {user && (
             <Link href={href('/list')} className="hidden sm:inline text-sm text-gray-600 hover:underline">
               {t.header.list}
+            </Link>
+          )}
+          {showBlog && (
+            <Link href={href('/blog')} className="hidden sm:inline text-sm text-gray-600 hover:underline">
+              {t.header.blog}
             </Link>
           )}
         </div>
@@ -107,6 +115,11 @@ export function Header() {
           {user && (
             <Link href={href('/list')} className="py-2 text-gray-600" onClick={closeMenu}>
               {t.header.list}
+            </Link>
+          )}
+          {showBlog && (
+            <Link href={href('/blog')} className="py-2 text-gray-600" onClick={closeMenu}>
+              {t.header.blog}
             </Link>
           )}
           {loading ? null : user ? (

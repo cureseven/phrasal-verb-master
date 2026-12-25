@@ -1,13 +1,28 @@
 import type { MetadataRoute } from 'next';
 import { HTML_LANG, LOCALES } from '@/i18n/config';
 import { SITE_URL } from '@/lib/site';
+import { BLOG_ENTRY_VISIBLE, BLOG_LOCALES } from '@/lib/blog';
 import { toVerbSlug } from '@/lib/verbSlug';
+import { BlogService } from '@/server/services/blogService';
 import { VerbsService } from '@/server/services/verbsService';
 
 // 句動詞はDBに直接追加するため、ビルド時（DBにつながらないCIを含む）には作らず、アクセスされたときに作る
 export const dynamic = 'force-dynamic';
 
 const verbsService = new VerbsService();
+const blogService = new BlogService();
+
+/** ブログは言語ごとに別の記事なので、言語違いの対応（alternates）は付けない */
+async function blogEntries(): Promise<MetadataRoute.Sitemap> {
+  if (!BLOG_ENTRY_VISIBLE) {
+    return [];
+  }
+  const posts = await blogService.listForSitemap();
+  return [
+    ...BLOG_LOCALES.map((l) => ({ url: `${SITE_URL}/${l}/blog` })),
+    ...posts.map((p) => ({ url: `${SITE_URL}/${p.locale}/blog/${p.slug}`, lastModified: p.updatedAt })),
+  ];
+}
 
 function withAlternates(path: (locale: string) => string, lastModified?: Date): MetadataRoute.Sitemap {
   const languages = Object.fromEntries(LOCALES.map((l) => [HTML_LANG[l], `${SITE_URL}${path(l)}`]));
@@ -19,13 +34,14 @@ function withAlternates(path: (locale: string) => string, lastModified?: Date): 
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const verbs = await verbsService.listForSitemap();
+  const [verbs, blog] = await Promise.all([verbsService.listForSitemap(), blogEntries()]);
   return [
     ...withAlternates((l) => `/${l}`),
     ...withAlternates((l) => `/${l}/list`),
     ...verbs.flatMap((v) =>
       withAlternates((l) => `/${l}/verbs/${toVerbSlug(v.verb, v.particle)}`, v.createdAt)
     ),
+    ...blog,
     ...withAlternates((l) => `/${l}/privacy`),
   ];
 }

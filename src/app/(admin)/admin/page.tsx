@@ -56,6 +56,13 @@ export default function AdminDashboardPage() {
             <StatCard label="覚えてない合計" value={stats.totalReviewNeeded} accent="text-red-500" />
           </div>
         )}
+
+        <Link
+          href="/blog"
+          className="mt-4 block rounded-xl border border-gray-200 bg-white p-4 text-sm font-semibold text-gray-900 shadow-sm transition hover:shadow-md"
+        >
+          ブログを書く →
+        </Link>
       </div>
     </main>
   );

@@ -1,5 +1,12 @@
 import { LOCALES } from '@/i18n/config';
+import {
+  BLOG_SLUG_PATTERN,
+  MAX_BLOG_BODY_LENGTH,
+  MAX_BLOG_SLUG_LENGTH,
+  MAX_BLOG_TITLE_LENGTH,
+} from '@/lib/blog';
 import type { ErrorCode } from '@/server/lib/errorCode';
+import type { BlogPostInput } from '@/server/services/blogService';
 import type { ExampleInput, LocalizedText } from '@/server/services/verbsService';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -72,3 +79,21 @@ export function parseExamples(examples: unknown): ExampleInput[] | null {
 
 export const MEANINGS_REQUIRED_MESSAGE = '意味（日本語・中国語）は必須です。';
 export const EXAMPLES_REQUIRED_MESSAGE = `例文（英文・日本語訳・中国語訳）は${EXAMPLE_COUNT}つ必須です。`;
+
+/** ブログ記事の入力を確かめる。問題があれば、管理画面にそのまま出すメッセージを返す */
+export function parseBlogPost(value: Record<string, unknown>): BlogPostInput | string {
+  const { title, slug, body, isPublished } = value;
+  if (typeof title !== 'string' || !title.trim() || title.trim().length > MAX_BLOG_TITLE_LENGTH) {
+    return `タイトルは1〜${MAX_BLOG_TITLE_LENGTH}文字で入力してください。`;
+  }
+  if (typeof slug !== 'string' || slug.length > MAX_BLOG_SLUG_LENGTH || !BLOG_SLUG_PATTERN.test(slug)) {
+    return `URLは半角の小文字・数字・ハイフンで、${MAX_BLOG_SLUG_LENGTH}文字までにしてください。`;
+  }
+  if (typeof body !== 'string' || !body.trim() || body.length > MAX_BLOG_BODY_LENGTH) {
+    return `本文は1〜${MAX_BLOG_BODY_LENGTH}文字で入力してください。`;
+  }
+  if (typeof isPublished !== 'boolean') {
+    return '公開するかどうかを指定してください。';
+  }
+  return { title: title.trim(), slug, body, isPublished };
+}
