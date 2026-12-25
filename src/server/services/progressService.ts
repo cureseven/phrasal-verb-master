@@ -54,6 +54,8 @@ export class ProgressService {
       where: { userId, status: LearningStatus.REVIEW_NEEDED },
     });
 
-    return { totalCount, memorizedCount, reviewNeededCount };
+    const favoriteCount = await prisma.userFavorite.count({ where: { userId } });
+
+    return { totalCount, memorizedCount, reviewNeededCount, favoriteCount };
   }
 }

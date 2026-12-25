@@ -16,6 +16,7 @@ model PhrasalVerb {
   createdAt  DateTime @default(now()) @map("created_at")
 
   userPhraseStatuses UserPhraseStatus[]
+  favorites          UserFavorite[]
   examples           PhrasalVerbExample[]
   translations       PhrasalVerbTranslation[]
   illustration       PhrasalVerbIllustration?
@@ -91,6 +92,7 @@ model User {
   createdAt    DateTime @default(now()) @map("created_at")
 
   userPhraseStatuses UserPhraseStatus[]
+  favorites          UserFavorite[]
   accountStatus      UserAccountStatus?
 
   @@map("users")
@@ -133,4 +135,18 @@ model UserPhraseStatus {
 
   @@unique([userId, phrasalVerbId])
   @@map("user_phrasal_verb_statuses")
+}
+
+// お気に入り。学習状況（覚えた／覚えてない）とは別に持ち、両方つけられる。
+model UserFavorite {
+  id            String   @id @default(uuid())
+  userId        String   @map("user_id")
+  phrasalVerbId String   @map("phrasal_verb_id")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  phrasalVerb PhrasalVerb @relation(fields: [phrasalVerbId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, phrasalVerbId])
+  @@map("user_favorite_phrasal_verbs")
 }

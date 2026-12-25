@@ -93,6 +93,14 @@ export const ja = {
     statusAll: '学習状況: すべて',
     fetchFailed: '句動詞一覧の取得に失敗しました。',
   },
+  favorite: {
+    name: 'お気に入り',
+    add: 'お気に入りに追加',
+    remove: 'お気に入りから外す',
+    only: 'お気に入りだけ',
+    fetchFailed: 'お気に入りの取得に失敗しました。',
+    updateFailed: 'お気に入りの更新に失敗しました。',
+  },
   verbDetail: {
     title: (phrase: string) => `${phrase} の意味と例文`,
     description: (phrase: string, meaning: string, related: string[]) =>
