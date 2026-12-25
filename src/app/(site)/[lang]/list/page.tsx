@@ -5,14 +5,18 @@ import { useEffect, useMemo, useState } from 'react';
 import { apiFetch } from '@/lib/api';
 import { PhrasalVerb } from '@/types/phrasalVerb';
 import { FavoriteButton } from '@/components/FavoriteButton';
+import { VerbFilterChips } from '@/components/VerbFilterChips';
 import { useAuth } from '@/contexts/AuthContext';
 import { useFavorites } from '@/hooks/useFavorites';
 import { useI18n } from '@/i18n/I18nContext';
-import { highlightPhrasalVerb } from '@/lib/highlightPhrasalVerb';
 import { toVerbSlug } from '@/lib/verbSlug';
 import { searchVerbs } from '@/lib/searchVerbs';
+import { buildFacets, type FacetAxis } from '@/lib/verbFacets';
 
 type StatusFilter = '' | 'memorized' | 'review_needed';
+
+// 一度に表示する件数
+const PAGE_SIZE = 30;
 
 export default function ListPage() {
   const { user } = useAuth();
@@ -22,8 +26,10 @@ export default function ListPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [keyword, setKeyword] = useState('');
-  const [selectedVerb, setSelectedVerb] = useState('');
-  const [selectedParticle, setSelectedParticle] = useState('');
+  const [axis, setAxis] = useState<FacetAxis>('particle');
+  const [selectedWord, setSelectedWord] = useState('');
+  // 絞り込み条件が変わったら最初の件数に戻すため、どの条件で増やしたかも持つ
+  const [paging, setPaging] = useState({ key: '', limit: PAGE_SIZE });
   const [selectedStatus, setSelectedStatus] = useState<StatusFilter>('');
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const favorites = useFavorites();
@@ -41,7 +47,7 @@ export default function ListPage() {
     }
   }, []);
 
-  // ドロップダウンの選択肢を作るための全件取得（ステータス絞り込みには影響されない）
+  // 絞り込みボタンを作るための全件取得（ステータス絞り込みには影響されない）
   useEffect(() => {
     const load = async () => {
       try {
@@ -74,30 +80,33 @@ export default function ListPage() {
     load();
   }, [selectedStatus, user, locale, t]);
 
-  const verbOptions = useMemo(
-    () => Array.from(new Set(allVerbs.map((v) => v.verb))).sort(),
-    [allVerbs]
-  );
-  const particleOptions = useMemo(
-    () => Array.from(new Set(allVerbs.map((v) => v.particle))).sort(),
-    [allVerbs]
-  );
-
   const baseVerbs = selectedStatus && user && statusFilteredVerbs ? statusFilteredVerbs : allVerbs;
 
   // お気に入りの読み込みが終わるまでは絞り込まない
   const favoriteFilter = user && favoritesOnly ? favorites.ids : null;
 
+  // 検索・お気に入り・学習状況まで絞ったもの。絞り込みボタンの件数はここから数える
+  const matchedVerbs = useMemo(
+    () => searchVerbs(baseVerbs, keyword).filter((v) => !favoriteFilter || favoriteFilter.has(v.id)),
+    [baseVerbs, keyword, favoriteFilter]
+  );
+  const facets = useMemo(() => buildFacets(allVerbs, matchedVerbs, axis), [allVerbs, matchedVerbs, axis]);
   const filteredVerbs = useMemo(
     () =>
-      searchVerbs(baseVerbs, keyword).filter(
-        (v) =>
-          (!selectedVerb || v.verb === selectedVerb) &&
-          (!selectedParticle || v.particle === selectedParticle) &&
-          (!favoriteFilter || favoriteFilter.has(v.id))
-      ),
-    [baseVerbs, keyword, selectedVerb, selectedParticle, favoriteFilter]
+      matchedVerbs
+        .filter((v) => !selectedWord || v[axis] === selectedWord)
+        .toSorted((a, b) => a.verb.localeCompare(b.verb) || a.particle.localeCompare(b.particle)),
+    [matchedVerbs, axis, selectedWord]
   );
+
+  const filterKey = JSON.stringify([keyword, axis, selectedWord, selectedStatus, favoritesOnly]);
+  const limit = paging.key === filterKey ? paging.limit : PAGE_SIZE;
+  const restCount = filteredVerbs.length - limit;
+
+  const switchAxis = (next: FacetAxis) => {
+    setAxis(next);
+    setSelectedWord('');
+  };
 
   return (
     <main className="flex min-h-screen flex-col items-center p-8 bg-gray-50">
@@ -113,56 +122,53 @@ export default function ListPage() {
           className="w-full mb-4 rounded-lg border border-gray-300 px-4 py-2 bg-white text-base focus:outline-none focus:ring-2 focus:ring-indigo-500"
         />
 
-        <div className="flex flex-wrap gap-4 mb-6">
-          <select
-            value={selectedVerb}
-            onChange={(e) => setSelectedVerb(e.target.value)}
-            className="rounded-lg border border-gray-300 px-3 py-2 bg-white text-sm"
-          >
-            <option value="">{t.list.verbAll}</option>
-            {verbOptions.map((v) => (
-              <option key={v} value={v}>
-                {v}
-              </option>
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div className="inline-flex gap-1 rounded-lg bg-gray-100 p-1">
+            {(['particle', 'verb'] as const).map((a) => (
+              <button
+                key={a}
+                type="button"
+                aria-pressed={axis === a}
+                onClick={() => switchAxis(a)}
+                className={`rounded-md px-3 py-1 text-sm ${
+                  axis === a ? 'bg-white font-semibold text-gray-900 shadow-sm' : 'text-gray-500'
+                }`}
+              >
+                {a === 'particle' ? t.list.byParticle : t.list.byVerb}
+              </button>
             ))}
-          </select>
+          </div>
 
-          <select
-            value={selectedParticle}
-            onChange={(e) => setSelectedParticle(e.target.value)}
-            className="rounded-lg border border-gray-300 px-3 py-2 bg-white text-sm"
-          >
-            <option value="">{t.list.particleAll}</option>
-            {particleOptions.map((p) => (
-              <option key={p} value={p}>
-                {p}
-              </option>
-            ))}
-          </select>
+          <div className="flex flex-wrap items-center gap-4">
+            {user && (
+              <select
+                value={selectedStatus}
+                onChange={(e) => setSelectedStatus(e.target.value as StatusFilter)}
+                className="rounded-lg border border-gray-300 px-3 py-2 bg-white text-sm"
+              >
+                <option value="">{t.list.statusAll}</option>
+                <option value="memorized">{t.common.memorized}</option>
+                <option value="review_needed">{t.common.reviewNeeded}</option>
+              </select>
+            )}
 
-          {user && (
-            <select
-              value={selectedStatus}
-              onChange={(e) => setSelectedStatus(e.target.value as StatusFilter)}
-              className="rounded-lg border border-gray-300 px-3 py-2 bg-white text-sm"
-            >
-              <option value="">{t.list.statusAll}</option>
-              <option value="memorized">{t.common.memorized}</option>
-              <option value="review_needed">{t.common.reviewNeeded}</option>
-            </select>
-          )}
+            {user && (
+              <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={favoritesOnly}
+                  onChange={(e) => setFavoritesOnly(e.target.checked)}
+                  className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4"
+                />
+                {t.favorite.only}
+              </label>
+            )}
+          </div>
+        </div>
 
-          {user && (
-            <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={favoritesOnly}
-                onChange={(e) => setFavoritesOnly(e.target.checked)}
-                className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4"
-              />
-              {t.favorite.only}
-            </label>
-          )}
+        <div className="mb-4">
+          {/* 切り口を変えたら開閉の状態も戻す */}
+          <VerbFilterChips key={axis} facets={facets} selected={selectedWord} onSelect={setSelectedWord} />
         </div>
 
         {loading && <p className="text-gray-500">{t.common.loading}</p>}
@@ -173,37 +179,41 @@ export default function ListPage() {
           <>
             <p className="text-sm text-gray-500 mb-3">{t.common.count(filteredVerbs.length)}</p>
             {filteredVerbs.length === 0 && <p className="text-gray-500">{t.list.noResults}</p>}
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-              {filteredVerbs.map((v) => (
-                // リンクの中にボタンは置けないため、リンクの ::after をカード全体に広げ、お気に入りボタンだけその上に重ねる
-                <div
-                  key={v.id}
-                  className="relative bg-white rounded-xl border border-gray-200 shadow-sm p-4 hover:border-indigo-300 hover:shadow transition"
-                >
+            <ul className="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
+              {filteredVerbs.slice(0, limit).map((v) => (
+                // リンクの中にボタンは置けないため、リンクの ::after を行全体に広げ、お気に入りボタンだけその上に重ねる
+                <li key={v.id} className="relative flex items-center gap-3 border-b border-gray-200 px-2 py-2 hover:bg-gray-100">
                   <Link
                     href={href(`/verbs/${toVerbSlug(v.verb, v.particle)}`)}
-                    className="block pr-8 font-bold text-gray-900 after:absolute after:inset-0 after:rounded-xl"
+                    className="w-32 shrink-0 font-bold text-gray-900 after:absolute after:inset-0"
                   >
                     {v.verb} <span className="text-emerald-600">{v.particle}</span>
                   </Link>
+                  <span className="flex-1 py-1 text-sm text-gray-600">{v.meaning}</span>
                   {user && (
-                    <span className="absolute right-2 top-2 z-10">
+                    <span className="relative z-10">
                       <FavoriteButton
+                        size={18}
                         active={favorites.ids?.has(v.id) ?? false}
                         disabled={!favorites.ids || favorites.pending.has(v.id)}
                         onClick={() => favorites.toggle(v.id)}
                       />
                     </span>
                   )}
-                  <p className="text-sm text-gray-700 mt-1">{v.meaning}</p>
-                  {v.examples[0] && (
-                    <p className="text-xs text-gray-400 italic mt-2">
-                      &quot;{highlightPhrasalVerb(v.examples[0].sentenceEn, v.verb, v.particle)}&quot;
-                    </p>
-                  )}
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
+            {restCount > 0 && (
+              <div className="mt-6 text-center">
+                <button
+                  type="button"
+                  onClick={() => setPaging({ key: filterKey, limit: limit + PAGE_SIZE })}
+                  className="rounded-lg border border-gray-300 bg-white px-5 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100"
+                >
+                  {t.list.showMore(restCount)}
+                </button>
+              </div>
+            )}
           </>
         )}
       </div>
