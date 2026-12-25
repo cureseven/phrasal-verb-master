@@ -38,3 +38,17 @@ export interface AdminUserRow {
   memorizedCount: number;
   reviewNeededCount: number;
 }
+
+/** 管理画面のブログ一覧（GET /api/admin/blog）の1件 */
+export interface AdminBlogPostSummary {
+  id: string;
+  slug: string;
+  title: string;
+  isPublished: boolean;
+  publishedAt: string | null;
+  updatedAt: string;
+}
+
+export interface AdminBlogPost extends AdminBlogPostSummary {
+  body: string;
+}

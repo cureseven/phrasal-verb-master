@@ -1,0 +1,39 @@
+import type { Locale } from '@/i18n/config';
+
+/** ブログを書いている言語。中国語を書き始めるときはここに足す */
+export const BLOG_LOCALES: readonly Locale[] = ['ja'];
+
+/**
+ * ブログの入口（ヘッダーのリンク・sitemap）を出し、検索結果にも載せるか。
+ * 記事がそろうまでは出さない。ページそのものは、URLを知っていれば開ける
+ */
+export const BLOG_ENTRY_VISIBLE: boolean = false;
+
+export const MAX_BLOG_TITLE_LENGTH = 120;
+export const MAX_BLOG_SLUG_LENGTH = 80;
+export const MAX_BLOG_BODY_LENGTH = 50_000;
+/** URLに使うので、半角の小文字・数字と、それをつなぐハイフンだけにする */
+export const BLOG_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+const EXCERPT_LENGTH = 110;
+
+/** 一覧と検索結果の説明文に出す、本文の書き出し（Markdownの記号は落とす） */
+export function excerpt(markdown: string): string {
+  const text = markdown
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    // 表の区切り行と水平線は、読む内容がないので行ごと落とす
+    .replace(/^[\s|:-]*-{3,}[\s|:-]*$/gm, '')
+    .replace(/^\s*(#{1,6}|>|[-*+]|\d+\.)\s+/gm, '')
+    .replace(/[*_`~|]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const chars = Array.from(text);
+  return chars.length > EXCERPT_LENGTH ? `${chars.slice(0, EXCERPT_LENGTH).join('')}…` : text;
+}
+
+/** 公開日の表示。サーバー（UTC）でも画面でも同じ日付になるように、時刻帯を固定する */
+export function formatBlogDate(date: Date | string): string {
+  return new Intl.DateTimeFormat('ja-JP', { dateStyle: 'long', timeZone: 'Asia/Tokyo' }).format(new Date(date));
+}

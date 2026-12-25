@@ -150,3 +150,19 @@ model UserFavorite {
   @@unique([userId, phrasalVerbId])
   @@map("user_favorite_phrasal_verbs")
 }
+
+// 作者のブログ記事。言語ごとに別の記事として持つ（いまは日本語だけ書く）。
+model BlogPost {
+  id          String    @id @default(uuid())
+  locale      String
+  slug        String
+  title       String
+  body        String // Markdown
+  isPublished Boolean   @default(false) @map("is_published")
+  publishedAt DateTime? @map("published_at") // 初めて公開した日時。非公開に戻しても残す
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@unique([locale, slug])
+  @@map("blog_posts")
+}

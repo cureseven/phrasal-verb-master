@@ -12,6 +12,7 @@ export const ja = {
     stopSpeaking: '読み上げを停止',
   },
   header: {
+    blog: 'ブログ',
     list: '一覧',
     login: 'ログイン',
     signup: '新規登録',
@@ -23,6 +24,13 @@ export const ja = {
   },
   footer: {
     privacy: 'プライバシーポリシー',
+  },
+  blog: {
+    title: '作者ブログ',
+    description: '句動詞の覚え方や、英語学習の話を書いています。',
+    empty: '記事はまだありません。',
+    backToList: '← ブログの一覧へ',
+    readInJapanese: '日本語の記事を読む',
   },
   home: {
     signupCta: '無料で新規登録する',

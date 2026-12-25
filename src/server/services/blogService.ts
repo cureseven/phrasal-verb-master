@@ -1,0 +1,85 @@
+import { Prisma } from '@/generated/prisma/client';
+import type { Locale } from '@/i18n/config';
+import { HttpError } from '@/server/http';
+import { prisma } from '@/server/lib/prisma';
+
+export interface BlogPostInput {
+  title: string;
+  slug: string;
+  body: string;
+  isPublished: boolean;
+}
+
+const DUPLICATE_SLUG_MESSAGE = 'このURLはすでに使われています。';
+const NOT_FOUND_MESSAGE = '記事が見つかりません。';
+
+/** 同じ言語で同じURLの記事を作ろうとしたときは、500ではなく理由を返す */
+async function withUniqueSlug<T>(write: () => Promise<T>): Promise<T> {
+  try {
+    return await write();
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+      throw new HttpError(DUPLICATE_SLUG_MESSAGE, 409);
+    }
+    throw error;
+  }
+}
+
+export class BlogService {
+  listPublished(locale: Locale) {
+    return prisma.blogPost.findMany({
+      where: { locale, isPublished: true },
+      orderBy: { publishedAt: 'desc' },
+    });
+  }
+
+  getPublished(locale: Locale, slug: string) {
+    return prisma.blogPost.findFirst({ where: { locale, slug, isPublished: true } });
+  }
+
+  listForSitemap() {
+    return prisma.blogPost.findMany({
+      where: { isPublished: true },
+      select: { locale: true, slug: true, updatedAt: true },
+    });
+  }
+
+  listForAdmin() {
+    return prisma.blogPost.findMany({
+      select: { id: true, slug: true, title: true, isPublished: true, publishedAt: true, updatedAt: true },
+      orderBy: { updatedAt: 'desc' },
+    });
+  }
+
+  async getForAdmin(id: string) {
+    const post = await prisma.blogPost.findUnique({ where: { id } });
+    if (!post) {
+      throw new HttpError(NOT_FOUND_MESSAGE, 404);
+    }
+    return post;
+  }
+
+  create(locale: Locale, input: BlogPostInput) {
+    return withUniqueSlug(() =>
+      prisma.blogPost.create({
+        data: { ...input, locale, publishedAt: input.isPublished ? new Date() : null },
+      })
+    );
+  }
+
+  async update(id: string, input: BlogPostInput) {
+    const current = await this.getForAdmin(id);
+    // 公開後にURLを変えると、共有されたリンクや検索結果が切れる
+    if (current.publishedAt && current.slug !== input.slug) {
+      throw new HttpError('一度公開した記事のURLは変えられません。', 400);
+    }
+    const publishedAt = current.publishedAt ?? (input.isPublished ? new Date() : null);
+    return withUniqueSlug(() => prisma.blogPost.update({ where: { id }, data: { ...input, publishedAt } }));
+  }
+
+  async delete(id: string) {
+    const post = await this.getForAdmin(id);
+    await prisma.blogPost.delete({ where: { id } });
+    return post;
+  }
+}

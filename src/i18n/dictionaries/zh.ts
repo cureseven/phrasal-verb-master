@@ -14,6 +14,7 @@ export const zh: Dictionary = {
     stopSpeaking: '停止朗读',
   },
   header: {
+    blog: '博客',
     list: '列表',
     login: '登录',
     signup: '注册',
@@ -25,6 +26,13 @@ export const zh: Dictionary = {
   },
   footer: {
     privacy: '隐私政策',
+  },
+  blog: {
+    title: '作者博客',
+    description: '关于短语动词的记忆方法和英语学习的文章。',
+    empty: '还没有中文文章。',
+    backToList: '← 返回博客列表',
+    readInJapanese: '阅读日语文章',
   },
   home: {
     signupCta: '免费注册',
