@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
+import { DetailFavoriteButton } from '@/components/DetailFavoriteButton';
 import { RelatedVerbs } from '@/components/RelatedVerbs';
 import { SpeakButton } from '@/components/SpeakButton';
 import { HTML_LANG, isLocale, LOCALES, type Locale } from '@/i18n/config';
@@ -123,6 +124,7 @@ export default async function VerbDetailPage({ params }: PageProps<'/[lang]/verb
                 {verb.verb} <span className="text-emerald-600">{verb.particle}</span>
               </h1>
               <SpeakButton text={phrase} size={22} />
+              <DetailFavoriteButton verbId={verb.id} />
             </div>
             <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-gray-400">
               {t.verbDetail.meaning}

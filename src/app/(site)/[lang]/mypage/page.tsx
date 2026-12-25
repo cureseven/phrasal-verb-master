@@ -11,6 +11,7 @@ interface ProgressSummary {
   totalCount: number;
   memorizedCount: number;
   reviewNeededCount: number;
+  favoriteCount: number;
 }
 
 export default function MyPage() {
@@ -84,6 +85,12 @@ export default function MyPage() {
             <div className="flex justify-between text-sm text-gray-700">
               <span>{t.common.reviewNeeded}</span>
               <span className="font-semibold text-red-500">{t.common.count(summary.reviewNeededCount)}</span>
+            </div>
+            <div className="flex justify-between text-sm text-gray-700">
+              <Link href={href('/list?favorite=1')} className="text-indigo-600 font-semibold hover:underline">
+                {t.favorite.name}
+              </Link>
+              <span className="font-semibold">{t.common.count(summary.favoriteCount)}</span>
             </div>
 
             <Link

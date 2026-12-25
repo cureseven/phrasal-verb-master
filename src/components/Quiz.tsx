@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { apiFetch } from '@/lib/api';
+import { FavoriteButton } from '@/components/FavoriteButton';
+import { useFavorites } from '@/hooks/useFavorites';
 import { highlightPhrasalVerb } from '@/lib/highlightPhrasalVerb';
 import { PhrasalVerb } from '@/types/phrasalVerb';
 import { useI18n } from '@/i18n/I18nContext';
@@ -13,6 +15,7 @@ export function Quiz() {
   const [alwaysShow, setAlwaysShow] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [marking, setMarking] = useState<boolean>(false);
+  const favorites = useFavorites();
 
   // 直前の固定モードと固定ワードの値を保持
   const lastModeRef = useRef<'verb_fixed' | 'particle_fixed' | null>(null);
@@ -144,6 +147,18 @@ export function Quiz() {
           </span>
         </button>
       </div>
+
+      {card && (
+        <div className="-mb-3 flex w-full items-center justify-end gap-2">
+          {favorites.error && <p className="text-sm text-red-600">{favorites.error}</p>}
+          <FavoriteButton
+            size={24}
+            active={favorites.ids?.has(card.id) ?? false}
+            disabled={loading || !favorites.ids || favorites.pending.has(card.id)}
+            onClick={() => favorites.toggle(card.id)}
+          />
+        </div>
+      )}
 
       <div
         onClick={() => !alwaysShow && setShowMeaning(!showMeaning)}

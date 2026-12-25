@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { apiFetch } from '@/lib/api';
 import { PhrasalVerb } from '@/types/phrasalVerb';
+import { FavoriteButton } from '@/components/FavoriteButton';
 import { useAuth } from '@/contexts/AuthContext';
+import { useFavorites } from '@/hooks/useFavorites';
 import { useI18n } from '@/i18n/I18nContext';
 import { highlightPhrasalVerb } from '@/lib/highlightPhrasalVerb';
 import { toVerbSlug } from '@/lib/verbSlug';
@@ -23,13 +25,19 @@ export default function ListPage() {
   const [selectedVerb, setSelectedVerb] = useState('');
   const [selectedParticle, setSelectedParticle] = useState('');
   const [selectedStatus, setSelectedStatus] = useState<StatusFilter>('');
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const favorites = useFavorites();
 
-  // マイページなどからの ?status=review_needed 等のディープリンクに対応
+  // マイページなどからの ?status=review_needed や ?favorite=1 のディープリンクに対応
   useEffect(() => {
-    const initial = new URLSearchParams(window.location.search).get('status');
+    const params = new URLSearchParams(window.location.search);
+    const initial = params.get('status');
     if (initial === 'memorized' || initial === 'review_needed') {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- window.locationはSSR時に読めないため初回マウント時に同期する
       setSelectedStatus(initial);
+    }
+    if (params.get('favorite') === '1') {
+      setFavoritesOnly(true);
     }
   }, []);
 
@@ -77,14 +85,18 @@ export default function ListPage() {
 
   const baseVerbs = selectedStatus && user && statusFilteredVerbs ? statusFilteredVerbs : allVerbs;
 
+  // お気に入りの読み込みが終わるまでは絞り込まない
+  const favoriteFilter = user && favoritesOnly ? favorites.ids : null;
+
   const filteredVerbs = useMemo(
     () =>
       searchVerbs(baseVerbs, keyword).filter(
         (v) =>
           (!selectedVerb || v.verb === selectedVerb) &&
-          (!selectedParticle || v.particle === selectedParticle)
+          (!selectedParticle || v.particle === selectedParticle) &&
+          (!favoriteFilter || favoriteFilter.has(v.id))
       ),
-    [baseVerbs, keyword, selectedVerb, selectedParticle]
+    [baseVerbs, keyword, selectedVerb, selectedParticle, favoriteFilter]
   );
 
   return (
@@ -139,10 +151,23 @@ export default function ListPage() {
               <option value="review_needed">{t.common.reviewNeeded}</option>
             </select>
           )}
+
+          {user && (
+            <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={favoritesOnly}
+                onChange={(e) => setFavoritesOnly(e.target.checked)}
+                className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4"
+              />
+              {t.favorite.only}
+            </label>
+          )}
         </div>
 
         {loading && <p className="text-gray-500">{t.common.loading}</p>}
         {error && <p className="text-red-600">{error}</p>}
+        {user && favorites.error && <p className="mb-3 text-red-600">{favorites.error}</p>}
 
         {!loading && !error && (
           <>
@@ -150,21 +175,33 @@ export default function ListPage() {
             {filteredVerbs.length === 0 && <p className="text-gray-500">{t.list.noResults}</p>}
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               {filteredVerbs.map((v) => (
-                <Link
+                // リンクの中にボタンは置けないため、リンクの ::after をカード全体に広げ、お気に入りボタンだけその上に重ねる
+                <div
                   key={v.id}
-                  href={href(`/verbs/${toVerbSlug(v.verb, v.particle)}`)}
-                  className="block bg-white rounded-xl border border-gray-200 shadow-sm p-4 hover:border-indigo-300 hover:shadow transition"
+                  className="relative bg-white rounded-xl border border-gray-200 shadow-sm p-4 hover:border-indigo-300 hover:shadow transition"
                 >
-                  <p className="font-bold text-gray-900">
+                  <Link
+                    href={href(`/verbs/${toVerbSlug(v.verb, v.particle)}`)}
+                    className="block pr-8 font-bold text-gray-900 after:absolute after:inset-0 after:rounded-xl"
+                  >
                     {v.verb} <span className="text-emerald-600">{v.particle}</span>
-                  </p>
+                  </Link>
+                  {user && (
+                    <span className="absolute right-2 top-2 z-10">
+                      <FavoriteButton
+                        active={favorites.ids?.has(v.id) ?? false}
+                        disabled={!favorites.ids || favorites.pending.has(v.id)}
+                        onClick={() => favorites.toggle(v.id)}
+                      />
+                    </span>
+                  )}
                   <p className="text-sm text-gray-700 mt-1">{v.meaning}</p>
                   {v.examples[0] && (
                     <p className="text-xs text-gray-400 italic mt-2">
                       &quot;{highlightPhrasalVerb(v.examples[0].sentenceEn, v.verb, v.particle)}&quot;
                     </p>
                   )}
-                </Link>
+                </div>
               ))}
             </div>
           </>

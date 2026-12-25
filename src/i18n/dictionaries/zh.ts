@@ -94,6 +94,14 @@ export const zh: Dictionary = {
     statusAll: '学习状态：全部',
     fetchFailed: '获取短语动词列表失败。',
   },
+  favorite: {
+    name: '收藏',
+    add: '添加到收藏',
+    remove: '取消收藏',
+    only: '只看收藏',
+    fetchFailed: '获取收藏失败。',
+    updateFailed: '更新收藏失败。',
+  },
   verbDetail: {
     title: (phrase: string) => `${phrase} 的意思和例句`,
     description: (phrase: string, meaning: string, related: string[]) =>
