@@ -15,7 +15,7 @@ export function AdminHeader({ title, showBackLink }: { title: string; showBackLi
   };
 
   return (
-    <div className="flex items-center justify-between mb-6">
+    <div className="flex items-center justify-between gap-3 mb-6">
       <div className="flex items-center gap-3">
         {showBackLink && (
           <Link href="/" className="text-gray-400 hover:text-gray-600">
@@ -25,8 +25,9 @@ export function AdminHeader({ title, showBackLink }: { title: string; showBackLi
         <Logo size={24} />
         <h1 className="text-xl font-bold text-gray-900">{title}</h1>
       </div>
-      <div className="flex items-center gap-4 text-sm">
-        {admin && <span className="text-gray-600">{admin.email}</span>}
+      <div className="flex shrink-0 items-center gap-4 text-sm">
+        {/* スマホではタイトルの幅を優先して、メールアドレスは出さない */}
+        {admin && <span className="hidden text-gray-600 sm:inline">{admin.email}</span>}
         <button onClick={handleLogout} className="text-gray-600 hover:underline">
           ログアウト
         </button>

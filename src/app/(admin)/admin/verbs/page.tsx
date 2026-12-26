@@ -65,7 +65,7 @@ export default function AdminVerbsPage() {
                 <th className="p-3">動詞</th>
                 <th className="p-3">副詞/前置詞</th>
                 <th className="p-3">意味</th>
-                <th className="p-3">例文</th>
+                <th className="hidden p-3 sm:table-cell">例文</th>
               </tr>
             </thead>
             <tbody>
@@ -78,7 +78,7 @@ export default function AdminVerbsPage() {
                   <td className="p-3 font-semibold text-indigo-600">{v.verb}</td>
                   <td className="p-3 font-semibold text-emerald-600">{v.particle}</td>
                   <td className="p-3">{v.meaning}</td>
-                  <td className="p-3 text-gray-500 italic">{v.examples[0]?.sentenceEn}</td>
+                  <td className="hidden p-3 text-gray-500 italic sm:table-cell">{v.examples[0]?.sentenceEn}</td>
                 </tr>
               ))}
               {!loading && verbs.length === 0 && (

@@ -9,6 +9,7 @@
     "lint": "eslint",
     "postinstall": "prisma generate",
     "seed:admin": "tsx prisma/seedAdmin.ts",
+    "admin:passkey-link": "tsx prisma/adminPasskeyLink.ts",
     "backfill:examples": "tsx prisma/backfillExamples.ts",
     "backfill:translations": "tsx prisma/backfillTranslations.ts"
   },
@@ -16,6 +17,8 @@
     "@next/third-parties": "^16.3.5",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "@simplewebauthn/browser": "^14.2.0",
+    "@simplewebauthn/server": "^14.2.1",
     "@vercel/functions": "^3.11.0",
     "bcryptjs": "^3.0.3",
     "clsx": "^2.1.1",
