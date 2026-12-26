@@ -17,6 +17,13 @@ function getJwtSecret(): string {
   return secret;
 }
 
+export function issueAdminToken(adminId: string): string {
+  return jwt.sign({ adminId }, getJwtSecret(), {
+    expiresIn: JWT_EXPIRES_IN,
+    audience: ADMIN_TOKEN_AUDIENCE,
+  });
+}
+
 export class AdminAuthService {
   async login(email: string, password: string) {
     const admin = await prisma.admin.findUnique({ where: { email } });
@@ -29,10 +36,7 @@ export class AdminAuthService {
       throw new AuthError('メールアドレスまたはパスワードが正しくありません。', 401, 'INVALID_CREDENTIALS');
     }
 
-    const token = jwt.sign({ adminId: admin.id }, getJwtSecret(), {
-      expiresIn: JWT_EXPIRES_IN,
-      audience: ADMIN_TOKEN_AUDIENCE,
-    });
+    const token = issueAdminToken(admin.id);
 
     return { token, admin: { id: admin.id, email: admin.email } };
   }

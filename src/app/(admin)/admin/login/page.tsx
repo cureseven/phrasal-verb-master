@@ -1,5 +1,6 @@
 'use client';
 
+import { startAuthentication, type PublicKeyCredentialRequestOptionsJSON } from '@simplewebauthn/browser';
 import { useRouter } from 'next/navigation';
 import { FormEvent, useState } from 'react';
 import { apiFetch, ApiError } from '@/lib/api';
@@ -14,6 +15,29 @@ export default function AdminLoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const handlePasskeyLogin = async () => {
+    setError(null);
+    setSubmitting(true);
+    try {
+      const optionsJSON = await apiFetch<PublicKeyCredentialRequestOptionsJSON>(
+        '/api/admin/auth/passkey/login/options',
+        { method: 'POST' }
+      );
+      const response = await startAuthentication({ optionsJSON });
+      await apiFetch('/api/admin/auth/passkey/login/verify', {
+        method: 'POST',
+        body: JSON.stringify({ response }),
+      });
+      await refresh();
+      router.push('/');
+    } catch (err) {
+      // APIの外で失敗するのは、指紋認証のキャンセルや、この端末にパスキーが無いとき
+      setError(err instanceof ApiError ? err.message : 'パスキーでログインできませんでした。もう一度お試しください。');
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -40,6 +64,17 @@ export default function AdminLoginPage() {
           <Logo size={24} />
           管理者ログイン
         </h1>
+
+        <button
+          type="button"
+          onClick={handlePasskeyLogin}
+          disabled={submitting}
+          className="w-full py-3 bg-gray-900 text-white font-semibold rounded-xl shadow hover:bg-gray-800 transition disabled:opacity-50"
+        >
+          パスキーでログイン
+        </button>
+
+        <p className="my-4 text-center text-xs text-gray-400">またはパスワードで</p>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <label className="flex flex-col gap-1 text-sm text-gray-700">
@@ -69,7 +104,7 @@ export default function AdminLoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="mt-2 w-full py-3 bg-gray-900 text-white font-semibold rounded-xl shadow hover:bg-gray-800 transition disabled:opacity-50"
+            className="mt-2 w-full py-3 bg-white border-2 border-gray-900 text-gray-900 font-semibold rounded-xl hover:bg-gray-50 transition disabled:opacity-50"
           >
             {submitting ? 'ログイン中...' : 'ログイン'}
           </button>
