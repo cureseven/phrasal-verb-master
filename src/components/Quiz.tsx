@@ -196,8 +196,21 @@ export function Quiz() {
                 </li>
               ))}
             </ul>
-            <div className="flex justify-end">
+            <div className="flex flex-col items-end gap-1 sm:gap-2">
               <SpeechSpeedToggle />
+              {card && (
+                <Link
+                  href={href(`/verbs/${toVerbSlug(card.verb, card.particle)}`)}
+                  onClick={(event) => {
+                    // 訳の開閉が起きないようにする
+                    event.stopPropagation();
+                    storeDetailOrigin('top');
+                  }}
+                  className="text-xs font-semibold text-indigo-600 hover:underline sm:text-sm"
+                >
+                  {t.card.viewDetail(`${card.verb} ${card.particle}`)}
+                </Link>
+              )}
             </div>
           </div>
         ) : (
@@ -206,26 +219,15 @@ export function Quiz() {
       </div>
 
       <div className="w-full flex flex-col gap-2 sm:gap-4">
-        <div className="flex flex-col items-center gap-1 sm:gap-2">
-          <label className="flex items-center justify-center gap-2 text-sm text-gray-600 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={alwaysShow}
-              onChange={(e) => handleAlwaysShowChange(e.target.checked)}
-              className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4"
-            />
-            {t.card.alwaysShowTranslation}
-          </label>
-          {card && (
-            <Link
-              href={href(`/verbs/${toVerbSlug(card.verb, card.particle)}`)}
-              onClick={() => storeDetailOrigin('top')}
-              className="text-xs font-semibold text-indigo-600 hover:underline sm:text-sm"
-            >
-              {t.card.viewDetail(`${card.verb} ${card.particle}`)}
-            </Link>
-          )}
-        </div>
+        <label className="flex items-center justify-center gap-2 text-sm text-gray-600 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={alwaysShow}
+            onChange={(e) => handleAlwaysShowChange(e.target.checked)}
+            className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4"
+          />
+          {t.card.alwaysShowTranslation}
+        </label>
 
         <div className="flex gap-3 w-full">
           <button
