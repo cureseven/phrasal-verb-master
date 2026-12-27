@@ -16,6 +16,12 @@ interface ProgressSummary {
   favoriteCount: number;
 }
 
+// 1件でもあれば、見える太さにする
+const barStyle = (count: number, total: number) => ({
+  width: total > 0 ? `${(count / total) * 100}%` : 0,
+  minWidth: count > 0 ? 4 : 0,
+});
+
 export default function MyPage() {
   const { user, loading: authLoading } = useAuth();
   const { t, href } = useI18n();
@@ -72,20 +78,25 @@ export default function MyPage() {
                   {summary.memorizedCount} / {summary.totalCount}（{progressRate}%）
                 </span>
               </div>
-              <div className="w-full h-3 bg-gray-100 rounded-full overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-linear-to-r from-[#fda4af] to-[#fdba74]"
-                  style={{ width: `${progressRate}%` }}
-                />
+              {/* 覚えた（緑）と覚えてない（赤）。残りの灰色は、まだどちらも付けていない分 */}
+              <div className="flex w-full h-3 bg-gray-100 rounded-full overflow-hidden">
+                <div className="h-full bg-emerald-400" style={barStyle(summary.memorizedCount, summary.totalCount)} />
+                <div className="h-full bg-red-400" style={barStyle(summary.reviewNeededCount, summary.totalCount)} />
               </div>
             </div>
 
             <div className="flex justify-between text-sm text-gray-700 pt-2 border-t border-gray-100">
-              <span>{t.common.memorized}</span>
+              <span className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" aria-hidden="true" />
+                {t.common.memorized}
+              </span>
               <span className="font-semibold text-emerald-600">{t.common.count(summary.memorizedCount)}</span>
             </div>
             <div className="flex justify-between text-sm text-gray-700">
-              <span>{t.common.reviewNeeded}</span>
+              <span className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-full bg-red-400" aria-hidden="true" />
+                {t.common.reviewNeeded}
+              </span>
               <span className="font-semibold text-red-500">{t.common.count(summary.reviewNeededCount)}</span>
             </div>
             <div className="flex justify-between text-sm text-gray-700">

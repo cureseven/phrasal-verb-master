@@ -5,7 +5,7 @@ import { cache } from 'react';
 import { MarkdownBody } from '@/components/MarkdownBody';
 import { HTML_LANG, isLocale, type Locale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
-import { BLOG_ENTRY_VISIBLE, blogFeedTypes, excerpt, formatBlogDate } from '@/lib/blog';
+import { BLOG_ENTRY_VISIBLE, blogFeedTypes, excerpt, firstImageUrl, formatBlogDate } from '@/lib/blog';
 import { SITE_URL } from '@/lib/site';
 import { BlogService } from '@/server/services/blogService';
 import { VerbsService } from '@/server/services/verbsService';
@@ -34,6 +34,8 @@ export async function generateMetadata({ params }: PageProps<'/[lang]/blog/[slug
   const title = `${post.title} | Phrasal Verb Master`;
   const description = excerpt(post.body);
   const canonical = `/${lang}/blog/${post.slug}`;
+  // シェアしたときの画像は、本文で最初の画像。無ければサイトの画像
+  const image = firstImageUrl(post.body) ?? '/og.png';
   return {
     title,
     description,
@@ -46,9 +48,11 @@ export async function generateMetadata({ params }: PageProps<'/[lang]/blog/[slug
       url: canonical,
       siteName: 'Phrasal Verb Master',
       type: 'article',
+      images: [image],
       publishedTime: post.publishedAt?.toISOString(),
       modifiedTime: post.updatedAt.toISOString(),
     },
+    twitter: { card: 'summary_large_image', title, description, images: [image] },
   };
 }
 

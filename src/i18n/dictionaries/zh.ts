@@ -76,7 +76,7 @@ export const zh: Dictionary = {
     showTranslation: '点击显示中文翻译',
     alwaysShowTranslation: '始终显示中文翻译',
     viewDetail: (phrase: string) => `前往 ${phrase} 的页面 →`,
-    switchHint: '点击单词可以切换到其他短语动词',
+    switchHint: ['点击单词', '可以切换到其他短语动词'],
     next: '下一个',
     notFound: '未找到短语动词。',
     fetchFailed: '获取短语动词失败。',
