@@ -9,12 +9,14 @@ const VISIBLE_COUNT = 7;
 
 interface Props {
   facets: Facet[];
+  /** 動詞で絞るボタンか、副詞/前置詞で絞るボタンか（色を分ける） */
+  tone: 'verb' | 'particle';
   selected: string;
   /** 空文字は「すべて」 */
   onSelect: (word: string) => void;
 }
 
-export function VerbFilterChips({ facets, selected, onSelect }: Props) {
+export function VerbFilterChips({ facets, tone, selected, onSelect }: Props) {
   const { t } = useI18n();
   const [expanded, setExpanded] = useState(false);
 
@@ -24,11 +26,15 @@ export function VerbFilterChips({ facets, selected, onSelect }: Props) {
   const visible = expanded ? usable : usable.filter((f, i) => i < VISIBLE_COUNT || f.word === selected);
   const hiddenCount = usable.length - visible.length;
 
+  const colors =
+    tone === 'verb'
+      ? { active: 'btn-verb', hover: 'hover:border-indigo-300' }
+      : { active: 'btn-particle', hover: 'hover:border-emerald-300' };
   const chip = (active: boolean) =>
     `rounded-full border px-3 py-1 text-sm transition ${
       active
-        ? 'border-indigo-600 bg-indigo-600 text-on-accent font-semibold'
-        : 'border-gray-300 bg-white text-gray-700 hover:border-indigo-300'
+        ? `border-transparent ${colors.active} font-semibold`
+        : `border-gray-300 bg-white text-gray-700 ${colors.hover}`
     }`;
 
   return (

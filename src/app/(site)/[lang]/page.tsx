@@ -43,7 +43,7 @@ export default function HomePage() {
       <section className="flex flex-col items-center text-center px-8 pb-16">
         <Link
           href={href('/signup')}
-          className="px-8 py-3 bg-indigo-600 text-on-accent font-semibold rounded-xl shadow hover:bg-indigo-700 transition"
+          className="px-8 py-3 btn-mochi font-semibold rounded-xl shadow transition"
         >
           {t.home.signupCta}
         </Link>
