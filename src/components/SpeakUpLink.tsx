@@ -16,7 +16,7 @@ export function SpeakUpLink() {
       rel="noopener noreferrer"
       className="mx-auto mt-8 flex w-fit items-center gap-1 text-sm font-semibold text-indigo-600 hover:underline"
     >
-      {src && <Image src={src} alt="" width={260} height={180} unoptimized className="h-auto w-5" />}
+      {src && <Image src={src} alt="" width={260} height={180} unoptimized className="h-auto w-10" />}
       speak up ↗
     </a>
   );

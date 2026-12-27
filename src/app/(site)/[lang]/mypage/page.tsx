@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { SpeakUpLink } from '@/components/SpeakUpLink';
 import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/i18n/I18nContext';
@@ -101,6 +102,8 @@ export default function MyPage() {
             </Link>
           </div>
         )}
+
+        <SpeakUpLink />
       </div>
     </main>
   );
