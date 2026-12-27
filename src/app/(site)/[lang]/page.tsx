@@ -15,6 +15,8 @@ export default function HomePage() {
   const benefits = [
     { title: t.home.benefitListTitle, body: t.home.benefitListBody, imageUrl: mediaUrl('illustrations/home-list-5a36458b.svg') },
     { title: t.home.benefitRecordTitle, body: t.home.benefitRecordBody, imageUrl: mediaUrl('illustrations/home-record-a81e1cdc.svg') },
+    { title: t.home.benefitFavoriteTitle, body: t.home.benefitFavoriteBody, imageUrl: mediaUrl('illustrations/home-favorite-440328c7.svg') },
+    { title: t.home.benefitRequestTitle, body: t.home.benefitRequestBody, imageUrl: mediaUrl('illustrations/home-request-256d2fe8.svg') },
   ];
 
   if (authLoading) {
@@ -52,11 +54,11 @@ export default function HomePage() {
       </section>
 
       {/* 会員登録の効果 */}
-      <section className="max-w-2xl mx-auto px-8 pb-20">
+      <section className="max-w-2xl mx-auto px-8 pb-20 lg:max-w-5xl">
         <h2 className="text-center text-xl font-bold text-gray-900 mb-6">
           {t.home.benefitsTitle}
         </h2>
-        <ul className="flex flex-col gap-4">
+        <ul className="grid gap-4 lg:grid-cols-2">
           {benefits.map((benefit) => (
             <li
               key={benefit.title}

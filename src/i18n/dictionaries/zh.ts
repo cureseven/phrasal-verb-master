@@ -44,6 +44,10 @@ export const zh: Dictionary = {
     benefitListBody: '在列表页面按动词、介词筛选并浏览所有收录的短语动词。',
     benefitRecordTitle: '记录“记住了／没记住”',
     benefitRecordBody: '记录在测验中学习过的短语动词的掌握情况，并在个人主页查看学习进度。',
+    benefitFavoriteTitle: '给在意的短语动词加星标',
+    benefitFavoriteBody: '收藏的短语动词可以在列表页面筛选出来随时回看。',
+    benefitRequestTitle: '提出功能建议',
+    benefitRequestBody: '通过个人主页的 speak up 告诉我们你想要的功能。',
   },
   card: {
     showTranslation: '点击显示中文翻译',
