@@ -1,5 +1,6 @@
 'use client';
 
+import { Fragment } from 'react';
 import Image from 'next/image';
 import { useI18n } from '@/i18n/I18nContext';
 import { PhrasalVerb } from '@/types/phrasalVerb';
@@ -22,7 +23,15 @@ export function CardMeaning({ card }: { card: PhrasalVerb }) {
           className="w-16 shrink-0 rounded-xl sm:w-24"
         />
       )}
-      <p className="text-base sm:text-lg font-semibold text-gray-800 text-center">{card.meaning}</p>
+      {/* 1行に収まらないときは「、」の後で折り返す。区切りの中が長すぎる場合だけ、その中でも折り返す */}
+      <p className="text-base sm:text-lg leading-snug sm:leading-7 font-semibold text-gray-800 text-center break-keep [overflow-wrap:anywhere]">
+        {card.meaning.split(/([^、，]*[、，])/).filter(Boolean).map((part, index) => (
+          <Fragment key={index}>
+            {part}
+            <wbr />
+          </Fragment>
+        ))}
+      </p>
     </div>
   );
 }
