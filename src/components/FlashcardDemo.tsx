@@ -77,6 +77,8 @@ export function FlashcardDemo() {
 
   return (
     <div className="flex flex-col items-center w-full max-w-md mx-auto gap-3 sm:gap-6">
+      <p className="-mb-1 text-xs text-gray-400 sm:-mb-3">{t.card.switchHint}</p>
+
       <div className="flex gap-3 w-full sm:gap-4">
         <button
           onClick={() => handleWordClick('verb')}
@@ -153,8 +155,6 @@ export function FlashcardDemo() {
       >
         {t.card.viewDetail(`${card.verb} ${card.particle}`)}
       </Link>
-
-      <p className="text-xs text-gray-400">{t.card.switchHint}</p>
     </div>
   );
 }

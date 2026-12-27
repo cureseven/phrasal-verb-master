@@ -42,6 +42,10 @@ export const ja = {
     benefitListBody: '一覧画面で収録されている句動詞を動詞・前置詞で絞り込んで閲覧できます。',
     benefitRecordTitle: '覚えた／覚えてないを記録',
     benefitRecordBody: 'クイズで学習した句動詞の定着度を記録し、マイページで進捗を確認できます。',
+    benefitFavoriteTitle: '気になる句動詞に星をつける',
+    benefitFavoriteBody: 'お気に入りに登録した句動詞は、一覧画面で絞り込んで見返せます。',
+    benefitRequestTitle: 'ほしい機能を要望できる',
+    benefitRequestBody: 'マイページの speak up から、追加してほしい機能を送れます。',
   },
   card: {
     showTranslation: 'クリックして日本語訳を表示',
