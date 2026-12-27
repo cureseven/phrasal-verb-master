@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { ImageResponse } from 'next/og';
-import { isLocale } from '@/i18n/config';
-import { parseVerbSlug } from '@/lib/verbSlug';
+import { isLocale, type Locale } from '@/i18n/config';
+import { isVerbName, parseVerbSlug } from '@/lib/verbSlug';
 import { VerbsService } from '@/server/services/verbsService';
 
 // SNSでシェアしたときに出る画像（PNG）。イラストはSVGでSNSに使えないため、句動詞と一緒にここで描き直す。
@@ -31,14 +31,24 @@ async function loadIllustration(url: string): Promise<string | null> {
   }
 }
 
+/** 画像に出す言葉とイラスト。動詞のページは動詞だけ、句動詞の詳細ページは副詞/前置詞も出す */
+async function loadSubject(lang: Locale, slug: string) {
+  if (isVerbName(slug)) {
+    const hub = await verbsService.getVerbHub(slug, lang);
+    return hub && { verb: hub.name, particle: null, illustration: hub.illustration };
+  }
+  const parsed = parseVerbSlug(slug);
+  const found = parsed && (await verbsService.getByVerbAndParticle(parsed.verb, parsed.particle, lang));
+  return found ? { verb: found.verb, particle: found.particle, illustration: await verbsService.getIllustration(found.id) } : null;
+}
+
 export default async function Image({ params }: { params: Promise<{ lang: string; slug: string }> }) {
   const { lang, slug } = await params;
-  const parsed = parseVerbSlug(slug);
-  const verb = parsed && isLocale(lang) ? await verbsService.getByVerbAndParticle(parsed.verb, parsed.particle, lang) : null;
-  if (!verb) {
+  const subject = isLocale(lang) ? await loadSubject(lang, slug) : null;
+  if (!subject) {
     notFound();
   }
-  const illustration = await verbsService.getIllustration(verb.id);
+  const { illustration } = subject;
   // イラストが無い句動詞は、文字だけの画像にする
   const src = illustration ? await loadIllustration(illustration.url) : null;
   // 左にイラスト、右に句動詞とサービス名。イラストは縦横比を保ってこの枠に収める
@@ -70,8 +80,8 @@ export default async function Image({ params }: { params: Promise<{ lang: string
         <div style={{ display: 'flex', flex: 1, flexDirection: 'column', alignItems: 'center' }}>
           {/* 長い句動詞は、副詞/前置詞を次の行に送る */}
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: 22, fontSize: 84, color: '#111827' }}>
-            <span>{verb.verb}</span>
-            <span style={{ color: '#059669' }}>{verb.particle}</span>
+            <span>{subject.verb}</span>
+            {subject.particle && <span style={{ color: '#059669' }}>{subject.particle}</span>}
           </div>
           <div style={{ display: 'flex', marginTop: 24, fontSize: 30, color: '#9ca3af' }}>Phrasal Verb Master</div>
         </div>

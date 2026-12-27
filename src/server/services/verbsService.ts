@@ -131,6 +131,13 @@ function exampleCreateData(examples: ExampleInput[]) {
   }));
 }
 
+export interface VerbHub {
+  name: string;
+  meaning: string;
+  illustration: VerbIllustration | null;
+  phrasals: PublicPhrasalVerb[];
+}
+
 export interface VerbIllustration {
   url: string;
   width: number;
@@ -273,6 +280,35 @@ export class VerbsService {
       select: { objectKey: true, width: true, height: true },
     });
     return toIllustration(found);
+  }
+
+  /** 動詞そのもののページ。verbs テーブルに登録した動詞だけで、無ければ null */
+  async getVerbHub(name: string, locale: Locale): Promise<VerbHub | null> {
+    const found = await prisma.verb.findUnique({ where: { name } });
+    if (!found) {
+      return null;
+    }
+    const phrasals = await prisma.phrasalVerb.findMany({
+      where: { verb: name },
+      include: VERB_INCLUDE,
+      orderBy: { particle: 'asc' },
+    });
+    const meanings: LocalizedText = { ja: found.meaningJa, zh: found.meaningZh };
+    return {
+      name,
+      meaning: meanings[locale],
+      illustration: toIllustration(found),
+      phrasals: phrasals.map((p) => toPublicVerb(p, locale)),
+    };
+  }
+
+  async hasVerbHub(name: string): Promise<boolean> {
+    return (await prisma.verb.count({ where: { name } })) > 0;
+  }
+
+  /** 動詞のページのURLを作るための一覧（sitemap用） */
+  listVerbHubs() {
+    return prisma.verb.findMany({ select: { name: true, createdAt: true }, orderBy: { name: 'asc' } });
   }
 
   /** 全句動詞の詳細ページのURLを作るための一覧（sitemap用） */

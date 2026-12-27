@@ -127,6 +127,12 @@ export const ja = {
     fetchFailed: 'お気に入りの取得に失敗しました。',
     updateFailed: 'お気に入りの更新に失敗しました。',
   },
+  verbPage: {
+    title: (verb: string) => `${verb} の意味と、${verb} を使う句動詞`,
+    description: (verb: string, meaning: string, examples: string[]) =>
+      `「${verb}」の意味は「${meaning}」。${examples.join('・')} など、${verb} を使う句動詞をイラストと例文でまとめて覚えられます。`,
+    heading: (verb: string, count: number) => `${verb} を使う句動詞（${count}）`,
+  },
   verbDetail: {
     title: (phrase: string) => `${phrase} の意味と例文`,
     description: (phrase: string, meaning: string, related: string[]) =>

@@ -128,6 +128,12 @@ export const zh: Dictionary = {
     fetchFailed: '获取收藏失败。',
     updateFailed: '更新收藏失败。',
   },
+  verbPage: {
+    title: (verb: string) => `${verb} 的意思与 ${verb} 短语动词`,
+    description: (verb: string, meaning: string, examples: string[]) =>
+      `“${verb}”的意思是“${meaning}”。通过插图和例句，一起记住 ${examples.join('、')} 等含 ${verb} 的短语动词。`,
+    heading: (verb: string, count: number) => `含 ${verb} 的短语动词（${count}）`,
+  },
   verbDetail: {
     title: (phrase: string) => `${phrase} 的意思和例句`,
     description: (phrase: string, meaning: string, related: string[]) =>

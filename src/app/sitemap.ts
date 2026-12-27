@@ -34,10 +34,15 @@ function withAlternates(path: (locale: string) => string, lastModified?: Date): 
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [verbs, blog] = await Promise.all([verbsService.listForSitemap(), blogEntries()]);
+  const [verbs, hubs, blog] = await Promise.all([
+    verbsService.listForSitemap(),
+    verbsService.listVerbHubs(),
+    blogEntries(),
+  ]);
   return [
     ...withAlternates((l) => `/${l}`),
     ...withAlternates((l) => `/${l}/list`),
+    ...hubs.flatMap((v) => withAlternates((l) => `/${l}/verbs/${v.name}`, v.createdAt)),
     ...verbs.flatMap((v) =>
       withAlternates((l) => `/${l}/verbs/${toVerbSlug(v.verb, v.particle)}`, v.createdAt)
     ),
