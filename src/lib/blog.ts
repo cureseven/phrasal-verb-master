@@ -9,6 +9,13 @@ export const BLOG_LOCALES: readonly Locale[] = ['ja'];
  */
 export const BLOG_ENTRY_VISIBLE: boolean = false;
 
+/** RSSフィードの場所 */
+export const blogFeedPath = (locale: Locale) => `/${locale}/blog/rss.xml`;
+
+/** ブログのページから、フィードを読むアプリが見つけられるようにする（metadata の alternates.types に入れる） */
+export const blogFeedTypes = (locale: Locale) =>
+  BLOG_LOCALES.includes(locale) ? { 'application/rss+xml': blogFeedPath(locale) } : undefined;
+
 export const MAX_BLOG_TITLE_LENGTH = 120;
 export const MAX_BLOG_SLUG_LENGTH = 80;
 export const MAX_BLOG_BODY_LENGTH = 50_000;

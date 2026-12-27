@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { isLocale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
-import { BLOG_ENTRY_VISIBLE, BLOG_LOCALES, excerpt, formatBlogDate } from '@/lib/blog';
+import { BLOG_ENTRY_VISIBLE, BLOG_LOCALES, blogFeedPath, blogFeedTypes, excerpt, formatBlogDate } from '@/lib/blog';
 import { BlogService } from '@/server/services/blogService';
 
 const blogService = new BlogService();
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: PageProps<'/[lang]/blog'>): P
   return {
     title: `${t.title} | Phrasal Verb Master`,
     description: t.description,
-    alternates: { canonical: `/${lang}/blog` },
+    alternates: { canonical: `/${lang}/blog`, types: blogFeedTypes(lang) },
     // 入口を出すまでと、記事を書いていない言語の一覧は、検索結果に出さない
     robots: BLOG_ENTRY_VISIBLE && BLOG_LOCALES.includes(lang) ? undefined : { index: false },
   };
@@ -39,6 +39,12 @@ export default async function BlogListPage({ params }: PageProps<'/[lang]/blog'>
       <div className="mx-auto w-full max-w-2xl">
         <h1 className="text-2xl font-bold text-gray-900">{t.title}</h1>
         <p className="mt-1 text-sm text-gray-500">{t.description}</p>
+        {BLOG_LOCALES.includes(lang) && (
+          // フィードはページではないので、Link ではなく a で開く
+          <a href={blogFeedPath(lang)} className="mt-2 inline-block text-xs font-semibold text-indigo-600 hover:underline">
+            RSS
+          </a>
+        )}
 
         {posts.length === 0 ? (
           <div className="mt-8 text-sm text-gray-500">
