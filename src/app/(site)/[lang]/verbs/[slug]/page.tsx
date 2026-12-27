@@ -5,6 +5,7 @@ import { cache } from 'react';
 import { DetailFavoriteButton } from '@/components/DetailFavoriteButton';
 import { RelatedVerbs } from '@/components/RelatedVerbs';
 import { DetailBackLink } from '@/components/DetailBackLink';
+import { ShareLinks } from '@/components/ShareLinks';
 import { SpeakButton } from '@/components/SpeakButton';
 import { SpeechSpeedToggle } from '@/components/SpeechSpeedToggle';
 import { HTML_LANG, isLocale, LOCALES, type Locale } from '@/i18n/config';
@@ -88,6 +89,7 @@ export default async function VerbDetailPage({ params }: PageProps<'/[lang]/verb
   const { verb, related, illustration } = data;
   const t = getDictionary(lang);
   const phrase = `${verb.verb} ${verb.particle}`;
+  const pageUrl = `${SITE_URL}${pathFor(lang, toVerbSlug(verb.verb, verb.particle))}`;
 
   // 検索結果に「用語とその意味」として出やすくするための構造化データ
   const jsonLd = {
@@ -96,7 +98,7 @@ export default async function VerbDetailPage({ params }: PageProps<'/[lang]/verb
     name: phrase,
     description: verb.meaning,
     inLanguage: 'en',
-    url: `${SITE_URL}${pathFor(lang, toVerbSlug(verb.verb, verb.particle))}`,
+    url: pageUrl,
   };
 
   return (
@@ -129,6 +131,13 @@ export default async function VerbDetailPage({ params }: PageProps<'/[lang]/verb
               {t.verbDetail.meaning}
             </p>
             <p className="mt-1 text-lg text-gray-800">{verb.meaning}</p>
+            <div className="mt-3 -ml-2">
+              <ShareLinks
+                url={pageUrl}
+                text={`${t.verbDetail.title(phrase)} | Phrasal Verb Master`}
+                label={t.verbDetail.shareOn}
+              />
+            </div>
           </div>
         </header>
 

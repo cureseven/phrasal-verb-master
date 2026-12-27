@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { isLocale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
-import { BLOG_ENTRY_VISIBLE, BLOG_LOCALES, blogFeedPath, blogFeedTypes, excerpt, formatBlogDate } from '@/lib/blog';
+import { BLOG_ENTRY_VISIBLE, BLOG_LOCALES, blogFeedTypes, excerpt, formatBlogDate } from '@/lib/blog';
 import { BlogService } from '@/server/services/blogService';
 
 const blogService = new BlogService();
@@ -39,12 +39,6 @@ export default async function BlogListPage({ params }: PageProps<'/[lang]/blog'>
       <div className="mx-auto w-full max-w-2xl">
         <h1 className="text-2xl font-bold text-gray-900">{t.title}</h1>
         <p className="mt-1 text-sm text-gray-500">{t.description}</p>
-        {BLOG_LOCALES.includes(lang) && (
-          // フィードはページではないので、Link ではなく a で開く
-          <a href={blogFeedPath(lang)} className="mt-2 inline-block text-xs font-semibold text-indigo-600 hover:underline">
-            RSS
-          </a>
-        )}
 
         {posts.length === 0 ? (
           <div className="mt-8 text-sm text-gray-500">

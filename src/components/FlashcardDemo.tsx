@@ -12,6 +12,7 @@ import { SpeakButton } from '@/components/SpeakButton';
 import { CardMeaning } from '@/components/CardMeaning';
 import { SpeechSpeedToggle } from '@/components/SpeechSpeedToggle';
 import { HangOn } from '@/components/HangOn';
+import { SwitchHint } from '@/components/SwitchHint';
 
 type RelatedType = 'verb' | 'particle';
 
@@ -77,7 +78,7 @@ export function FlashcardDemo() {
 
   return (
     <div className="flex flex-col items-center w-full max-w-md mx-auto gap-3 sm:gap-6">
-      <p className="-mb-1 text-xs text-gray-400 sm:-mb-3">{t.card.switchHint}</p>
+      <SwitchHint />
 
       <div className="flex gap-3 w-full sm:gap-4">
         <button
