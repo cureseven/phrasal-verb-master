@@ -131,9 +131,9 @@ export function Quiz() {
         {/* VERBカード */}
         <button
           onClick={() => handleCardClick('verb')}
-          className="flex-1 bg-white border-2 border-indigo-500 rounded-2xl p-6 shadow-md hover:bg-indigo-50 transition text-center cursor-pointer group"
+          className="flex-1 bg-indigo-50 border-2 border-indigo-300 rounded-2xl p-6 shadow-md hover:border-indigo-500 transition text-center cursor-pointer group"
         >
-          <span className="text-xs text-indigo-500 block mb-1 font-semibold">VERB</span>
+          <span className="text-xs text-indigo-600 block mb-1 font-semibold">VERB</span>
           <span className="text-2xl font-bold text-gray-900 group-hover:text-indigo-600">
             {card?.verb}
           </span>
@@ -142,9 +142,9 @@ export function Quiz() {
         {/* PARTICLEカード */}
         <button
           onClick={() => handleCardClick('particle')}
-          className="flex-1 bg-white border-2 border-emerald-500 rounded-2xl p-6 shadow-md hover:bg-emerald-50 transition text-center cursor-pointer group"
+          className="flex-1 bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-6 shadow-md hover:border-emerald-500 transition text-center cursor-pointer group"
         >
-          <span className="text-xs text-emerald-500 block mb-1 font-semibold">PARTICLE</span>
+          <span className="text-xs text-emerald-600 block mb-1 font-semibold">PARTICLE</span>
           <span className="text-2xl font-bold text-gray-900 group-hover:text-emerald-600">
             {card?.particle}
           </span>
@@ -225,7 +225,7 @@ export function Quiz() {
 
         <button
           onClick={handleNext}
-          className="w-full py-3 bg-indigo-600 text-on-accent font-semibold rounded-xl shadow-lg hover:bg-indigo-700 transition"
+          className="w-full py-3 btn-mochi font-semibold rounded-xl shadow-lg transition"
         >
           {t.card.next}
         </button>

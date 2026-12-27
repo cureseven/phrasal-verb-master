@@ -27,7 +27,7 @@ export default function ListPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [keyword, setKeyword] = useState('');
-  const [axis, setAxis] = useState<FacetAxis>('particle');
+  const [axis, setAxis] = useState<FacetAxis>('verb');
   const [selectedWord, setSelectedWord] = useState('');
   // 絞り込み条件が変わったら最初の件数に戻すため、どの条件で増やしたかも持つ
   const [paging, setPaging] = useState({ key: '', limit: PAGE_SIZE });
@@ -125,7 +125,7 @@ export default function ListPage() {
 
         <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
           <div className="inline-flex gap-1 rounded-lg bg-gray-100 p-1">
-            {(['particle', 'verb'] as const).map((a) => (
+            {(['verb', 'particle'] as const).map((a) => (
               <button
                 key={a}
                 type="button"
@@ -169,7 +169,7 @@ export default function ListPage() {
 
         <div className="mb-4">
           {/* 切り口を変えたら開閉の状態も戻す */}
-          <VerbFilterChips key={axis} facets={facets} selected={selectedWord} onSelect={setSelectedWord} />
+          <VerbFilterChips key={axis} tone={axis} facets={facets} selected={selectedWord} onSelect={setSelectedWord} />
         </div>
 
         {loading && <p className="text-gray-500">{t.common.loading}</p>}

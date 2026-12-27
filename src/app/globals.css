@@ -7,8 +7,27 @@
   /* サイト内の各ページが使うbg-gray-50と統一し、bodyの地色が透けても違う色に見えないようにする */
   --background: #f9fafb;
   --foreground: #171717;
-  /* bg-indigo-600 などの色付きの面に乗せる文字色 */
-  --on-accent: #ffffff;
+
+  /* 色の名前はTailwindのままで、中身を鏡餅のイラストに合わせて差し替えている。
+     indigo は「動詞（verb）とリンク」のピンク、emerald は「副詞/前置詞（particle）」のミント */
+  --color-indigo-50: #fff0f5;
+  --color-indigo-100: #ffe0ea;
+  --color-indigo-200: #ffc7d9;
+  --color-indigo-300: #fda4c0;
+  --color-indigo-400: #f9759e;
+  --color-indigo-500: #ee5d8c;
+  --color-indigo-600: #cf2f68;
+  --color-indigo-700: #ab2456;
+  --color-indigo-800: #871c44;
+  --color-emerald-50: #e9fbf5;
+  --color-emerald-100: #d1f7ea;
+  --color-emerald-200: #a7efd8;
+  --color-emerald-300: #74e0c3;
+  --color-emerald-400: #40c9a9;
+  --color-emerald-500: #1fae90;
+  --color-emerald-600: #0c806b;
+  --color-emerald-700: #0a6656;
+  --color-emerald-800: #095245;
 }
 
 /* ダークモードはページごとに dark: を書かず、色そのものを差し替える。
@@ -18,7 +37,6 @@
 
   --background: #101218;
   --foreground: #e2e6ed;
-  --on-accent: #171a33;
 
   --color-white: #1a1d24;
   --color-gray-50: #101218;
@@ -32,22 +50,30 @@
   --color-gray-800: #e2e6ed;
   --color-gray-900: #f1f3f7;
 
-  --color-indigo-50: #1e2140;
-  --color-indigo-300: #4f55a8;
-  --color-indigo-500: #818cf8;
-  --color-indigo-600: #a5b4fc;
-  --color-indigo-700: #c7d2fe;
-  --color-indigo-800: #c7d2fe;
+  --color-indigo-50: #3a1c2a;
+  --color-indigo-100: #4a2234;
+  --color-indigo-200: #6b2c48;
+  --color-indigo-300: #8f3d5e;
+  --color-indigo-400: #f06a96;
+  --color-indigo-500: #f78db0;
+  --color-indigo-600: #fbaec8;
+  --color-indigo-700: #fdcfdf;
+  --color-indigo-800: #fdcfdf;
+  --color-emerald-50: #0e2f29;
+  --color-emerald-100: #123d34;
+  --color-emerald-200: #185245;
+  --color-emerald-300: #1f6b59;
+  --color-emerald-400: #34c7a5;
+  --color-emerald-500: #46d9b8;
+  --color-emerald-600: #7ce8d0;
+  --color-emerald-700: #b3f3e3;
+  --color-emerald-800: #b3f3e3;
 
   --color-red-50: #3a1d1f;
   --color-red-200: #7f3335;
   --color-red-400: #f87171;
   --color-red-500: #f87171;
   --color-red-600: #fca5a5;
-
-  --color-emerald-50: #0f2e23;
-  --color-emerald-500: #34d399;
-  --color-emerald-600: #4ade80;
 
   --color-amber-100: #3f2f0b;
   --color-amber-700: #fbbf24;
@@ -56,7 +82,6 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-on-accent: var(--on-accent);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -65,4 +90,28 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* 主なボタンの色。イラストの鏡餅（ピンクからあんず色の体と、こげ茶の顔）に合わせる。ライトとダークで同じ色にする */
+@utility btn-mochi {
+  background-image: linear-gradient(135deg, #fda4af, #fdba74);
+  background-origin: border-box;
+  color: #7c2d12;
+
+  &:hover:not(:disabled) {
+    filter: brightness(1.05) saturate(1.1);
+  }
+}
+
+/* 絞り込みで選んだボタン。動詞はピンク、副詞/前置詞はミント */
+@utility btn-verb {
+  background-image: linear-gradient(135deg, #fda4c0, #fbcfe8);
+  background-origin: border-box;
+  color: #831843;
+}
+
+@utility btn-particle {
+  background-image: linear-gradient(135deg, #74e0c3, #bbf7d0);
+  background-origin: border-box;
+  color: #064e3b;
 }
