@@ -116,3 +116,63 @@ body {
   background-origin: border-box;
   color: #064e3b;
 }
+
+/* 鏡餅の上の玉が転がり落ちる（fall apart）／跳ねて戻る（put together）。--fall-x は落ちる先の横の位置 */
+@keyframes mochi-fall {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  55% { transform: translate(calc(var(--fall-x) * 0.75), 29px) rotate(-270deg); }
+  75% { transform: translate(calc(var(--fall-x) * 0.9), 20px) rotate(-320deg); }
+  100% { transform: translate(var(--fall-x), 29px) rotate(-360deg); }
+}
+
+@keyframes mochi-join {
+  0% { transform: translate(var(--fall-x), 29px) rotate(-360deg); }
+  60% { transform: translate(calc(var(--fall-x) * 0.3), -14px) rotate(-120deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+/* 崩れた鏡餅の6秒の繰り返し: ピンクがまばたき(0.6秒) → ピンクがオレンジを見る(1.6秒) → オレンジもピンクを見る(2.1秒)
+   → 2体とも前を向く(3.1秒) → オレンジがまばたき(4.2秒) */
+@keyframes mochi-blink-pink {
+  0%, 10%, 13.33%, 100% { transform: scaleY(1); }
+  11.67% { transform: scaleY(0.1); }
+}
+
+@keyframes mochi-look-pink {
+  0%, 26.67%, 54.33%, 100% { transform: translateX(0); }
+  29.33%, 51.67% { transform: translateX(6.5px); }
+}
+
+@keyframes mochi-look-orange {
+  0%, 35%, 54.33%, 100% { transform: translateX(0); }
+  37.67%, 51.67% { transform: translateX(-6.5px); }
+}
+
+@keyframes mochi-blink-orange {
+  0%, 70%, 73.33%, 100% { transform: scaleY(1); }
+  71.67% { transform: scaleY(0.1); }
+}
+
+/* 寝ている鏡餅の寝息、飛び起きる動き、読み込みを待つ間の揺れ */
+@keyframes mochi-breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.03, 0.95); }
+}
+
+@keyframes mochi-zzz {
+  0% { opacity: 0; transform: translateY(4px); }
+  30%, 60% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-6px); }
+}
+
+@keyframes mochi-hop {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  20% { transform: translateY(0) scale(1.15, 0.8); }
+  50% { transform: translateY(-16px) scale(0.92, 1.1); }
+  78% { transform: translateY(0) scale(1.12, 0.85); }
+}
+
+@keyframes mochi-sway {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg); }
+}

@@ -7,6 +7,7 @@ import { apiFetch } from '@/lib/api';
 import { AuthUser } from '@/types/auth';
 import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/i18n/I18nContext';
+import { HangOn } from '@/components/HangOn';
 
 export default function AccountSettingsPage() {
   const { user, loading: authLoading, refresh } = useAuth();
@@ -70,7 +71,7 @@ export default function AccountSettingsPage() {
   };
 
   if (authLoading || !user) {
-    return <div className="flex flex-1 items-center justify-center text-gray-500">{t.common.loading}</div>;
+    return <div className="flex flex-1 items-center justify-center text-gray-500"><HangOn /></div>;
   }
 
   return (

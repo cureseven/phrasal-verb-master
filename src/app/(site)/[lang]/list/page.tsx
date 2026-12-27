@@ -13,6 +13,7 @@ import { toVerbSlug } from '@/lib/verbSlug';
 import { storeDetailOrigin } from '@/lib/detailOrigin';
 import { searchVerbs } from '@/lib/searchVerbs';
 import { buildFacets, type FacetAxis } from '@/lib/verbFacets';
+import { HangOn } from '@/components/HangOn';
 
 type StatusFilter = '' | 'memorized' | 'review_needed';
 
@@ -172,7 +173,7 @@ export default function ListPage() {
           <VerbFilterChips key={axis} tone={axis} facets={facets} selected={selectedWord} onSelect={setSelectedWord} />
         </div>
 
-        {loading && <p className="text-gray-500">{t.common.loading}</p>}
+        {loading && <p className="text-gray-500"><HangOn /></p>}
         {error && <p className="text-red-600">{error}</p>}
         {user && favorites.error && <p className="mb-3 text-red-600">{favorites.error}</p>}
 
