@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { apiFetch } from '@/lib/api';
 import { FavoriteButton } from '@/components/FavoriteButton';
 import { SpeakButton } from '@/components/SpeakButton';
+import { CardMeaning } from '@/components/CardMeaning';
+import { SpeechSpeedToggle } from '@/components/SpeechSpeedToggle';
 import { useFavorites } from '@/hooks/useFavorites';
 import { highlightPhrasalVerb } from '@/lib/highlightPhrasalVerb';
 import { PhrasalVerb } from '@/types/phrasalVerb';
@@ -169,7 +171,7 @@ export function Quiz() {
       >
         {isDisplayed ? (
           <div className="space-y-3 w-full">
-            <p className="text-lg font-semibold text-gray-800 text-center">{card?.meaning}</p>
+            {card && <CardMeaning card={card} />}
             <ul className="space-y-2">
               {card?.examples.map((ex) => (
                 // keyを例文にして、カードが変わったら読み上げを止める
@@ -184,6 +186,9 @@ export function Quiz() {
                 </li>
               ))}
             </ul>
+            <div className="flex justify-end">
+              <SpeechSpeedToggle />
+            </div>
           </div>
         ) : (
           <p className="text-sm text-gray-400">{t.card.showTranslation}</p>

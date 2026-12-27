@@ -11,6 +11,7 @@ const STATUS_MAP: Record<string, LearningStatus> = {
 const VERB_INCLUDE = {
   translations: true,
   examples: { orderBy: { order: 'asc' }, include: { translations: true } },
+  illustration: true,
 } satisfies Prisma.PhrasalVerbInclude;
 
 type VerbWithRelations = Prisma.PhrasalVerbGetPayload<{ include: typeof VERB_INCLUDE }>;
@@ -31,6 +32,7 @@ export interface PublicPhrasalVerb {
     /** @deprecated 移行期間中の互換用。フロントが translation に移行したら削除する */
     sentenceJa: string;
   }[];
+  illustration: VerbIllustration | null;
 }
 
 /** 管理画面向けAPIのレスポンス。全言語の意味・訳をまとめて返す。 */
@@ -80,6 +82,14 @@ function toLocalizedText<T extends { locale: string }>(
   ) as LocalizedText;
 }
 
+/** 登録が無い・公開URLの設定が無いときは null */
+function toIllustration(
+  found: { objectKey: string; width: number; height: number } | null
+): VerbIllustration | null {
+  const url = found ? mediaUrl(found.objectKey) : null;
+  return found && url ? { url, width: found.width, height: found.height } : null;
+}
+
 export function toPublicVerb(verb: VerbWithRelations, locale: Locale): PublicPhrasalVerb {
   return {
     id: verb.id,
@@ -92,6 +102,7 @@ export function toPublicVerb(verb: VerbWithRelations, locale: Locale): PublicPhr
       translation: pickTranslation(ex.translations, locale, (t) => t.sentence) ?? ex.sentenceJa,
       sentenceJa: ex.sentenceJa,
     })),
+    illustration: toIllustration(verb.illustration),
   };
 }
 
@@ -261,8 +272,7 @@ export class VerbsService {
       where: { phrasalVerbId },
       select: { objectKey: true, width: true, height: true },
     });
-    const url = found ? mediaUrl(found.objectKey) : null;
-    return found && url ? { url, width: found.width, height: found.height } : null;
+    return toIllustration(found);
   }
 
   /** 全句動詞の詳細ページのURLを作るための一覧（sitemap用） */

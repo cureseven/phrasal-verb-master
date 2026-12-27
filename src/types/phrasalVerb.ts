@@ -10,4 +10,5 @@ export interface PhrasalVerb {
   particle: string;
   meaning: string;
   examples: PhrasalVerbExample[];
+  illustration: { url: string; width: number; height: number } | null;
 }

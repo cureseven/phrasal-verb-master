@@ -6,6 +6,7 @@ import { cache } from 'react';
 import { DetailFavoriteButton } from '@/components/DetailFavoriteButton';
 import { RelatedVerbs } from '@/components/RelatedVerbs';
 import { SpeakButton } from '@/components/SpeakButton';
+import { SpeechSpeedToggle } from '@/components/SpeechSpeedToggle';
 import { HTML_LANG, isLocale, LOCALES, type Locale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
 import { highlightPhrasalVerb } from '@/lib/highlightPhrasalVerb';
@@ -134,7 +135,10 @@ export default async function VerbDetailPage({ params }: PageProps<'/[lang]/verb
         </header>
 
         <section className="mt-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
-          <h2 className="text-lg font-bold text-gray-900">{t.verbDetail.examples}</h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-lg font-bold text-gray-900">{t.verbDetail.examples}</h2>
+            <SpeechSpeedToggle />
+          </div>
           <ol className="mt-4 space-y-4">
             {verb.examples.map((ex) => (
               <li key={ex.sentenceEn} className="flex items-start justify-between gap-3">

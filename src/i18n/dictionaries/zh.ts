@@ -12,6 +12,9 @@ export const zh: Dictionary = {
     count: (n: number) => `${n} 个`,
     speak: '朗读',
     stopSpeaking: '停止朗读',
+    speechSpeed: '朗读速度',
+    speechSlow: '慢速',
+    speechNormal: '正常',
   },
   header: {
     blog: '博客',
