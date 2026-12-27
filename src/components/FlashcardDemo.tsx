@@ -11,6 +11,7 @@ import { useI18n } from '@/i18n/I18nContext';
 import { SpeakButton } from '@/components/SpeakButton';
 import { CardMeaning } from '@/components/CardMeaning';
 import { SpeechSpeedToggle } from '@/components/SpeechSpeedToggle';
+import { HangOn } from '@/components/HangOn';
 
 type RelatedType = 'verb' | 'particle';
 
@@ -61,7 +62,7 @@ export function FlashcardDemo() {
   if (loading) {
     return (
       <div className="flex min-h-[300px] items-center justify-center text-gray-500">
-        {t.common.loading}
+        <HangOn />
       </div>
     );
   }

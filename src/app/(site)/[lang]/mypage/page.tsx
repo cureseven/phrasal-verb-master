@@ -7,6 +7,7 @@ import { SpeakUpLink } from '@/components/SpeakUpLink';
 import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/i18n/I18nContext';
+import { HangOn } from '@/components/HangOn';
 
 interface ProgressSummary {
   totalCount: number;
@@ -42,7 +43,7 @@ export default function MyPage() {
   }, [user, t]);
 
   if (authLoading || !user) {
-    return <div className="flex flex-1 items-center justify-center text-gray-500">{t.common.loading}</div>;
+    return <div className="flex flex-1 items-center justify-center text-gray-500"><HangOn /></div>;
   }
 
   const progressRate =
@@ -73,7 +74,7 @@ export default function MyPage() {
               </div>
               <div className="w-full h-3 bg-gray-100 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-emerald-500"
+                  className="h-full rounded-full bg-linear-to-r from-[#fda4af] to-[#fdba74]"
                   style={{ width: `${progressRate}%` }}
                 />
               </div>

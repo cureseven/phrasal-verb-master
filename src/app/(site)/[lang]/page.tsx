@@ -7,6 +7,7 @@ import { useI18n } from '@/i18n/I18nContext';
 import { FlashcardDemo } from '@/components/FlashcardDemo';
 import { Quiz } from '@/components/Quiz';
 import { mediaUrl } from '@/lib/media';
+import { HangOn } from '@/components/HangOn';
 
 export default function HomePage() {
   const { user, loading: authLoading } = useAuth();
@@ -19,7 +20,7 @@ export default function HomePage() {
   if (authLoading) {
     return (
       <main className="flex flex-1 items-center justify-center text-gray-500">
-        {t.common.loading}
+        <HangOn />
       </main>
     );
   }

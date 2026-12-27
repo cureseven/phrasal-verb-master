@@ -10,6 +10,7 @@ import { useFavorites } from '@/hooks/useFavorites';
 import { highlightPhrasalVerb } from '@/lib/highlightPhrasalVerb';
 import { PhrasalVerb } from '@/types/phrasalVerb';
 import { useI18n } from '@/i18n/I18nContext';
+import { HangOn } from '@/components/HangOn';
 
 export function Quiz() {
   const { locale, t } = useI18n();
@@ -118,7 +119,7 @@ export function Quiz() {
   if (loading && !card) {
     return (
       <div className="flex min-h-[300px] items-center justify-center text-gray-500">
-        {t.common.loading}
+        <HangOn />
       </div>
     );
   }
