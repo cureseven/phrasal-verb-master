@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
-import { BlogCard } from '@/components/BlogCard';
 import { DetailFavoriteButton } from '@/components/DetailFavoriteButton';
 import { JsonLd } from '@/components/JsonLd';
 import { RelatedVerbs } from '@/components/RelatedVerbs';
@@ -205,12 +204,17 @@ export default async function VerbDetailPage({ params }: PageProps<'/[lang]/verb
 
         <RelatedVerbs verbId={verb.id} verb={verb.verb} particle={verb.particle} initial={related} hasHub={hasHub} />
 
+        {/* 例文や似た句動詞より目立たないように、タイトルのリンクだけを小さく並べる */}
         {posts.length > 0 && (
-          <section className="mt-6">
-            <h2 className="text-lg font-bold text-gray-900">{t.verbDetail.blogPosts}</h2>
-            <ul className="mt-3 space-y-3">
+          <section className="mt-6 px-2">
+            <h2 className="text-xs font-semibold text-gray-400">{t.verbDetail.blogPosts}</h2>
+            <ul className="mt-2 space-y-1">
               {posts.map((post) => (
-                <BlogCard key={post.id} lang={lang} post={post} heading="h3" date="absolute" />
+                <li key={post.id}>
+                  <Link href={`/${lang}/blog/${post.slug}`} className="text-sm text-gray-500 hover:text-indigo-600 hover:underline">
+                    {post.title}
+                  </Link>
+                </li>
               ))}
             </ul>
           </section>
