@@ -176,3 +176,35 @@ body {
   0%, 100% { transform: rotate(-6deg); }
   50% { transform: rotate(6deg); }
 }
+
+/* 404の鏡餅が右から左へ走り、次は左右を反転して左から右へ走る／右から戻ってくる。
+   全体で10.4秒。ピンクは2.2秒で端から端へ走り、消えてから3秒待って次の回を始める。
+   始点と終点は、走る枠のちょうど外側（56px などは鏡餅の描かれる位置の分） */
+@keyframes mochi-run {
+  0% { transform: translateX(calc(50% + 56px)); }
+  21.154%, 49.99% { transform: translateX(calc(-50% - 8px)); }
+  50% { transform: scaleX(-1) translateX(calc(50% + 56px)); }
+  71.154%, 100% { transform: scaleX(-1) translateX(calc(-50% - 8px)); }
+}
+
+/* オレンジは約3倍の速さで、0.7秒後に出てきて0.8秒で走り抜ける */
+@keyframes mochi-dash {
+  0%, 6.731% { transform: translateX(calc(50% - 22px)); }
+  14.423%, 49.99% { transform: translateX(calc(-50% - 124px)); }
+  50%, 56.731% { transform: scaleX(-1) translateX(calc(50% - 22px)); }
+  64.423%, 100% { transform: scaleX(-1) translateX(calc(-50% - 124px)); }
+}
+
+@keyframes mochi-come-back {
+  from { transform: translateX(85%); }
+  to { transform: translateX(0); }
+}
+
+/* 動きを減らす設定では一瞬で終わらせる（終わりの通知は届く） */
+@media (prefers-reduced-motion: reduce) {
+  .mochi-motion,
+  .mochi-motion * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

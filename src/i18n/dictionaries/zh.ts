@@ -49,6 +49,13 @@ export const zh: Dictionary = {
     benefitRequestTitle: '提出功能建议',
     benefitRequestBody: '通过个人主页的 speak up 告诉我们你想要的功能。',
   },
+  notFoundPage: {
+    title: '这个页面 run away 了',
+    body: 'run away 是“逃跑”。找不到你要访问的页面。',
+    backTitle: '它们 come back 了',
+    backBody: 'come back 是“回来”。不过页面还是没找到。',
+    goHome: 'go back（回首页）',
+  },
   card: {
     showTranslation: '点击显示中文翻译',
     alwaysShowTranslation: '始终显示中文翻译',

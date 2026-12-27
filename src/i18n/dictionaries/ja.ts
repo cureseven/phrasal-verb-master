@@ -47,6 +47,13 @@ export const ja = {
     benefitRequestTitle: 'ほしい機能を要望できる',
     benefitRequestBody: 'マイページの speak up から、追加してほしい機能を送れます。',
   },
+  notFoundPage: {
+    title: 'このページは run away しました',
+    body: 'run away は「逃げる」。お探しのページは見つかりませんでした。',
+    backTitle: 'come back してくれました',
+    backBody: 'come back は「戻る」。でも、ページはまだ見つかりません。',
+    goHome: 'go back（トップへ）',
+  },
   card: {
     showTranslation: 'クリックして日本語訳を表示',
     alwaysShowTranslation: '常に日本語訳を表示する',
