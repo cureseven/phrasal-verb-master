@@ -110,7 +110,7 @@ export default function ListPage() {
   };
 
   return (
-    <main className="flex min-h-screen flex-col items-center p-8 bg-gray-50">
+    <main className="flex flex-1 flex-col items-center p-8 bg-gray-50">
       <div className="w-full max-w-4xl">
         <h1 className="text-xl font-bold text-gray-900 mb-6">{t.list.title}</h1>
 

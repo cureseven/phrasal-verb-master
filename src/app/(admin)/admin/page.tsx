@@ -68,7 +68,7 @@ export default function AdminDashboardPage() {
           ブログを書く →
         </Link>
 
-        <section className="mt-8 mb-12">
+        <section className="mt-8">
           <div className="flex items-center justify-between gap-4">
             <h2 className="text-sm font-semibold text-gray-900">機能要望</h2>
             <a
@@ -77,7 +77,7 @@ export default function AdminDashboardPage() {
               rel="noopener noreferrer"
               className="text-sm text-indigo-600 hover:underline"
             >
-              別のタブで開く
+              speak up ↗
             </a>
           </div>
           {/* 高さは、狭い画面でもフォーム内がスクロールにならない程度にする */}

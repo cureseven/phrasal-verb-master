@@ -70,11 +70,11 @@ export default function AccountSettingsPage() {
   };
 
   if (authLoading || !user) {
-    return <div className="flex h-screen items-center justify-center text-gray-500">{t.common.loading}</div>;
+    return <div className="flex flex-1 items-center justify-center text-gray-500">{t.common.loading}</div>;
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center p-8 bg-gray-50">
+    <main className="flex flex-1 flex-col items-center p-8 bg-gray-50">
       <div className="w-full max-w-md">
         <div className="flex items-center gap-2 mb-6">
           <Link href={href('/mypage')} className="text-sm text-gray-500 hover:underline">
