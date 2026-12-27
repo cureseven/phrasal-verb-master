@@ -1,14 +1,20 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/i18n/I18nContext';
 import { FlashcardDemo } from '@/components/FlashcardDemo';
 import { Quiz } from '@/components/Quiz';
+import { mediaUrl } from '@/lib/media';
 
 export default function HomePage() {
   const { user, loading: authLoading } = useAuth();
   const { t, href } = useI18n();
+  const benefits = [
+    { title: t.home.benefitListTitle, body: t.home.benefitListBody, imageUrl: mediaUrl('illustrations/home-list-5a36458b.svg') },
+    { title: t.home.benefitRecordTitle, body: t.home.benefitRecordBody, imageUrl: mediaUrl('illustrations/home-record-a81e1cdc.svg') },
+  ];
 
   if (authLoading) {
     return (
@@ -48,20 +54,30 @@ export default function HomePage() {
         <h2 className="text-center text-xl font-bold text-gray-900 mb-6">
           {t.home.benefitsTitle}
         </h2>
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-          <table className="w-full text-sm">
-            <tbody>
-              <tr className="border-b border-gray-100">
-                <td className="p-4 font-semibold text-gray-900 w-1/3">{t.home.benefitListTitle}</td>
-                <td className="p-4 text-gray-600">{t.home.benefitListBody}</td>
-              </tr>
-              <tr>
-                <td className="p-4 font-semibold text-gray-900">{t.home.benefitRecordTitle}</td>
-                <td className="p-4 text-gray-600">{t.home.benefitRecordBody}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <ul className="flex flex-col gap-4">
+          {benefits.map((benefit) => (
+            <li
+              key={benefit.title}
+              className="flex items-center gap-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm"
+            >
+              {benefit.imageUrl && (
+                // 見出しと本文で内容が分かるので、altは空（飾り）にする
+                <Image
+                  src={benefit.imageUrl}
+                  alt=""
+                  width={400}
+                  height={300}
+                  unoptimized
+                  className="w-28 shrink-0 rounded-xl sm:w-44"
+                />
+              )}
+              <div>
+                <h3 className="font-semibold text-gray-900">{benefit.title}</h3>
+                <p className="mt-1 text-sm text-gray-600">{benefit.body}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
       </section>
     </main>
   );
