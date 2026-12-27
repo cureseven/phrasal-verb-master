@@ -1,10 +1,12 @@
 'use client';
 
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { MarkdownBody } from '@/components/MarkdownBody';
+import { DEFAULT_LOCALE } from '@/i18n/config';
 import { apiFetch, ApiError } from '@/lib/api';
 import { MAX_BLOG_BODY_LENGTH, MAX_BLOG_SLUG_LENGTH, MAX_BLOG_TITLE_LENGTH } from '@/lib/blog';
+import type { LinkableVerb } from '@/lib/linkPhrasalVerbs';
 import { AdminBlogPost } from '@/types/admin';
 
 const INPUT_CLASS = 'rounded-lg border border-gray-300 px-3 py-2 disabled:bg-gray-50 disabled:text-gray-500';
@@ -17,12 +19,22 @@ export function AdminBlogEditor({ post }: { post?: AdminBlogPost }) {
   const [slug, setSlug] = useState(post?.slug ?? '');
   const [body, setBody] = useState(post?.body ?? '');
   const [preview, setPreview] = useState(false);
+  const [verbs, setVerbs] = useState<LinkableVerb[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   const isPublished = saved?.isPublished ?? false;
   const slugLocked = Boolean(saved?.publishedAt);
+
+  // プレビューでも、公開ページと同じように句動詞をリンクにする
+  useEffect(() => {
+    apiFetch<LinkableVerb[]>('/api/verbs')
+      .then(setVerbs)
+      .catch((err) =>
+        setError(err instanceof ApiError ? err.message : '句動詞の一覧を取得できず、プレビューにリンクが付きません。')
+      );
+  }, []);
 
   const save = async (publish: boolean) => {
     setError(null);
@@ -113,7 +125,7 @@ export function AdminBlogEditor({ post }: { post?: AdminBlogPost }) {
         </div>
         {preview ? (
           <div className="min-h-96 rounded-lg border border-gray-200 p-4 text-base">
-            <MarkdownBody body={body} />
+            <MarkdownBody body={body} verbs={verbs} locale={DEFAULT_LOCALE} />
           </div>
         ) : (
           <textarea
@@ -126,7 +138,7 @@ export function AdminBlogEditor({ post }: { post?: AdminBlogPost }) {
           />
         )}
         <span className="text-xs text-gray-400">
-          見出しは ## 、句動詞の詳細ページへのリンクは [look up](/ja/verbs/look-up) のように書きます。
+          見出しは ## 。登録済みの句動詞は、最初の1回が自動で詳細ページへのリンクになります（プレビューで確認できます）。
         </span>
       </div>
 

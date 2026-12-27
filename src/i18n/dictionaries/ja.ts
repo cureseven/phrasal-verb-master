@@ -46,7 +46,7 @@ export const ja = {
   card: {
     showTranslation: 'クリックして日本語訳を表示',
     alwaysShowTranslation: '常に日本語訳を表示する',
-    viewDetail: (phrase: string) => `${phrase} の詳細を見る →`,
+    viewDetail: (phrase: string) => `${phrase} のページへ →`,
     switchHint: '単語をクリックすると別の句動詞に切り替わります',
     next: '次へ',
     notFound: '句動詞が見つかりません。',

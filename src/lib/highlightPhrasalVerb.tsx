@@ -11,6 +11,8 @@ const IRREGULAR_VERBS: Record<string, string[]> = {
   catch: ['catch', 'catches', 'caught', 'catching'],
   come: ['come', 'comes', 'came', 'coming'],
   cover: ['cover', 'covers', 'covered', 'covering'],
+  deal: ['deal', 'deals', 'dealt', 'dealing'],
+  draw: ['draw', 'draws', 'drew', 'drawn', 'drawing'],
   fall: ['fall', 'falls', 'fell', 'fallen', 'falling'],
   find: ['find', 'finds', 'found', 'finding'],
   fit: ['fit', 'fits', 'fitted', 'fitting'],
@@ -24,6 +26,7 @@ const IRREGULAR_VERBS: Record<string, string[]> = {
   keep: ['keep', 'keeps', 'kept', 'keeping'],
   lay: ['lay', 'lays', 'laid', 'laying'],
   leave: ['leave', 'leaves', 'left', 'leaving'],
+  lend: ['lend', 'lends', 'lent', 'lending'],
   let: ['let', 'lets', 'letting'],
   lie: ['lie', 'lies', 'lay', 'lain', 'lying'],
   make: ['make', 'makes', 'made', 'making'],
@@ -89,7 +92,7 @@ function regularVerbForms(verb: string): string[] {
   return Array.from(forms);
 }
 
-function getVerbForms(verb: string): string[] {
+export function getVerbForms(verb: string): string[] {
   const lower = verb.toLowerCase();
   return IRREGULAR_VERBS[lower] ?? regularVerbForms(lower);
 }
