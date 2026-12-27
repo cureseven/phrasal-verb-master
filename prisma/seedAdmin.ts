@@ -1,17 +1,13 @@
-import bcrypt from 'bcryptjs';
 import '../src/server/lib/loadEnv';
 import { createPrismaClient } from '../src/server/lib/prismaClient';
 
 const prisma = createPrismaClient(process.env.DATABASE_URL);
 
-const SALT_ROUNDS = 10;
-
 async function main() {
   const email = process.env.ADMIN_EMAIL;
-  const password = process.env.ADMIN_PASSWORD;
 
-  if (!email || !password) {
-    console.error('ADMIN_EMAIL と ADMIN_PASSWORD を環境変数に設定してください。');
+  if (!email) {
+    console.error('ADMIN_EMAIL を環境変数に設定してください。');
     process.exit(1);
   }
 
@@ -21,9 +17,9 @@ async function main() {
     return;
   }
 
-  const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
-  const admin = await prisma.admin.create({ data: { email, passwordHash } });
+  const admin = await prisma.admin.create({ data: { email } });
   console.log(`管理者を作成しました: ${admin.email}`);
+  console.log('ログインには、npm run -s admin:passkey-link でパスキーを登録してください。');
 }
 
 main()

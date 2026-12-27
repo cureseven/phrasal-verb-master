@@ -1,7 +1,4 @@
-import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { prisma } from '@/server/lib/prisma';
-import { AuthError } from './authService';
 
 const JWT_EXPIRES_IN = '7d';
 
@@ -22,22 +19,4 @@ export function issueAdminToken(adminId: string): string {
     expiresIn: JWT_EXPIRES_IN,
     audience: ADMIN_TOKEN_AUDIENCE,
   });
-}
-
-export class AdminAuthService {
-  async login(email: string, password: string) {
-    const admin = await prisma.admin.findUnique({ where: { email } });
-    if (!admin) {
-      throw new AuthError('メールアドレスまたはパスワードが正しくありません。', 401, 'INVALID_CREDENTIALS');
-    }
-
-    const isValid = await bcrypt.compare(password, admin.passwordHash);
-    if (!isValid) {
-      throw new AuthError('メールアドレスまたはパスワードが正しくありません。', 401, 'INVALID_CREDENTIALS');
-    }
-
-    const token = issueAdminToken(admin.id);
-
-    return { token, admin: { id: admin.id, email: admin.email } };
-  }
 }
