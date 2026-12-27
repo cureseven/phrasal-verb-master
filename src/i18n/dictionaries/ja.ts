@@ -10,6 +10,9 @@ export const ja = {
     count: (n: number) => `${n}件`,
     speak: '読み上げる',
     stopSpeaking: '読み上げを停止',
+    speechSpeed: '読み上げの速さ',
+    speechSlow: 'ゆっくり',
+    speechNormal: '標準',
   },
   header: {
     blog: 'ブログ',

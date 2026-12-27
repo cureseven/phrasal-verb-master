@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type MouseEvent } from 'react';
 import { useI18n } from '@/i18n/I18nContext';
+import { readSpeechSpeed, SPEECH_RATES } from '@/lib/speechSpeed';
 
 // 英語をブラウザの読み上げ機能（Web Speech API）で再生する。eijournal の SpeakButton と同じ仕組み。
 export function SpeakButton({ text, size = 16 }: { text: string; size?: number }) {
@@ -32,6 +33,7 @@ export function SpeakButton({ text, size = 16 }: { text: string; size?: number }
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'en-US';
+    utterance.rate = SPEECH_RATES[readSpeechSpeed()];
     utterance.onend = () => setSpeaking(false);
     utterance.onerror = () => setSpeaking(false);
     window.speechSynthesis.speak(utterance);

@@ -8,6 +8,8 @@ import { highlightPhrasalVerb } from '@/lib/highlightPhrasalVerb';
 import { toVerbSlug } from '@/lib/verbSlug';
 import { useI18n } from '@/i18n/I18nContext';
 import { SpeakButton } from '@/components/SpeakButton';
+import { CardMeaning } from '@/components/CardMeaning';
+import { SpeechSpeedToggle } from '@/components/SpeechSpeedToggle';
 
 type RelatedType = 'verb' | 'particle';
 
@@ -103,7 +105,7 @@ export function FlashcardDemo() {
       >
         {showMeaning || alwaysShow ? (
           <div className="space-y-3 w-full">
-            <p className="text-lg font-semibold text-gray-800 text-center">{card.meaning}</p>
+            <CardMeaning card={card} />
             <ul className="space-y-2">
               {card.examples.map((ex) => (
                 // keyを例文にして、カードが変わったら読み上げを止める
@@ -118,6 +120,9 @@ export function FlashcardDemo() {
                 </li>
               ))}
             </ul>
+            <div className="flex justify-end">
+              <SpeechSpeedToggle />
+            </div>
           </div>
         ) : (
           <p className="text-sm text-gray-400">{t.card.showTranslation}</p>
