@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import { useI18n } from '@/i18n/I18nContext';
 
 // 英語をブラウザの読み上げ機能（Web Speech API）で再生する。eijournal の SpeakButton と同じ仕組み。
@@ -14,7 +14,10 @@ export function SpeakButton({ text, size = 16 }: { text: string; size?: number }
     };
   }, []);
 
-  const toggle = () => {
+  const toggle = (event: MouseEvent) => {
+    // 「タップで訳を表示」する枠の中に置いても、枠の開閉が起きないようにする
+    event.stopPropagation();
+
     if (!('speechSynthesis' in window)) {
       return;
     }
