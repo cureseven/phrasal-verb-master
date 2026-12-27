@@ -5,6 +5,21 @@ export const zh: Dictionary = {
   meta: {
     description: '高效记忆和测试英语短语动词的网页应用',
   },
+  // 検索結果やSNSでのシェアに出る文言
+  seo: {
+    home: {
+      title: 'Phrasal Verb Master | 用插图和例句记住英语短语动词',
+      heading: 'Phrasal Verb Master｜用插图和例句记住英语短语动词',
+      description: '按动词与介词、副词的组合来记忆英语短语动词。意思和例句配有插图与语音，记住的短语动词可以保存记录。',
+    },
+    list: {
+      title: '短语动词列表 | Phrasal Verb Master',
+      description: '英语短语动词一览。可以按动词或介词、副词筛选，也可以用中文意思搜索。',
+    },
+  },
+  breadcrumb: {
+    home: '首页',
+  },
   common: {
     zoomImage: (name: string) => `放大${name}`,
     loading: '加载中...',

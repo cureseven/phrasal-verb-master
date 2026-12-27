@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { DetailFavoriteButton } from '@/components/DetailFavoriteButton';
+import { JsonLd } from '@/components/JsonLd';
 import { RelatedVerbs } from '@/components/RelatedVerbs';
 import { DetailBackLink } from '@/components/DetailBackLink';
 import { ShareLinks } from '@/components/ShareLinks';
@@ -12,6 +13,7 @@ import { SpeakButton } from '@/components/SpeakButton';
 import { SpeechSpeedToggle } from '@/components/SpeechSpeedToggle';
 import { HTML_LANG, isLocale, LOCALES, type Locale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
+import { breadcrumbJsonLd } from '@/lib/breadcrumb';
 import { highlightPhrasalVerb } from '@/lib/highlightPhrasalVerb';
 import { SITE_URL } from '@/lib/site';
 import { isVerbName, parseVerbSlug, toVerbSlug } from '@/lib/verbSlug';
@@ -198,10 +200,14 @@ export default async function VerbDetailPage({ params }: PageProps<'/[lang]/verb
 
         <RelatedVerbs verbId={verb.id} verb={verb.verb} particle={verb.particle} initial={related} hasHub={hasHub} />
       </article>
-      <script
-        type="application/ld+json"
-        // JSON内の "<" で </script> が閉じられないようにエスケープする
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+      <JsonLd data={jsonLd} />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: t.breadcrumb.home, path: `/${lang}` },
+          { name: t.list.title, path: `/${lang}/list` },
+          ...(hasHub ? [{ name: verb.verb, path: pathFor(lang, verb.verb) }] : []),
+          { name: phrase, path: pathFor(lang, toVerbSlug(verb.verb, verb.particle)) },
+        ])}
       />
     </main>
   );

@@ -3,13 +3,17 @@ import { notFound } from 'next/navigation';
 import { getPrivacyPolicy, type PrivacySection } from '@/content/privacy';
 import { isLocale } from '@/i18n/config';
 import { CONTACT_FORM_URL } from '@/lib/contact';
+import { localeAlternates } from '@/lib/pageMetadata';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/privacy'>): Promise<Metadata> {
   const { lang } = await params;
   if (!isLocale(lang)) {
     return {};
   }
-  return { title: `${getPrivacyPolicy(lang).title} | Phrasal Verb Master` };
+  return {
+    title: `${getPrivacyPolicy(lang).title} | Phrasal Verb Master`,
+    alternates: localeAlternates(lang, '/privacy'),
+  };
 }
 
 const linkClass = 'text-indigo-600 underline hover:text-indigo-800';

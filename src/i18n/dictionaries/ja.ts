@@ -3,6 +3,21 @@ export const ja = {
   meta: {
     description: '英語の句動詞を効率的に暗記・テストするためのWebアプリケーション',
   },
+  // 検索結果やSNSでのシェアに出る文言
+  seo: {
+    home: {
+      title: 'Phrasal Verb Master | 英語の句動詞をイラストと例文で覚える',
+      heading: 'Phrasal Verb Master｜英語の句動詞をイラストと例文で覚える',
+      description: '英語の句動詞を、動詞と前置詞・副詞の組み合わせで覚えるサイトです。意味と例文をイラストや音声と一緒に確認でき、覚えた句動詞は記録できます。',
+    },
+    list: {
+      title: '句動詞一覧 | Phrasal Verb Master',
+      description: '英語の句動詞の一覧です。動詞や前置詞・副詞から絞り込んだり、日本語の意味で検索したりできます。',
+    },
+  },
+  breadcrumb: {
+    home: 'トップ',
+  },
   common: {
     zoomImage: (name: string) => `${name}を拡大する`,
     loading: '読み込み中...',

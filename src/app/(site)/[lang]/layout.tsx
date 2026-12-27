@@ -45,9 +45,6 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
     metadataBase: new URL(SITE_URL),
     title: "Phrasal Verb Master",
     description: getDictionary(lang).meta.description,
-    alternates: {
-      languages: Object.fromEntries(LOCALES.map((l) => [HTML_LANG[l], `/${l}`])),
-    },
   };
 }
 
