@@ -18,7 +18,7 @@ export default function HomePage() {
 
   if (authLoading) {
     return (
-      <main className="flex min-h-[60vh] flex-1 items-center justify-center text-gray-500">
+      <main className="flex flex-1 items-center justify-center text-gray-500">
         {t.common.loading}
       </main>
     );
@@ -26,7 +26,7 @@ export default function HomePage() {
 
   if (user) {
     return (
-      <main className="flex min-h-[80vh] flex-1 flex-col items-center justify-center p-8 bg-gray-50">
+      <main className="flex flex-1 flex-col items-center justify-center p-8 bg-gray-50">
         <Quiz />
       </main>
     );

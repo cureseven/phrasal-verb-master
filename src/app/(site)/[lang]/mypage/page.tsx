@@ -41,7 +41,7 @@ export default function MyPage() {
   }, [user, t]);
 
   if (authLoading || !user) {
-    return <div className="flex h-screen items-center justify-center text-gray-500">{t.common.loading}</div>;
+    return <div className="flex flex-1 items-center justify-center text-gray-500">{t.common.loading}</div>;
   }
 
   const progressRate =
@@ -50,7 +50,7 @@ export default function MyPage() {
       : 0;
 
   return (
-    <main className="flex min-h-screen flex-col items-center p-8 bg-gray-50">
+    <main className="flex flex-1 flex-col items-center p-8 bg-gray-50">
       <div className="w-full max-w-md">
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-xl font-bold text-gray-900">{t.mypage.title}</h1>

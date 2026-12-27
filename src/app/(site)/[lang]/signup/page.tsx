@@ -41,7 +41,7 @@ export default function SignupPage() {
   };
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-8 bg-gray-50">
+    <main className="flex flex-1 flex-col items-center justify-center p-8 bg-gray-50">
       <div className="w-full max-w-sm bg-white rounded-2xl shadow-md p-8">
         <h1 className="text-xl font-bold text-gray-900 mb-6 text-center">{t.auth.signupTitle}</h1>
 
