@@ -14,6 +14,8 @@ import { storeDetailOrigin } from '@/lib/detailOrigin';
 import { searchVerbs } from '@/lib/searchVerbs';
 import { buildFacets, type FacetAxis } from '@/lib/verbFacets';
 import { HangOn } from '@/components/HangOn';
+import { SignupGate } from '@/components/SignupGate';
+import type { VerbPreview } from '@/lib/verbPreview';
 
 type StatusFilter = '' | 'memorized' | 'review_needed';
 
@@ -21,7 +23,7 @@ type StatusFilter = '' | 'memorized' | 'review_needed';
 const PAGE_SIZE = 30;
 
 export default function ListPage() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { locale, t, href } = useI18n();
   const [allVerbs, setAllVerbs] = useState<PhrasalVerb[]>([]);
   const [statusFilteredVerbs, setStatusFilteredVerbs] = useState<PhrasalVerb[] | null>(null);
@@ -35,6 +37,8 @@ export default function ListPage() {
   const [selectedStatus, setSelectedStatus] = useState<StatusFilter>('');
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const favorites = useFavorites();
+  // 未ログインは、サーバーが返す最初の1行ぶんだけを持つ
+  const [preview, setPreview] = useState<VerbPreview | null>(null);
 
   // マイページの ?status=review_needed や ?favorite=1、詳細ページの「他n件」の ?verb=get や ?particle=up のディープリンクに対応
   useEffect(() => {
@@ -58,6 +62,9 @@ export default function ListPage() {
 
   // 絞り込みボタンを作るための全件取得（ステータス絞り込みには影響されない）
   useEffect(() => {
+    if (!user) {
+      return;
+    }
     const load = async () => {
       try {
         const data = await apiFetch<PhrasalVerb[]>(`/api/verbs?lang=${locale}`);
@@ -69,7 +76,30 @@ export default function ListPage() {
       }
     };
     load();
-  }, [locale, t]);
+  }, [user, locale, t]);
+
+  // 未ログインは、検索や絞り込みのたびにサーバーへ聞く。入力の途中では聞かないように少し待つ
+  useEffect(() => {
+    if (authLoading || user) {
+      return;
+    }
+    let cancelled = false;
+    const query = new URLSearchParams({ lang: locale, keyword, axis, word: selectedWord });
+    const timer = setTimeout(() => {
+      apiFetch<VerbPreview>(`/api/verbs/preview?${query}`)
+        .then((data) => {
+          if (!cancelled) setPreview(data);
+        })
+        .catch((err: unknown) => {
+          console.error('一覧の取得に失敗しました:', err);
+          if (!cancelled) setError(t.list.fetchFailed);
+        });
+    }, 250);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [authLoading, user, locale, t, keyword, axis, selectedWord]);
 
   // 学習ステータスはユーザーごとのデータのためサーバー側で絞り込む
   useEffect(() => {
@@ -99,7 +129,8 @@ export default function ListPage() {
     () => searchVerbs(baseVerbs, keyword).filter((v) => !favoriteFilter || favoriteFilter.has(v.id)),
     [baseVerbs, keyword, favoriteFilter]
   );
-  const facets = useMemo(() => buildFacets(allVerbs, matchedVerbs, axis), [allVerbs, matchedVerbs, axis]);
+  const memberFacets = useMemo(() => buildFacets(allVerbs, matchedVerbs, axis), [allVerbs, matchedVerbs, axis]);
+  const facets = user ? memberFacets : (preview?.facets ?? []);
   const filteredVerbs = useMemo(
     () =>
       matchedVerbs
@@ -108,9 +139,13 @@ export default function ListPage() {
     [matchedVerbs, axis, selectedWord]
   );
 
+  const shownVerbs = user ? filteredVerbs : (preview?.verbs ?? []);
+  const total = user ? filteredVerbs.length : (preview?.total ?? 0);
+  const pending = authLoading || (user ? loading : preview === null);
+
   const filterKey = JSON.stringify([keyword, axis, selectedWord, selectedStatus, favoritesOnly]);
   const limit = paging.key === filterKey ? paging.limit : PAGE_SIZE;
-  const restCount = filteredVerbs.length - limit;
+  const restCount = total - limit;
 
   const switchAxis = (next: FacetAxis) => {
     setAxis(next);
@@ -180,16 +215,19 @@ export default function ListPage() {
           <VerbFilterChips key={axis} tone={axis} facets={facets} selected={selectedWord} onSelect={setSelectedWord} />
         </div>
 
-        {loading && <p className="text-gray-500"><HangOn /></p>}
+        {pending && <p className="text-gray-500"><HangOn /></p>}
         {error && <p className="text-red-600">{error}</p>}
         {user && favorites.error && <p className="mb-3 text-red-600">{favorites.error}</p>}
 
-        {!loading && !error && (
+        {!pending && !error && (
           <>
-            <p className="text-sm text-gray-500 mb-3">{t.common.count(filteredVerbs.length)}</p>
-            {filteredVerbs.length === 0 && <p className="text-gray-500">{t.list.noResults}</p>}
-            <ul className="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
-              {filteredVerbs.slice(0, limit).map((v) => (
+            <p className="text-sm text-gray-500 mb-3">{t.common.count(total)}</p>
+            {total === 0 && <p className="text-gray-500">{t.list.noResults}</p>}
+            <SignupGate
+              variant="row"
+              total={total}
+              className="grid grid-cols-1 gap-x-6 sm:grid-cols-2"
+              items={shownVerbs.slice(0, limit).map((v) => (
                 // リンクの中にボタンは置けないため、リンクの ::after を行全体に広げ、お気に入りボタンだけその上に重ねる
                 <li key={v.id} className="relative flex items-center gap-3 border-b border-gray-200 px-2 py-2 hover:bg-gray-100">
                   <Link
@@ -212,8 +250,8 @@ export default function ListPage() {
                   )}
                 </li>
               ))}
-            </ul>
-            {restCount > 0 && (
+            />
+            {user && restCount > 0 && (
               <div className="mt-6 text-center">
                 <button
                   type="button"

@@ -134,6 +134,10 @@ export const ja = {
       `「${verb}」の意味は「${meaning}」。${examples.join('・')} など、${verb} を使う句動詞をイラストと例文でまとめて覚えられます。`,
     heading: (verb: string, count: number) => `${verb} を使う句動詞（${count}）`,
   },
+  signupGate: {
+    message: '会員登録すると、全部見られます',
+    link: '新規登録する',
+  },
   verbDetail: {
     title: (phrase: string) => `${phrase} の意味と例文`,
     description: (phrase: string, meaning: string, related: string[]) =>
