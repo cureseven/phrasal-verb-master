@@ -105,6 +105,14 @@ export const ja = {
     settingsLink: 'アカウント設定',
     progress: '学習進捗',
     quizLink: (n: number) => `未確認の句動詞を解く（残り${n}件）`,
+    reset: 'リセット',
+    resetTitle: '本当に消していいですか？',
+    resetBody: (label: string, n: number) =>
+      `「${label}」を付けた${n}件の記録を消して、未確認に戻します。この操作は取り消せません。`,
+    resetCancel: 'キャンセル',
+    resetConfirm: '消す',
+    resetting: '消しています...',
+    resetFailed: 'リセットに失敗しました。',
     fetchFailed: '進捗の取得に失敗しました。',
   },
   unseenQuiz: {

@@ -106,6 +106,13 @@ export const zh: Dictionary = {
     settingsLink: '账号设置',
     progress: '学习进度',
     quizLink: (n: number) => `练习未确认的短语动词（还剩${n}个）`,
+    reset: '重置',
+    resetTitle: '确定要删除吗？',
+    resetBody: (label: string, n: number) => `将删除${n}条“${label}”记录，并恢复为未确认。此操作无法撤销。`,
+    resetCancel: '取消',
+    resetConfirm: '删除',
+    resetting: '删除中...',
+    resetFailed: '重置失败。',
     fetchFailed: '获取学习进度失败。',
   },
   unseenQuiz: {

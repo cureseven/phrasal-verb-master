@@ -45,6 +45,17 @@ export class ProgressService {
     return { ...result, status: STATUS_API_LABEL[result.status] };
   }
 
+  /** その印（覚えた／覚えてない）が付いた記録をすべて消して、未確認に戻す。お気に入りは残る */
+  async reset(userId: string, status: string) {
+    const learningStatus = STATUS_MAP[status];
+    if (!learningStatus) {
+      throw new ProgressError('statusは"memorized"か"review_needed"を指定してください。', 400, 'BAD_REQUEST');
+    }
+
+    const { count } = await prisma.userPhraseStatus.deleteMany({ where: { userId, status: learningStatus } });
+    return { count };
+  }
+
   async summary(userId: string) {
     const totalCount = await prisma.phrasalVerb.count();
     const memorizedCount = await prisma.userPhraseStatus.count({

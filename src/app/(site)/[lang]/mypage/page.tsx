@@ -8,6 +8,7 @@ import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/i18n/I18nContext';
 import { HangOn } from '@/components/HangOn';
+import { ResetProgressButton } from '@/components/ResetProgressButton';
 
 interface ProgressSummary {
   totalCount: number;
@@ -28,6 +29,8 @@ export default function MyPage() {
   const router = useRouter();
   const [summary, setSummary] = useState<ProgressSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // リセットしたら件数を取り直す
+  const [version, setVersion] = useState(0);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -46,7 +49,9 @@ export default function MyPage() {
       }
     };
     load();
-  }, [user, t]);
+  }, [user, t, version]);
+
+  const reload = () => setVersion((v) => v + 1);
 
   if (authLoading || !user) {
     return <div className="flex flex-1 items-center justify-center text-gray-500"><HangOn /></div>;
@@ -90,14 +95,20 @@ export default function MyPage() {
                 <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" aria-hidden="true" />
                 {t.common.memorized}
               </Link>
-              <span className="font-semibold text-emerald-600">{t.common.count(summary.memorizedCount)}</span>
+              <span className="flex items-center gap-3">
+                <ResetProgressButton status="memorized" count={summary.memorizedCount} onReset={reload} />
+                <span className="font-semibold text-emerald-600">{t.common.count(summary.memorizedCount)}</span>
+              </span>
             </div>
             <div className="flex justify-between text-sm text-gray-700">
               <Link href={href('/list?status=review_needed')} className="flex items-center gap-2 text-indigo-600 font-semibold hover:underline">
                 <span className="h-2.5 w-2.5 rounded-full bg-red-400" aria-hidden="true" />
                 {t.common.reviewNeeded}
               </Link>
-              <span className="font-semibold text-red-500">{t.common.count(summary.reviewNeededCount)}</span>
+              <span className="flex items-center gap-3">
+                <ResetProgressButton status="review_needed" count={summary.reviewNeededCount} onReset={reload} />
+                <span className="font-semibold text-red-500">{t.common.count(summary.reviewNeededCount)}</span>
+              </span>
             </div>
             <div className="flex justify-between text-sm text-gray-700">
               <Link href={href('/list?favorite=1')} className="text-indigo-600 font-semibold hover:underline">
