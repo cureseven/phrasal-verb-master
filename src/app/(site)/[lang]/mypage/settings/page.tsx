@@ -7,6 +7,7 @@ import { apiFetch } from '@/lib/api';
 import { AuthUser } from '@/types/auth';
 import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/i18n/I18nContext';
+import { SpeakUpLink } from '@/components/SpeakUpLink';
 
 export default function AccountSettingsPage() {
   const { user, loading: authLoading, refresh } = useAuth();
@@ -137,6 +138,8 @@ export default function AccountSettingsPage() {
             </button>
           </form>
         </div>
+
+        <SpeakUpLink />
       </div>
     </main>
   );
