@@ -17,8 +17,8 @@ export const zh: Dictionary = {
     speechNormal: '正常',
   },
   header: {
-    blog: '博客',
-    list: '列表',
+    blog: 'check out',
+    list: 'go through',
     login: '登录',
     signup: '注册',
     logout: '退出登录',

@@ -4,8 +4,8 @@ import type { Locale } from '@/i18n/config';
 export const BLOG_LOCALES: readonly Locale[] = ['ja'];
 
 /**
- * ブログの入口（ヘッダーのリンク・sitemap）を出し、検索結果にも載せるか。
- * 記事がそろうまでは出さない。ページそのものは、URLを知っていれば開ける
+ * ブログの入口（ログアウト中のヘッダーのリンク・sitemap）を出し、検索結果にも載せるか。
+ * 記事がそろうまでは出さない（ログイン中のヘッダーには出す）。ページそのものは、URLを知っていれば開ける
  */
 export const BLOG_ENTRY_VISIBLE: boolean = false;
 
