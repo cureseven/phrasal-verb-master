@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { apiFetch } from '@/lib/api';
 import { FavoriteButton } from '@/components/FavoriteButton';
@@ -8,12 +9,14 @@ import { CardMeaning } from '@/components/CardMeaning';
 import { SpeechSpeedToggle } from '@/components/SpeechSpeedToggle';
 import { useFavorites } from '@/hooks/useFavorites';
 import { highlightPhrasalVerb } from '@/lib/highlightPhrasalVerb';
+import { toVerbSlug } from '@/lib/verbSlug';
+import { storeDetailOrigin } from '@/lib/detailOrigin';
 import { PhrasalVerb } from '@/types/phrasalVerb';
 import { useI18n } from '@/i18n/I18nContext';
 import { HangOn } from '@/components/HangOn';
 
 export function Quiz() {
-  const { locale, t } = useI18n();
+  const { locale, t, href } = useI18n();
   const [card, setCard] = useState<PhrasalVerb | null>(null);
   const [showMeaning, setShowMeaning] = useState<boolean>(false);
   const [alwaysShow, setAlwaysShow] = useState<boolean>(false);
@@ -193,8 +196,21 @@ export function Quiz() {
                 </li>
               ))}
             </ul>
-            <div className="flex justify-end">
+            <div className="flex flex-col items-end gap-1 sm:gap-2">
               <SpeechSpeedToggle />
+              {card && (
+                <Link
+                  href={href(`/verbs/${toVerbSlug(card.verb, card.particle)}`)}
+                  onClick={(event) => {
+                    // 訳の開閉が起きないようにする
+                    event.stopPropagation();
+                    storeDetailOrigin('top');
+                  }}
+                  className="text-xs font-semibold text-indigo-600 hover:underline sm:text-sm"
+                >
+                  {t.card.viewDetail(`${card.verb} ${card.particle}`)}
+                </Link>
+              )}
             </div>
           </div>
         ) : (
