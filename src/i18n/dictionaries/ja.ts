@@ -15,8 +15,8 @@ export const ja = {
     speechNormal: '標準',
   },
   header: {
-    blog: 'ブログ',
-    list: '一覧',
+    blog: 'check out',
+    list: 'go through',
     login: 'ログイン',
     signup: '新規登録',
     logout: 'ログアウト',
