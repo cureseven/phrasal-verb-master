@@ -31,9 +31,9 @@ export function Header() {
     <header className="border-b border-gray-200 bg-white">
       <div className="flex items-center justify-between px-6 py-3">
         <div className="flex items-center gap-6">
-          <Link href={href('/')} className="flex items-center gap-2 font-bold text-gray-900">
+          <Link href={href('/')} className="flex items-center gap-2 text-gray-900">
             <Logo size={28} />
-            Phrasal Verb Master
+            <span className="whitespace-nowrap font-logo text-xl">Phrasal Verb Master</span>
           </Link>
           {user && (
             <Link href={href('/list')} className="hidden sm:inline text-sm text-gray-600 hover:underline">

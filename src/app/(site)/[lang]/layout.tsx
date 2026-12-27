@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Modak } from "next/font/google";
 import "../../globals.css";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { Footer } from "@/components/Footer";
@@ -22,6 +22,13 @@ const geistSans = Geist({
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+// ヘッダーのロゴの文字だけに使う
+const logoFont = Modak({
+  variable: "--font-logo-face",
+  weight: "400",
   subsets: ["latin"],
 });
 
@@ -53,7 +60,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   return (
     <html
       lang={HTML_LANG[lang]}
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${logoFont.variable} h-full antialiased`}
       // data-theme は描画前にインラインスクリプトが付けるので、サーバーのHTMLとの差を許す
       suppressHydrationWarning
     >
