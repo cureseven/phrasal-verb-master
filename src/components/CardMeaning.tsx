@@ -19,10 +19,10 @@ export function CardMeaning({ card }: { card: PhrasalVerb }) {
           width={card.illustration.width}
           height={card.illustration.height}
           unoptimized
-          className="w-24 shrink-0 rounded-xl"
+          className="w-16 shrink-0 rounded-xl sm:w-24"
         />
       )}
-      <p className="text-lg font-semibold text-gray-800 text-center">{card.meaning}</p>
+      <p className="text-base sm:text-lg font-semibold text-gray-800 text-center">{card.meaning}</p>
     </div>
   );
 }
