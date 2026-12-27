@@ -5,7 +5,7 @@ import { cache } from 'react';
 import { MarkdownBody } from '@/components/MarkdownBody';
 import { HTML_LANG, isLocale, type Locale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
-import { BLOG_ENTRY_VISIBLE, excerpt, formatBlogDate } from '@/lib/blog';
+import { BLOG_ENTRY_VISIBLE, blogFeedTypes, excerpt, formatBlogDate } from '@/lib/blog';
 import { SITE_URL } from '@/lib/site';
 import { BlogService } from '@/server/services/blogService';
 import { VerbsService } from '@/server/services/verbsService';
@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: PageProps<'/[lang]/blog/[slug
     title,
     description,
     // レイアウトの言語別リンク（トップ向け）は引き継がない。記事は言語ごとに別のもの
-    alternates: { canonical },
+    alternates: { canonical, types: blogFeedTypes(lang) },
     robots: BLOG_ENTRY_VISIBLE ? undefined : { index: false },
     openGraph: {
       title,
