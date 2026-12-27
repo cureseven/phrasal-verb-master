@@ -4,11 +4,17 @@ import { HTML_LANG, LOCALES, type Locale } from '@/i18n/config';
 // SNSでシェアしたときの画像（public/ に置いた固定のPNG）
 const SHARE_IMAGE = { url: '/og.png', width: 1200, height: 630, alt: 'Phrasal Verb Master' };
 
-/** そのページ自身の canonical と、言語違いの同じページへのリンク。path は言語より後ろ（トップは空文字） */
+/**
+ * そのページ自身の canonical と、言語違いの同じページへのリンク。path は言語より後ろ（トップは空文字）。
+ * トップには、言語を自動で振り分ける「/」を x-default として足す
+ */
 export function localeAlternates(lang: Locale, path: string): NonNullable<Metadata['alternates']> {
   return {
     canonical: `/${lang}${path}`,
-    languages: Object.fromEntries(LOCALES.map((l) => [HTML_LANG[l], `/${l}${path}`])),
+    languages: {
+      ...Object.fromEntries(LOCALES.map((l) => [HTML_LANG[l], `/${l}${path}`])),
+      ...(path === '' && { 'x-default': '/' }),
+    },
   };
 }
 
