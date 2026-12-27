@@ -41,6 +41,17 @@ model Verb {
   @@map("verbs")
 }
 
+/// 音声の再生ボタンが押された回数。誰が押したかは持たない
+model SpeechCount {
+  text      String   @id
+  kind      String
+  count     Int      @default(0)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@index([kind, count])
+  @@map("speech_counts")
+}
+
 model PhrasalVerbIllustration {
   id            String   @id @default(uuid())
   phrasalVerbId String   @unique @map("phrasal_verb_id")

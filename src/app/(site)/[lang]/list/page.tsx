@@ -36,7 +36,7 @@ export default function ListPage() {
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const favorites = useFavorites();
 
-  // マイページなどからの ?status=review_needed や ?favorite=1 のディープリンクに対応
+  // マイページの ?status=review_needed や ?favorite=1、詳細ページの「他n件」の ?verb=get や ?particle=up のディープリンクに対応
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const initial = params.get('status');
@@ -46,6 +46,13 @@ export default function ListPage() {
     }
     if (params.get('favorite') === '1') {
       setFavoritesOnly(true);
+    }
+    for (const linked of ['verb', 'particle'] as const) {
+      const word = params.get(linked);
+      if (word) {
+        setAxis(linked);
+        setSelectedWord(word);
+      }
     }
   }, []);
 

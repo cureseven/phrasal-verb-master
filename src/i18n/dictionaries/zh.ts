@@ -6,6 +6,7 @@ export const zh: Dictionary = {
     description: '高效记忆和测试英语短语动词的网页应用',
   },
   common: {
+    zoomImage: (name: string) => `放大${name}`,
     loading: '加载中...',
     memorized: '记住了',
     reviewNeeded: '没记住',
@@ -143,7 +144,7 @@ export const zh: Dictionary = {
     examples: '例句',
     sameParticle: (particle: string) => `使用“${particle}”的其他短语动词`,
     sameVerb: (verb: string) => `使用“${verb}”的其他短语动词`,
-    personalizedNote: '显示的是你还没有标记为“记住了”的短语动词',
+    moreRelated: (count: number) => `还有${count}个`,
     noRelated: '没有相关的短语动词。',
     backToList: '← 短语动词列表',
     backToTop: '← 返回首页',

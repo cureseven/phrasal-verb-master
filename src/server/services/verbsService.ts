@@ -152,6 +152,9 @@ export interface DetailRelated {
   sameParticle: PublicPhrasalVerb[];
   /** 動詞が同じで、副詞/前置詞が違うもの */
   sameVerb: PublicPhrasalVerb[];
+  /** 表示しきれずに残っている件数 */
+  sameParticleRest: number;
+  sameVerbRest: number;
 }
 
 /** 「覚えた」の数が多い順、同数なら登録の早い順（idはUUIDで順序の意味が無いため、最後の決め手にだけ使う）に並べる */
@@ -351,7 +354,13 @@ export class VerbsService {
       rankByMemorized(verbs, (v) => v._count.userPhraseStatuses)
         .slice(0, limit)
         .map((v) => toPublicVerb(v, locale));
-    return { sameParticle: pick(sameParticle), sameVerb: pick(sameVerb) };
+    const rest = (verbs: typeof sameParticle) => Math.max(verbs.length - limit, 0);
+    return {
+      sameParticle: pick(sameParticle),
+      sameVerb: pick(sameVerb),
+      sameParticleRest: rest(sameParticle),
+      sameVerbRest: rest(sameVerb),
+    };
   }
 
   /** クイズ用。条件に合う句動詞を全件返す（ランダムに1件選ぶのは呼び出し側） */

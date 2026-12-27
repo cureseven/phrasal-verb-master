@@ -63,6 +63,13 @@ export default function AdminDashboardPage() {
         >
           ブログを書く →
         </Link>
+
+        <Link
+          href="/speech"
+          className="mt-4 block rounded-xl border border-gray-200 bg-white p-4 text-sm font-semibold text-gray-900 shadow-sm transition hover:shadow-md"
+        >
+          音声の再生ランキングを見る →
+        </Link>
       </div>
     </main>
   );

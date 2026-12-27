@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
@@ -8,6 +7,7 @@ import { RelatedVerbs } from '@/components/RelatedVerbs';
 import { DetailBackLink } from '@/components/DetailBackLink';
 import { ShareLinks } from '@/components/ShareLinks';
 import { VerbHubPage } from '@/components/VerbHubPage';
+import { ZoomableImage } from '@/components/ZoomableImage';
 import { SpeakButton } from '@/components/SpeakButton';
 import { SpeechSpeedToggle } from '@/components/SpeechSpeedToggle';
 import { HTML_LANG, isLocale, LOCALES, type Locale } from '@/i18n/config';
@@ -141,15 +141,12 @@ export default async function VerbDetailPage({ params }: PageProps<'/[lang]/verb
 
         <header className="mt-4 flex flex-col gap-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:p-8">
           {illustration && (
-            // SVGは拡大しても劣化せず最適化の効果も無いため、R2から直接読み込む
-            <Image
+            <ZoomableImage
               src={illustration.url}
               alt={t.verbDetail.illustrationAlt(phrase)}
               width={illustration.width}
               height={illustration.height}
-              unoptimized
-              priority
-              className="w-full max-w-xs self-center rounded-2xl sm:order-2 sm:w-64"
+              className="w-full max-w-xs self-center sm:order-2 sm:w-64"
             />
           )}
           <div className="flex-1">
@@ -199,7 +196,7 @@ export default async function VerbDetailPage({ params }: PageProps<'/[lang]/verb
           </ol>
         </section>
 
-        <RelatedVerbs verbId={verb.id} verb={verb.verb} particle={verb.particle} initial={related} />
+        <RelatedVerbs verbId={verb.id} verb={verb.verb} particle={verb.particle} initial={related} hasHub={hasHub} />
       </article>
       <script
         type="application/ld+json"

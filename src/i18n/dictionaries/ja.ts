@@ -4,6 +4,7 @@ export const ja = {
     description: '英語の句動詞を効率的に暗記・テストするためのWebアプリケーション',
   },
   common: {
+    zoomImage: (name: string) => `${name}を拡大する`,
     loading: '読み込み中...',
     memorized: '覚えた',
     reviewNeeded: '覚えてない',
@@ -142,7 +143,7 @@ export const ja = {
     examples: '例文',
     sameParticle: (particle: string) => `「${particle}」を使うほかの句動詞`,
     sameVerb: (verb: string) => `「${verb}」を使うほかの句動詞`,
-    personalizedNote: 'まだ「覚えた」にしていない句動詞を表示しています',
+    moreRelated: (count: number) => `他${count}件`,
     noRelated: '該当する句動詞はありません。',
     backToList: '← 句動詞一覧',
     backToTop: '← トップへ戻る',
