@@ -1,3 +1,6 @@
+import { searchVerbs } from '@/lib/searchVerbs';
+import { buildFacets, type FacetAxis } from '@/lib/verbFacets';
+import { PREVIEW_SIZE, type VerbPreview } from '@/lib/verbPreview';
 import { LearningStatus, Prisma } from '@/generated/prisma/client';
 import { prisma } from '@/server/lib/prisma';
 import { DEFAULT_LOCALE, LOCALES, type Locale } from '@/i18n/config';
@@ -195,6 +198,18 @@ export class VerbsService {
       include: VERB_INCLUDE,
     });
     return verbs.map((v) => toPublicVerb(v, locale));
+  }
+
+  /** 未ログイン向けの一覧。画面と同じ検索・絞り込みをして、先頭の1行ぶんと件数だけを返す */
+  async preview({ keyword, axis, word, locale }: { keyword: string; axis: FacetAxis; word: string; locale: Locale }): Promise<VerbPreview> {
+    const all = await this.list({ locale });
+    const matched = searchVerbs(all, keyword);
+    const selected = matched.filter((v) => !word || v[axis] === word);
+    return {
+      verbs: selected.slice(0, PREVIEW_SIZE),
+      total: selected.length,
+      facets: buildFacets(all, matched, axis),
+    };
   }
 
   async getById(id: string, locale: Locale) {

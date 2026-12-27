@@ -46,7 +46,7 @@ export function FlashcardDemo() {
 
     try {
       const related = await apiFetch<PhrasalVerb[]>(
-        `/api/verbs/related?type=${fixedType}&value=${encodeURIComponent(fixedValue)}&lang=${locale}`
+        `/api/verbs/related?type=${fixedType}&value=${encodeURIComponent(fixedValue)}&exclude=${encodeURIComponent(card.id)}&lang=${locale}`
       );
       const candidates = related.filter((v) => v.id !== card.id);
       if (candidates.length === 0) return;
@@ -125,8 +125,19 @@ export function FlashcardDemo() {
                 </li>
               ))}
             </ul>
-            <div className="flex justify-end">
+            <div className="flex flex-col items-end gap-1 sm:gap-2">
               <SpeechSpeedToggle />
+              <Link
+                href={href(`/verbs/${toVerbSlug(card.verb, card.particle)}`)}
+                onClick={(event) => {
+                  // 訳の開閉が起きないようにする
+                  event.stopPropagation();
+                  storeDetailOrigin('top');
+                }}
+                className="text-xs font-semibold text-indigo-600 hover:underline sm:text-sm"
+              >
+                {t.card.viewDetail(`${card.verb} ${card.particle}`)}
+              </Link>
             </div>
           </div>
         ) : (
@@ -148,14 +159,6 @@ export function FlashcardDemo() {
         />
         {t.card.alwaysShowTranslation}
       </label>
-
-      <Link
-        href={href(`/verbs/${toVerbSlug(card.verb, card.particle)}`)}
-        onClick={() => storeDetailOrigin('top')}
-        className="text-sm font-semibold text-indigo-600 hover:underline"
-      >
-        {t.card.viewDetail(`${card.verb} ${card.particle}`)}
-      </Link>
     </div>
   );
 }
