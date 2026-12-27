@@ -6,6 +6,7 @@ import { apiFetch } from '@/lib/api';
 import { PhrasalVerb } from '@/types/phrasalVerb';
 import { highlightPhrasalVerb } from '@/lib/highlightPhrasalVerb';
 import { toVerbSlug } from '@/lib/verbSlug';
+import { storeDetailOrigin } from '@/lib/detailOrigin';
 import { useI18n } from '@/i18n/I18nContext';
 import { SpeakButton } from '@/components/SpeakButton';
 import { CardMeaning } from '@/components/CardMeaning';
@@ -146,6 +147,7 @@ export function FlashcardDemo() {
 
       <Link
         href={href(`/verbs/${toVerbSlug(card.verb, card.particle)}`)}
+        onClick={() => storeDetailOrigin('top')}
         className="text-sm font-semibold text-indigo-600 hover:underline"
       >
         {t.card.viewDetail(`${card.verb} ${card.particle}`)}

@@ -10,6 +10,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useFavorites } from '@/hooks/useFavorites';
 import { useI18n } from '@/i18n/I18nContext';
 import { toVerbSlug } from '@/lib/verbSlug';
+import { storeDetailOrigin } from '@/lib/detailOrigin';
 import { searchVerbs } from '@/lib/searchVerbs';
 import { buildFacets, type FacetAxis } from '@/lib/verbFacets';
 
@@ -185,6 +186,7 @@ export default function ListPage() {
                 <li key={v.id} className="relative flex items-center gap-3 border-b border-gray-200 px-2 py-2 hover:bg-gray-100">
                   <Link
                     href={href(`/verbs/${toVerbSlug(v.verb, v.particle)}`)}
+                    onClick={() => storeDetailOrigin('list')}
                     className="w-32 shrink-0 font-bold text-gray-900 after:absolute after:inset-0"
                   >
                     {v.verb} <span className="text-emerald-600">{v.particle}</span>
