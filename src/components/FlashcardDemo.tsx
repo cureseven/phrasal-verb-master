@@ -7,6 +7,7 @@ import { PhrasalVerb } from '@/types/phrasalVerb';
 import { highlightPhrasalVerb } from '@/lib/highlightPhrasalVerb';
 import { toVerbSlug } from '@/lib/verbSlug';
 import { useI18n } from '@/i18n/I18nContext';
+import { SpeakButton } from '@/components/SpeakButton';
 
 type RelatedType = 'verb' | 'particle';
 
@@ -104,12 +105,16 @@ export function FlashcardDemo() {
           <div className="space-y-3 w-full">
             <p className="text-lg font-semibold text-gray-800 text-center">{card.meaning}</p>
             <ul className="space-y-2">
-              {card.examples.map((ex, i) => (
-                <li key={i} className="text-left">
-                  <p className="text-sm text-gray-500 italic">
-                    &quot;{highlightPhrasalVerb(ex.sentenceEn, card.verb, card.particle)}&quot;
-                  </p>
-                  <p className="text-xs text-gray-400">{ex.translation}</p>
+              {card.examples.map((ex) => (
+                // keyを例文にして、カードが変わったら読み上げを止める
+                <li key={ex.sentenceEn} className="flex items-start justify-between gap-2 text-left">
+                  <div>
+                    <p className="text-sm text-gray-500 italic">
+                      {highlightPhrasalVerb(ex.sentenceEn, card.verb, card.particle)}
+                    </p>
+                    <p className="text-xs text-gray-400">{ex.translation}</p>
+                  </div>
+                  <SpeakButton text={ex.sentenceEn} />
                 </li>
               ))}
             </ul>
