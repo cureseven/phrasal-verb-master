@@ -46,7 +46,7 @@ export const ja = {
   },
   blog: {
     title: '作者ブログ',
-    description: '句動詞の覚え方や、英語学習の話を書いています。',
+    description: '新機能や新しい単語のお知らせと、私が実際に聞いたり使ったりした句動詞を紹介します。',
     empty: '記事はまだありません。',
     backToList: '← ブログの一覧へ',
     readInJapanese: '日本語の記事を読む',
