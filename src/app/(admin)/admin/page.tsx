@@ -1,19 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { apiFetch } from '@/lib/api';
-import { mediaUrl } from '@/lib/media';
 import { useAdminAuth } from '@/contexts/AdminAuthContext';
 import { AdminHeader } from '@/components/AdminHeader';
 import { AdminStats } from '@/types/admin';
-
-// 機能要望を受け付ける Google フォーム
-const REQUEST_FORM_URL =
-  'https://docs.google.com/forms/d/e/1FAIpQLSdEj0nA256qOSPlJJndEtY7o5YfiMLjXPVmi7P2f-T0rkq1aA/viewform';
-const SPEAK_UP_IMAGE_URL = mediaUrl('illustrations/speak-up-ffbd2372.svg');
 
 export default function AdminDashboardPage() {
   const router = useRouter();
@@ -70,26 +63,6 @@ export default function AdminDashboardPage() {
         >
           ブログを書く →
         </Link>
-
-        <section className="mt-8">
-          <h2 className="text-sm font-semibold text-gray-900">機能要望</h2>
-          {/* 高さは、狭い画面でもフォーム内がスクロールにならない程度にする */}
-          <iframe
-            src={`${REQUEST_FORM_URL}?embedded=true`}
-            title="機能要望フォーム"
-            loading="lazy"
-            className="mt-2 h-[1150px] sm:h-[1000px] w-full rounded-xl border border-gray-200 bg-white"
-          />
-          <a
-            href={REQUEST_FORM_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mx-auto mt-4 flex w-fit flex-col items-center text-sm font-semibold text-indigo-600 hover:underline"
-          >
-            {SPEAK_UP_IMAGE_URL && <Image src={SPEAK_UP_IMAGE_URL} alt="" width={260} height={180} unoptimized className="h-auto w-40" />}
-            speak up ↗
-          </a>
-        </section>
       </div>
     </main>
   );
