@@ -52,6 +52,7 @@ export const zh: Dictionary = {
     empty: '还没有中文文章。',
     backToList: '← 返回博客列表',
     readInJapanese: '阅读日语文章',
+    mentionedVerbs: '本文中出现的短语动词',
   },
   home: {
     signupCta: '免费注册',
@@ -161,6 +162,7 @@ export const zh: Dictionary = {
     illustrationAlt: (phrase: string) => `${phrase} 的示意插图`,
     meaning: '意思',
     examples: '例句',
+    blogPosts: '出现这个短语动词的文章',
     sameParticle: (particle: string) => `使用“${particle}”的其他短语动词`,
     sameVerb: (verb: string) => `使用“${verb}”的其他短语动词`,
     moreRelated: (count: number) => `还有${count}个`,

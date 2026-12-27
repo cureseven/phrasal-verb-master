@@ -1,5 +1,8 @@
 import type { Nodes, Parent, PhrasingContent, Root, RootContent, Text } from 'mdast';
-import type { Locale } from '@/i18n/config';
+import remarkGfm from 'remark-gfm';
+import remarkParse from 'remark-parse';
+import { unified } from 'unified';
+import { DEFAULT_LOCALE, type Locale } from '@/i18n/config';
 import { getVerbForms } from '@/lib/highlightPhrasalVerb';
 import { toVerbSlug } from '@/lib/verbSlug';
 
@@ -86,4 +89,23 @@ function linkNode(node: Nodes, patterns: VerbPattern[], linked: Set<string>): vo
 export function remarkLinkPhrasalVerbs({ verbs, locale }: { verbs: LinkableVerb[]; locale: Locale }) {
   const patterns = verbs.map((v) => toPattern(v, locale));
   return (tree: Root) => linkNode(tree, patterns, new Set());
+}
+
+/** 見出しやリンクの中も含めた、本文の文字の部分（コードは含めない） */
+function textValues(node: Nodes): string[] {
+  if (node.type === 'text') return [node.value];
+  return 'children' in node ? node.children.flatMap(textValues) : [];
+}
+
+/** Markdown の本文に出てくる登録済みの句動詞を、出てくる順に1回ずつ返す関数を作る。照合のしかたはリンク化と同じ */
+export function createVerbFinder<T extends LinkableVerb>(verbs: T[]): (markdown: string) => T[] {
+  const entries = verbs.map((verb) => ({ ...toPattern(verb, DEFAULT_LOCALE), verb }));
+  const byHref = new Map(entries.map((entry) => [entry.href, entry.verb]));
+  const parser = unified().use(remarkParse).use(remarkGfm);
+  return (markdown) => {
+    const hrefs = textValues(parser.parse(markdown)).flatMap((value) =>
+      findMatches(value, entries).map((match) => match.href)
+    );
+    return [...new Set(hrefs)].flatMap((href) => byHref.get(href) ?? []);
+  };
 }

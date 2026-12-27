@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
+import { BlogCard } from '@/components/BlogCard';
 import { DetailFavoriteButton } from '@/components/DetailFavoriteButton';
 import { JsonLd } from '@/components/JsonLd';
 import { RelatedVerbs } from '@/components/RelatedVerbs';
@@ -17,9 +18,12 @@ import { breadcrumbJsonLd } from '@/lib/breadcrumb';
 import { highlightPhrasalVerb } from '@/lib/highlightPhrasalVerb';
 import { SITE_URL } from '@/lib/site';
 import { isVerbName, parseVerbSlug, toVerbSlug } from '@/lib/verbSlug';
+import { BlogService } from '@/server/services/blogService';
 import { VerbsService } from '@/server/services/verbsService';
 
 const verbsService = new VerbsService();
+const blogService = new BlogService();
+const RELATED_POST_LIMIT = 3;
 
 // 検索エンジン向けにHTMLを作っておき、1日ごとに作り直す（「覚えた」の数で選ぶ似た句動詞の並びを更新するため）。
 // 句動詞はDBに直接追加するので、ビルド時には作らず、初めてアクセスされたときに作る。
@@ -39,12 +43,13 @@ const loadVerbPage = cache(async (lang: Locale, slug: string) => {
   if (!verb) {
     return null;
   }
-  const [related, illustration, hasHub] = await Promise.all([
+  const [related, illustration, hasHub, posts] = await Promise.all([
     verbsService.getDetailRelated(verb, lang, null),
     verbsService.getIllustration(verb.id),
     verbsService.hasVerbHub(verb.verb),
+    verbsService.listForSitemap().then((verbs) => blogService.listMentioning(lang, verb, verbs, RELATED_POST_LIMIT)),
   ]);
-  return { verb, related, illustration, hasHub };
+  return { verb, related, illustration, hasHub, posts };
 });
 
 const loadVerbHub = cache((lang: Locale, name: string) => verbsService.getVerbHub(name, lang));
@@ -121,7 +126,7 @@ export default async function VerbDetailPage({ params }: PageProps<'/[lang]/verb
   if (!data) {
     notFound();
   }
-  const { verb, related, illustration, hasHub } = data;
+  const { verb, related, illustration, hasHub, posts } = data;
   const t = getDictionary(lang);
   const phrase = `${verb.verb} ${verb.particle}`;
   const pageUrl = `${SITE_URL}${pathFor(lang, toVerbSlug(verb.verb, verb.particle))}`;
@@ -199,6 +204,17 @@ export default async function VerbDetailPage({ params }: PageProps<'/[lang]/verb
         </section>
 
         <RelatedVerbs verbId={verb.id} verb={verb.verb} particle={verb.particle} initial={related} hasHub={hasHub} />
+
+        {posts.length > 0 && (
+          <section className="mt-6">
+            <h2 className="text-lg font-bold text-gray-900">{t.verbDetail.blogPosts}</h2>
+            <ul className="mt-3 space-y-3">
+              {posts.map((post) => (
+                <BlogCard key={post.id} lang={lang} post={post} heading="h3" date="absolute" />
+              ))}
+            </ul>
+          </section>
+        )}
       </article>
       <JsonLd data={jsonLd} />
       <JsonLd
