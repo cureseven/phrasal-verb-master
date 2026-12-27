@@ -37,3 +37,6 @@ export function excerpt(markdown: string): string {
 export function formatBlogDate(date: Date | string): string {
   return new Intl.DateTimeFormat('ja-JP', { dateStyle: 'long', timeZone: 'Asia/Tokyo' }).format(new Date(date));
 }
+
+/** 画像1枚の上限。Vercel の関数が受け取れる大きさ（4.5MB）より少し小さくしている */
+export const MAX_BLOG_IMAGE_BYTES = 4 * 1024 * 1024;

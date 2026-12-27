@@ -1,12 +1,13 @@
 'use client';
 
-import { FormEvent, useEffect, useState } from 'react';
+import { ChangeEvent, FormEvent, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { MarkdownBody } from '@/components/MarkdownBody';
 import { DEFAULT_LOCALE } from '@/i18n/config';
 import { apiFetch, ApiError } from '@/lib/api';
 import { MAX_BLOG_BODY_LENGTH, MAX_BLOG_SLUG_LENGTH, MAX_BLOG_TITLE_LENGTH } from '@/lib/blog';
 import type { LinkableVerb } from '@/lib/linkPhrasalVerbs';
+import { shrinkImage } from '@/lib/shrinkImage';
 import { AdminBlogPost } from '@/types/admin';
 
 const INPUT_CLASS = 'rounded-lg border border-gray-300 px-3 py-2 disabled:bg-gray-50 disabled:text-gray-500';
@@ -23,6 +24,9 @@ export function AdminBlogEditor({ post }: { post?: AdminBlogPost }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   const isPublished = saved?.isPublished ?? false;
   const slugLocked = Boolean(saved?.publishedAt);
@@ -35,6 +39,32 @@ export function AdminBlogEditor({ post }: { post?: AdminBlogPost }) {
         setError(err instanceof ApiError ? err.message : '句動詞の一覧を取得できず、プレビューにリンクが付きません。')
       );
   }, []);
+
+  // 選んだ画像を保存し、本文のカーソルの位置に入れる
+  const handleImage = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setError(null);
+    setUploading(true);
+    try {
+      const image = await shrinkImage(file);
+      const { url } = await apiFetch<{ url: string }>('/api/admin/blog/images', {
+        method: 'POST',
+        headers: { 'Content-Type': image.type },
+        body: image,
+      });
+      const position = textareaRef.current?.selectionStart;
+      setBody((current) => {
+        const at = position ?? current.length;
+        return `${current.slice(0, at)}\n\n![](${url})\n\n${current.slice(at)}`;
+      });
+    } catch (err) {
+      console.error('画像を追加できませんでした:', err);
+      setError(err instanceof ApiError ? err.message : '画像を読み込めませんでした。別の画像で試してください。');
+    }
+    setUploading(false);
+  };
 
   const save = async (publish: boolean) => {
     setError(null);
@@ -119,9 +149,29 @@ export function AdminBlogEditor({ post }: { post?: AdminBlogPost }) {
       <div className="flex flex-col gap-1 text-sm text-gray-700">
         <div className="flex items-center justify-between">
           <span>本文（Markdown）</span>
-          <button type="button" onClick={() => setPreview((v) => !v)} className="text-indigo-600 hover:underline">
-            {preview ? '編集に戻る' : 'プレビュー'}
-          </button>
+          <div className="flex gap-4">
+            {!preview && (
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                disabled={uploading}
+                className="text-indigo-600 hover:underline disabled:opacity-50"
+              >
+                {uploading ? '追加しています…' : '画像を追加'}
+              </button>
+            )}
+            <button type="button" onClick={() => setPreview((v) => !v)} className="text-indigo-600 hover:underline">
+              {preview ? '編集に戻る' : 'プレビュー'}
+            </button>
+          </div>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            onChange={handleImage}
+            aria-label="追加する画像"
+            className="hidden"
+          />
         </div>
         {preview ? (
           <div className="min-h-96 rounded-lg border border-gray-200 p-4 text-base">
@@ -129,6 +179,7 @@ export function AdminBlogEditor({ post }: { post?: AdminBlogPost }) {
           </div>
         ) : (
           <textarea
+            ref={textareaRef}
             value={body}
             onChange={(e) => setBody(e.target.value)}
             maxLength={MAX_BLOG_BODY_LENGTH}
