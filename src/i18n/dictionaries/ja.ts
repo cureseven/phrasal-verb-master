@@ -140,6 +140,7 @@ export const ja = {
     noRelated: '該当する句動詞はありません。',
     backToList: '← 句動詞一覧',
     backToTop: '← トップへ戻る',
+    shareOn: (name: string) => `${name} でシェア`,
   },
   // APIのエラーコード（バックエンドの src/lib/errorCode.ts）ごとのメッセージ
   errors: {

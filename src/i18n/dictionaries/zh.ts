@@ -141,6 +141,7 @@ export const zh: Dictionary = {
     noRelated: '没有相关的短语动词。',
     backToList: '← 短语动词列表',
     backToTop: '← 返回首页',
+    shareOn: (name: string) => `分享到 ${name}`,
   },
   errors: {
     AUTH_REQUIRED: '请先登录。',
