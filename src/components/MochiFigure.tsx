@@ -17,10 +17,10 @@ const ZZZ = [
   { x: 93, y: 20, size: 13, delay: 1.6 },
 ];
 
-/** running: ピンクは跳ね、オレンジはそのまま（移動は呼ぶ側で付ける） / waiting: 体を揺らして待つ / apart・joining: 上の玉が落ちる・戻る / sleeping・waking: 寝ている・飛び起きる */
-export type MochiPose = 'running' | 'waiting' | 'apart' | 'joining' | 'sleeping' | 'waking';
+/** running: ピンクは跳ね、オレンジはそのまま（移動は呼ぶ側で付ける） / returned: 戻ってきて、まばたき・見合い・潰れるを繰り返す / waiting: 体を揺らして待つ / apart・joining: 上の玉が落ちる・戻る / sleeping・waking: 寝ている・飛び起きる */
+export type MochiPose = 'running' | 'returned' | 'waiting' | 'apart' | 'joining' | 'sleeping' | 'waking';
 
-// 崩れている間と待っている間の目線とまばたき（globals.css の mochi-look-* と mochi-blink-*）
+// 目線・まばたき・潰れる動きは6秒の繰り返し（globals.css の mochi-look-*・mochi-blink-*・mochi-squash-*）
 const loop = (name: string) => `${name} 6s ease-in-out 0.8s infinite`;
 
 const BODY_ANIMATION: Partial<Record<MochiPose, string>> = {
@@ -72,16 +72,23 @@ export function MochiFigure({ pose, className, only, onDone }: Props) {
       </defs>
       {MOCHI.filter((mochi) => !only || mochi.name === only).map((mochi) => {
         const fill = `url(#${id}-${mochi.name})`;
-        const glances = pose === 'apart';
-        const blinks = pose === 'apart' || pose === 'waiting';
+        const glances = pose === 'apart' || pose === 'returned';
+        const blinks = glances || pose === 'waiting';
         const jumps = pose === 'running' && mochi.name === 'pink';
+        // animation と animationDelay を混ぜると React が警告するので、遅れも1つにまとめる
+        const animation = jumps
+          ? 'mochi-hop 0.64s ease-in-out infinite'
+          : pose === 'returned'
+            ? loop(`mochi-squash-${mochi.name}`)
+            : pose === 'waiting'
+              ? `${BODY_ANIMATION.waiting} ${mochi.delay}s`
+              : BODY_ANIMATION[pose];
         return (
           <g key={mochi.name} transform={`translate(${mochi.x} 20)`}>
             <g
               style={{
                 transformOrigin: '32px 60px',
-                animation: jumps ? 'mochi-hop 0.64s ease-in-out infinite' : BODY_ANIMATION[pose],
-                animationDelay: pose === 'waiting' ? `${mochi.delay}s` : undefined,
+                animation,
               }}
             >
               <path d={BODY_PATH} fill={fill} />

@@ -60,7 +60,7 @@ export function RunawayMochi() {
               if (state === 'coming' && event.target === event.currentTarget) setState('back');
             }}
           >
-            <MochiFigure pose={isBack ? 'waiting' : 'running'} className="h-auto w-48" />
+            <MochiFigure pose={isBack ? 'returned' : 'running'} className="h-auto w-48" />
           </div>
         )}
       </div>
