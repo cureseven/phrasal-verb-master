@@ -6,6 +6,9 @@ export function toVerbSlug(verb: string, particle: string): string {
   return `${verb}-${particle.trim().split(/\s+/).join('-')}`;
 }
 
+/** 動詞だけのURL（/ja/verbs/get）は、句動詞ではなく動詞のページ */
+export const isVerbName = (slug: string) => /^[a-z]+$/.test(slug);
+
 export function parseVerbSlug(slug: string): { verb: string; particle: string } | null {
   if (!SLUG_PATTERN.test(slug)) {
     return null;

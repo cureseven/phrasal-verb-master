@@ -1,18 +1,20 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { DetailFavoriteButton } from '@/components/DetailFavoriteButton';
 import { RelatedVerbs } from '@/components/RelatedVerbs';
 import { DetailBackLink } from '@/components/DetailBackLink';
 import { ShareLinks } from '@/components/ShareLinks';
+import { VerbHubPage } from '@/components/VerbHubPage';
 import { SpeakButton } from '@/components/SpeakButton';
 import { SpeechSpeedToggle } from '@/components/SpeechSpeedToggle';
 import { HTML_LANG, isLocale, LOCALES, type Locale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
 import { highlightPhrasalVerb } from '@/lib/highlightPhrasalVerb';
 import { SITE_URL } from '@/lib/site';
-import { parseVerbSlug, toVerbSlug } from '@/lib/verbSlug';
+import { isVerbName, parseVerbSlug, toVerbSlug } from '@/lib/verbSlug';
 import { VerbsService } from '@/server/services/verbsService';
 
 const verbsService = new VerbsService();
@@ -35,21 +37,50 @@ const loadVerbPage = cache(async (lang: Locale, slug: string) => {
   if (!verb) {
     return null;
   }
-  const [related, illustration] = await Promise.all([
+  const [related, illustration, hasHub] = await Promise.all([
     verbsService.getDetailRelated(verb, lang, null),
     verbsService.getIllustration(verb.id),
+    verbsService.hasVerbHub(verb.verb),
   ]);
-  return { verb, related, illustration };
+  return { verb, related, illustration, hasHub };
 });
+
+const loadVerbHub = cache((lang: Locale, name: string) => verbsService.getVerbHub(name, lang));
 
 function pathFor(lang: Locale, slug: string) {
   return `/${lang}/verbs/${slug}`;
+}
+
+function alternatesFor(lang: Locale, slug: string) {
+  return {
+    canonical: pathFor(lang, slug),
+    languages: Object.fromEntries(LOCALES.map((l) => [HTML_LANG[l], pathFor(l, slug)])),
+  };
+}
+
+async function hubMetadata(lang: Locale, name: string): Promise<Metadata> {
+  const hub = await loadVerbHub(lang, name);
+  if (!hub) {
+    return {};
+  }
+  const t = getDictionary(lang).verbPage;
+  const title = `${t.title(name)} | Phrasal Verb Master`;
+  const description = t.description(name, hub.meaning, hub.phrasals.slice(0, 4).map((v) => `${v.verb} ${v.particle}`));
+  return {
+    title,
+    description,
+    alternates: alternatesFor(lang, name),
+    openGraph: { title, description, url: pathFor(lang, name), siteName: 'Phrasal Verb Master', type: 'article' },
+  };
 }
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/verbs/[slug]'>): Promise<Metadata> {
   const { lang, slug } = await params;
   if (!isLocale(lang)) {
     return {};
+  }
+  if (isVerbName(slug)) {
+    return hubMetadata(lang, slug);
   }
   const data = await loadVerbPage(lang, slug);
   if (!data) {
@@ -67,12 +98,7 @@ export async function generateMetadata({ params }: PageProps<'/[lang]/verbs/[slu
   return {
     title,
     description,
-    alternates: {
-      canonical,
-      languages: Object.fromEntries(
-        LOCALES.map((l) => [HTML_LANG[l], pathFor(l, toVerbSlug(verb.verb, verb.particle))])
-      ),
-    },
+    alternates: alternatesFor(lang, toVerbSlug(verb.verb, verb.particle)),
     openGraph: { title, description, url: canonical, siteName: 'Phrasal Verb Master', type: 'article' },
   };
 }
@@ -82,11 +108,18 @@ export default async function VerbDetailPage({ params }: PageProps<'/[lang]/verb
   if (!isLocale(lang)) {
     notFound();
   }
+  if (isVerbName(slug)) {
+    const hub = await loadVerbHub(lang, slug);
+    if (!hub) {
+      notFound();
+    }
+    return <VerbHubPage lang={lang} hub={hub} pageUrl={`${SITE_URL}${pathFor(lang, slug)}`} />;
+  }
   const data = await loadVerbPage(lang, slug);
   if (!data) {
     notFound();
   }
-  const { verb, related, illustration } = data;
+  const { verb, related, illustration, hasHub } = data;
   const t = getDictionary(lang);
   const phrase = `${verb.verb} ${verb.particle}`;
   const pageUrl = `${SITE_URL}${pathFor(lang, toVerbSlug(verb.verb, verb.particle))}`;
@@ -122,7 +155,14 @@ export default async function VerbDetailPage({ params }: PageProps<'/[lang]/verb
           <div className="flex-1">
             <div className="flex items-center gap-2">
               <h1 className="text-3xl font-bold text-gray-900">
-                {verb.verb} <span className="text-emerald-600">{verb.particle}</span>
+                {hasHub ? (
+                  <Link href={pathFor(lang, verb.verb)} className="underline decoration-gray-300 decoration-2 underline-offset-4 hover:text-indigo-600">
+                    {verb.verb}
+                  </Link>
+                ) : (
+                  verb.verb
+                )}{' '}
+                <span className="text-emerald-600">{verb.particle}</span>
               </h1>
               <SpeakButton text={phrase} size={22} />
               <DetailFavoriteButton verbId={verb.id} />

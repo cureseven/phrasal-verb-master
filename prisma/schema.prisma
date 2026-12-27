@@ -26,6 +26,21 @@ model PhrasalVerb {
 
 // 句動詞のイメージイラスト（1つの句動詞に1枚）。画像は Cloudflare R2 に置き、ここには R2 の中のキーだけを持つ。
 // 公開URLは環境変数 NEXT_PUBLIC_MEDIA_BASE_URL + "/" + objectKey（保存先のドメインを変えてもDBを書き換えずに済むように）。
+/// 動詞そのもののページ（/verbs/get）で出す、意味とイラスト
+model Verb {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  meaningJa   String   @map("meaning_ja")
+  meaningZh   String   @map("meaning_zh")
+  objectKey   String   @map("object_key")
+  contentType String   @map("content_type")
+  width       Int
+  height      Int
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("verbs")
+}
+
 model PhrasalVerbIllustration {
   id            String   @id @default(uuid())
   phrasalVerbId String   @unique @map("phrasal_verb_id")
