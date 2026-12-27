@@ -175,7 +175,7 @@ export function Quiz() {
           <div className="space-y-2 w-full sm:space-y-3">
             {card && (
               // 右上の星と重ならないようにする
-              <div className="px-5">
+              <div className="pr-5">
                 <CardMeaning card={card} />
               </div>
             )}

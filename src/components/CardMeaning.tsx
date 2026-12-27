@@ -10,7 +10,7 @@ export function CardMeaning({ card }: { card: PhrasalVerb }) {
   const { t } = useI18n();
 
   return (
-    <div className="flex items-center justify-center gap-3">
+    <div className="flex items-center gap-3">
       {card.illustration && (
         // 詳細ページと同じSVG。最適化の効果が無いため、R2から直接読み込む
         <Image
@@ -24,7 +24,7 @@ export function CardMeaning({ card }: { card: PhrasalVerb }) {
         />
       )}
       {/* 1行に収まらないときは「、」の後で折り返す。区切りの中が長すぎる場合だけ、その中でも折り返す */}
-      <p className="text-base sm:text-lg leading-snug sm:leading-7 font-semibold text-gray-800 text-center break-keep [overflow-wrap:anywhere]">
+      <p className="text-base sm:text-lg leading-snug sm:leading-7 font-semibold text-gray-800 text-left break-keep [overflow-wrap:anywhere]">
         {card.meaning.split(/([^、，]*[、，])/).filter(Boolean).map((part, index) => (
           <Fragment key={index}>
             {part}
