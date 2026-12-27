@@ -104,8 +104,12 @@ export const ja = {
     title: 'マイページ',
     settingsLink: 'アカウント設定',
     progress: '学習進捗',
-    reviewLink: '覚えてない句動詞を確認する',
+    quizLink: (n: number) => `未確認の句動詞を解く（残り${n}件）`,
     fetchFailed: '進捗の取得に失敗しました。',
+  },
+  unseenQuiz: {
+    title: '未確認の句動詞',
+    done: '未確認の句動詞は、もうありません。',
   },
   settings: {
     back: '← マイページ',
@@ -169,6 +173,7 @@ export const ja = {
     noRelated: '該当する句動詞はありません。',
     backToList: '← 句動詞一覧',
     backToTop: '← トップへ戻る',
+    backToQuiz: '← 未確認の問題へ',
     shareOn: (name: string) => `${name} でシェア`,
   },
   // APIのエラーコード（バックエンドの src/lib/errorCode.ts）ごとのメッセージ

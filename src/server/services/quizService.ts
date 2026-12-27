@@ -5,7 +5,16 @@ import { PublicPhrasalVerb, toPublicVerb, VerbsService } from './verbsService';
 const verbsService = new VerbsService();
 
 export class QuizService {
-  async getNextCard(locale: Locale, mode?: string, word?: string): Promise<PublicPhrasalVerb> {
+  /** unseenBy を渡すと、その人の未確認（覚えた・覚えてないのどちらも無い）の語だけから出す。残っていなければ null */
+  async getNextCard(
+    locale: Locale,
+    mode?: string,
+    word?: string,
+    unseenBy?: string
+  ): Promise<PublicPhrasalVerb | null> {
+    const scope: Prisma.PhrasalVerbWhereInput = unseenBy
+      ? { userPhraseStatuses: { none: { userId: unseenBy } } }
+      : {};
     let whereClause: Prisma.PhrasalVerbWhereInput = {};
 
     if (mode && word) {
@@ -16,10 +25,14 @@ export class QuizService {
       }
     }
 
-    let verbs = await verbsService.findForQuiz(whereClause);
+    let verbs = await verbsService.findForQuiz({ ...scope, ...whereClause });
 
     if (verbs.length === 0) {
-      verbs = await verbsService.findForQuiz({});
+      verbs = await verbsService.findForQuiz(scope);
+    }
+
+    if (verbs.length === 0 && unseenBy) {
+      return null;
     }
 
     if (verbs.length === 0) {

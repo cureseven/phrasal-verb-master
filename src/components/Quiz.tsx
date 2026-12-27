@@ -15,13 +15,15 @@ import { PhrasalVerb } from '@/types/phrasalVerb';
 import { useI18n } from '@/i18n/I18nContext';
 import { HangOn } from '@/components/HangOn';
 
-export function Quiz() {
+/** unseen は、覚えた・覚えてないのどちらも付けていない語だけを出す */
+export function Quiz({ unseen = false }: { unseen?: boolean }) {
   const { locale, t, href } = useI18n();
   const [card, setCard] = useState<PhrasalVerb | null>(null);
   const [showMeaning, setShowMeaning] = useState<boolean>(false);
   const [alwaysShow, setAlwaysShow] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [marking, setMarking] = useState<boolean>(false);
+  const [done, setDone] = useState<boolean>(false);
   const favorites = useFavorites();
 
   // 直前の固定モードと固定ワードの値を保持
@@ -34,12 +36,14 @@ export function Quiz() {
       setShowMeaning(false);
     }
     try {
-      let url = `/api/quiz/next?lang=${locale}`;
+      let url = `/api/quiz/next?lang=${locale}${unseen ? '&scope=unseen' : ''}`;
       if (mode && word) {
         url += `&mode=${mode}&word=${encodeURIComponent(word)}`;
       }
-      const data = await apiFetch<PhrasalVerb>(url);
+      // 未確認の語が残っていないときは null が返る
+      const data = await apiFetch<PhrasalVerb | null>(url);
       setCard(data);
+      setDone(data === null);
     } catch (err) {
       console.error('Failed to fetch card:', err);
     } finally {
@@ -127,6 +131,14 @@ export function Quiz() {
     );
   }
 
+  if (done) {
+    return (
+      <p className="flex min-h-[300px] items-center justify-center text-center font-semibold text-gray-900">
+        {t.unseenQuiz.done}
+      </p>
+    );
+  }
+
   const isDisplayed = showMeaning || alwaysShow;
 
   return (
@@ -204,7 +216,7 @@ export function Quiz() {
                   onClick={(event) => {
                     // 訳の開閉が起きないようにする
                     event.stopPropagation();
-                    storeDetailOrigin('top');
+                    storeDetailOrigin(unseen ? 'unseenQuiz' : 'top');
                   }}
                   className="text-xs font-semibold text-indigo-600 hover:underline sm:text-sm"
                 >

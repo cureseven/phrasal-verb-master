@@ -86,17 +86,17 @@ export default function MyPage() {
             </div>
 
             <div className="flex justify-between text-sm text-gray-700 pt-2 border-t border-gray-100">
-              <span className="flex items-center gap-2">
+              <Link href={href('/list?status=memorized')} className="flex items-center gap-2 text-indigo-600 font-semibold hover:underline">
                 <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" aria-hidden="true" />
                 {t.common.memorized}
-              </span>
+              </Link>
               <span className="font-semibold text-emerald-600">{t.common.count(summary.memorizedCount)}</span>
             </div>
             <div className="flex justify-between text-sm text-gray-700">
-              <span className="flex items-center gap-2">
+              <Link href={href('/list?status=review_needed')} className="flex items-center gap-2 text-indigo-600 font-semibold hover:underline">
                 <span className="h-2.5 w-2.5 rounded-full bg-red-400" aria-hidden="true" />
                 {t.common.reviewNeeded}
-              </span>
+              </Link>
               <span className="font-semibold text-red-500">{t.common.count(summary.reviewNeededCount)}</span>
             </div>
             <div className="flex justify-between text-sm text-gray-700">
@@ -107,10 +107,10 @@ export default function MyPage() {
             </div>
 
             <Link
-              href={href('/list?status=review_needed')}
+              href={href('/mypage/quiz')}
               className="mt-2 w-full py-3 text-center btn-mochi font-semibold rounded-xl shadow transition"
             >
-              {t.mypage.reviewLink}
+              {t.mypage.quizLink(summary.totalCount - summary.memorizedCount - summary.reviewNeededCount)}
             </Link>
           </div>
         )}
