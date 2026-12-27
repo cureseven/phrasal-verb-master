@@ -24,6 +24,10 @@ export function SpeechSpeedToggle() {
       onClick={(event: MouseEvent) => event.stopPropagation()}
       className="inline-flex items-center gap-1 text-xs"
     >
+      {/* グループの名前（aria-label）と同じ文言なので、読み上げでは重ねない */}
+      <span aria-hidden="true" className="mr-1 text-gray-500">
+        {t.common.speechSpeed}
+      </span>
       {SPEEDS.map((speed) => (
         <button
           key={speed}
