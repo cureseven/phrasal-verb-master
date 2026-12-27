@@ -26,8 +26,9 @@ export default function HomePage() {
   }
 
   if (user) {
+    // スマホの下の広い余白は、フッタの鏡餅とそのボタンがカードのボタンに重ならないようにする分
     return (
-      <main className="flex flex-1 flex-col items-center justify-center p-8 bg-gray-50">
+      <main className="flex flex-1 flex-col items-center justify-center px-4 pt-4 pb-24 sm:p-8 bg-gray-50">
         <Quiz />
       </main>
     );
@@ -36,7 +37,7 @@ export default function HomePage() {
   return (
     <main className="flex-1 bg-gray-50">
       {/* 体験デモ */}
-      <section className="pt-12 pb-16 px-8">
+      <section className="px-4 pt-4 pb-10 sm:px-8 sm:pt-12 sm:pb-16">
         <FlashcardDemo />
       </section>
 

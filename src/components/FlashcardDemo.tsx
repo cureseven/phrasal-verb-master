@@ -76,13 +76,13 @@ export function FlashcardDemo() {
   }
 
   return (
-    <div className="flex flex-col items-center w-full max-w-md mx-auto gap-6">
-      <div className="flex gap-4 w-full">
+    <div className="flex flex-col items-center w-full max-w-md mx-auto gap-3 sm:gap-6">
+      <div className="flex gap-3 w-full sm:gap-4">
         <button
           onClick={() => handleWordClick('verb')}
-          className="flex-1 bg-indigo-50 border-2 border-indigo-300 rounded-2xl p-6 shadow-md hover:border-indigo-500 transition text-center cursor-pointer group"
+          className="flex-1 bg-indigo-50 border-2 border-indigo-300 rounded-2xl p-3 shadow-md sm:p-6 hover:border-indigo-500 transition text-center cursor-pointer group"
         >
-          <span className="text-xs text-indigo-600 block mb-1 font-semibold">VERB</span>
+          <span className="text-xs text-indigo-600 block font-semibold sm:mb-1">VERB</span>
           <span className="text-2xl font-bold text-gray-900 group-hover:text-indigo-600">
             {card.verb}
           </span>
@@ -90,9 +90,9 @@ export function FlashcardDemo() {
 
         <button
           onClick={() => handleWordClick('particle')}
-          className="flex-1 bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-6 shadow-md hover:border-emerald-500 transition text-center cursor-pointer group"
+          className="flex-1 bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3 shadow-md sm:p-6 hover:border-emerald-500 transition text-center cursor-pointer group"
         >
-          <span className="text-xs text-emerald-600 block mb-1 font-semibold">PARTICLE</span>
+          <span className="text-xs text-emerald-600 block font-semibold sm:mb-1">PARTICLE</span>
           <span className="text-2xl font-bold text-gray-900 group-hover:text-emerald-600">
             {card.particle}
           </span>
@@ -101,12 +101,12 @@ export function FlashcardDemo() {
 
       <div
         onClick={() => !alwaysShow && setShowMeaning(!showMeaning)}
-        className={`w-full bg-white rounded-2xl p-6 shadow-sm border border-gray-200 min-h-[120px] flex flex-col justify-center items-center text-center transition ${
+        className={`w-full bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-200 min-h-[120px] flex flex-col justify-center items-center text-center transition ${
           !alwaysShow ? 'cursor-pointer hover:bg-gray-50' : 'cursor-default'
         }`}
       >
         {showMeaning || alwaysShow ? (
-          <div className="space-y-3 w-full">
+          <div className="space-y-2 w-full sm:space-y-3">
             <CardMeaning card={card} />
             <ul className="space-y-2">
               {card.examples.map((ex) => (

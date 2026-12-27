@@ -127,14 +127,14 @@ export function Quiz() {
   const isDisplayed = showMeaning || alwaysShow;
 
   return (
-    <div className="flex flex-col items-center w-full max-w-md mx-auto gap-6">
-      <div className="flex gap-4 w-full">
+    <div className="flex flex-col items-center w-full max-w-md mx-auto gap-3 sm:gap-6">
+      <div className="flex gap-3 w-full sm:gap-4">
         {/* VERBカード */}
         <button
           onClick={() => handleCardClick('verb')}
-          className="flex-1 bg-indigo-50 border-2 border-indigo-300 rounded-2xl p-6 shadow-md hover:border-indigo-500 transition text-center cursor-pointer group"
+          className="flex-1 bg-indigo-50 border-2 border-indigo-300 rounded-2xl p-3 shadow-md sm:p-6 hover:border-indigo-500 transition text-center cursor-pointer group"
         >
-          <span className="text-xs text-indigo-600 block mb-1 font-semibold">VERB</span>
+          <span className="text-xs text-indigo-600 block font-semibold sm:mb-1">VERB</span>
           <span className="text-2xl font-bold text-gray-900 group-hover:text-indigo-600">
             {card?.verb}
           </span>
@@ -143,36 +143,42 @@ export function Quiz() {
         {/* PARTICLEカード */}
         <button
           onClick={() => handleCardClick('particle')}
-          className="flex-1 bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-6 shadow-md hover:border-emerald-500 transition text-center cursor-pointer group"
+          className="flex-1 bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3 shadow-md sm:p-6 hover:border-emerald-500 transition text-center cursor-pointer group"
         >
-          <span className="text-xs text-emerald-600 block mb-1 font-semibold">PARTICLE</span>
+          <span className="text-xs text-emerald-600 block font-semibold sm:mb-1">PARTICLE</span>
           <span className="text-2xl font-bold text-gray-900 group-hover:text-emerald-600">
             {card?.particle}
           </span>
         </button>
       </div>
 
-      {card && (
-        <div className="-mb-3 flex w-full items-center justify-end gap-2">
-          {favorites.error && <p className="text-sm text-red-600">{favorites.error}</p>}
-          <FavoriteButton
-            size={24}
-            active={favorites.ids?.has(card.id) ?? false}
-            disabled={loading || !favorites.ids || favorites.pending.has(card.id)}
-            onClick={() => favorites.toggle(card.id)}
-          />
-        </div>
-      )}
+      {favorites.error && <p className="text-sm text-red-600">{favorites.error}</p>}
 
       <div
         onClick={() => !alwaysShow && setShowMeaning(!showMeaning)}
-        className={`w-full bg-white rounded-2xl p-6 shadow-sm border border-gray-200 min-h-[120px] flex flex-col justify-center items-center text-center transition ${
+        className={`relative w-full bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-200 min-h-[120px] flex flex-col justify-center items-center text-center transition ${
           !alwaysShow ? 'cursor-pointer hover:bg-gray-50' : 'cursor-default'
         }`}
       >
+        {card && (
+          // 訳の開閉が起きないように、星のクリックはここで止める
+          <div className="absolute top-1 right-1" onClick={(event) => event.stopPropagation()}>
+            <FavoriteButton
+              size={24}
+              active={favorites.ids?.has(card.id) ?? false}
+              disabled={loading || !favorites.ids || favorites.pending.has(card.id)}
+              onClick={() => favorites.toggle(card.id)}
+            />
+          </div>
+        )}
         {isDisplayed ? (
-          <div className="space-y-3 w-full">
-            {card && <CardMeaning card={card} />}
+          <div className="space-y-2 w-full sm:space-y-3">
+            {card && (
+              // 右上の星と重ならないようにする
+              <div className="px-5">
+                <CardMeaning card={card} />
+              </div>
+            )}
             <ul className="space-y-2">
               {card?.examples.map((ex) => (
                 // keyを例文にして、カードが変わったら読み上げを止める
@@ -196,7 +202,7 @@ export function Quiz() {
         )}
       </div>
 
-      <div className="w-full flex flex-col gap-4">
+      <div className="w-full flex flex-col gap-2 sm:gap-4">
         <label className="flex items-center justify-center gap-2 text-sm text-gray-600 cursor-pointer select-none">
           <input
             type="checkbox"
@@ -211,14 +217,14 @@ export function Quiz() {
           <button
             onClick={() => handleMark('review_needed')}
             disabled={marking}
-            className="flex-1 py-3 bg-white border-2 border-red-400 text-red-600 font-semibold rounded-xl shadow-sm hover:bg-red-50 transition disabled:opacity-50"
+            className="flex-1 py-2.5 sm:py-3 bg-white border-2 border-red-400 text-red-600 font-semibold rounded-xl shadow-sm hover:bg-red-50 transition disabled:opacity-50"
           >
             {t.common.reviewNeeded}
           </button>
           <button
             onClick={() => handleMark('memorized')}
             disabled={marking}
-            className="flex-1 py-3 bg-white border-2 border-emerald-500 text-emerald-600 font-semibold rounded-xl shadow-sm hover:bg-emerald-50 transition disabled:opacity-50"
+            className="flex-1 py-2.5 sm:py-3 bg-white border-2 border-emerald-500 text-emerald-600 font-semibold rounded-xl shadow-sm hover:bg-emerald-50 transition disabled:opacity-50"
           >
             {t.common.memorized}
           </button>
@@ -226,7 +232,7 @@ export function Quiz() {
 
         <button
           onClick={handleNext}
-          className="w-full py-3 btn-mochi font-semibold rounded-xl shadow-lg transition"
+          className="w-full py-2.5 sm:py-3 btn-mochi font-semibold rounded-xl shadow-lg transition"
         >
           {t.card.next}
         </button>
