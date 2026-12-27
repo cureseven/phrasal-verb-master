@@ -50,6 +50,7 @@ export const ja = {
     empty: '記事はまだありません。',
     backToList: '← ブログの一覧へ',
     readInJapanese: '日本語の記事を読む',
+    mentionedVerbs: 'この記事に出てきた句動詞',
   },
   home: {
     signupCta: '無料で新規登録する',
@@ -161,6 +162,7 @@ export const ja = {
     illustrationAlt: (phrase: string) => `${phrase} のイメージイラスト`,
     meaning: '意味',
     examples: '例文',
+    blogPosts: 'この句動詞が出てくる記事',
     sameParticle: (particle: string) => `「${particle}」を使うほかの句動詞`,
     sameVerb: (verb: string) => `「${verb}」を使うほかの句動詞`,
     moreRelated: (count: number) => `他${count}件`,

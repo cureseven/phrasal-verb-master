@@ -291,6 +291,20 @@ export class VerbsService {
     return found ? toPublicVerb(found, locale) : null;
   }
 
+  /** 動詞と副詞/前置詞の組み合わせをまとめて引く。返す順は渡した順 */
+  async getByPhrases(phrases: { verb: string; particle: string }[], locale: Locale) {
+    if (phrases.length === 0) {
+      return [];
+    }
+    const found = await prisma.phrasalVerb.findMany({
+      where: { OR: phrases.map(({ verb, particle }) => ({ verb, particle })) },
+      include: VERB_INCLUDE,
+    });
+    return phrases.flatMap(({ verb, particle }) =>
+      found.filter((v) => v.verb === verb && v.particle === particle).map((v) => toPublicVerb(v, locale))
+    );
+  }
+
   /** 詳細ページ用のイメージイラスト。登録が無い・公開URLの設定が無いときは null */
   async getIllustration(phrasalVerbId: string): Promise<VerbIllustration | null> {
     const found = await prisma.phrasalVerbIllustration.findUnique({

@@ -3,9 +3,12 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { MarkdownBody } from '@/components/MarkdownBody';
+import { PhrasalCard } from '@/components/PhrasalCard';
+import { SpeechSpeedToggle } from '@/components/SpeechSpeedToggle';
 import { HTML_LANG, isLocale, type Locale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
 import { BLOG_ENTRY_VISIBLE, blogFeedTypes, excerpt, firstImageUrl, formatBlogDate } from '@/lib/blog';
+import { createVerbFinder } from '@/lib/linkPhrasalVerbs';
 import { SITE_URL } from '@/lib/site';
 import { BlogService } from '@/server/services/blogService';
 import { VerbsService } from '@/server/services/verbsService';
@@ -68,6 +71,7 @@ export default async function BlogPostPage({ params }: PageProps<'/[lang]/blog/[
   const t = getDictionary(lang).blog;
   // 本文の句動詞をリンクにするための一覧。動詞と副詞/前置詞だけあればよいので、sitemap 用のものを使う
   const verbs = await verbsService.listForSitemap();
+  const mentioned = await verbsService.getByPhrases(createVerbFinder(verbs)(post.body), lang);
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -93,6 +97,19 @@ export default async function BlogPostPage({ params }: PageProps<'/[lang]/blog/[
             <MarkdownBody body={post.body} verbs={verbs} locale={lang} />
           </div>
         </article>
+        {mentioned.length > 0 && (
+          <section className="mt-8">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-lg font-bold text-gray-900">{t.mentionedVerbs}</h2>
+              <SpeechSpeedToggle />
+            </div>
+            <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+              {mentioned.map((verb) => (
+                <PhrasalCard key={verb.id} lang={lang} verb={verb} showExample={false} />
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
       <script
         type="application/ld+json"

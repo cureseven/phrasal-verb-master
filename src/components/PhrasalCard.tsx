@@ -7,9 +7,9 @@ import { toVerbSlug } from '@/lib/verbSlug';
 import type { PublicPhrasalVerb } from '@/server/services/verbsService';
 
 /** 句動詞のカード。カードのどこを押しても詳細ページへ行く（読み上げボタンは音声だけ） */
-export function PhrasalCard({ lang, verb }: { lang: Locale; verb: PublicPhrasalVerb }) {
+export function PhrasalCard({ lang, verb, showExample = true }: { lang: Locale; verb: PublicPhrasalVerb; showExample?: boolean }) {
   const phrase = `${verb.verb} ${verb.particle}`;
-  const example = verb.examples[0];
+  const example = showExample ? verb.examples[0] : undefined;
 
   return (
     <li className="relative rounded-2xl border border-gray-200 bg-white p-4 shadow-sm transition hover:shadow-md">

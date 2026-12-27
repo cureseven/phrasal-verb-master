@@ -1,5 +1,6 @@
 import { Prisma } from '@/generated/prisma/client';
 import type { Locale } from '@/i18n/config';
+import { createVerbFinder, type LinkableVerb } from '@/lib/linkPhrasalVerbs';
 import { HttpError } from '@/server/http';
 import { prisma } from '@/server/lib/prisma';
 
@@ -31,6 +32,15 @@ export class BlogService {
       where: { locale, isPublished: true },
       orderBy: { publishedAt: 'desc' },
     });
+  }
+
+  /** この句動詞が出てくる公開中の記事を、新しい順に返す。verbs は登録済みの句動詞すべて */
+  async listMentioning(locale: Locale, target: LinkableVerb, verbs: LinkableVerb[], limit: number) {
+    const posts = await this.listPublished(locale);
+    const findVerbs = createVerbFinder(verbs);
+    return posts
+      .filter((post) => findVerbs(post.body).some((v) => v.verb === target.verb && v.particle === target.particle))
+      .slice(0, limit);
   }
 
   getPublished(locale: Locale, slug: string) {
