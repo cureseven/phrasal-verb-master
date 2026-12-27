@@ -4,6 +4,7 @@ import { DetailBackLink } from '@/components/DetailBackLink';
 import { ShareLinks } from '@/components/ShareLinks';
 import { SpeakButton } from '@/components/SpeakButton';
 import { SpeechSpeedToggle } from '@/components/SpeechSpeedToggle';
+import { ZoomableImage } from '@/components/ZoomableImage';
 import type { Locale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
 import { highlightPhrasalVerb } from '@/lib/highlightPhrasalVerb';
@@ -67,14 +68,12 @@ export function VerbHubPage({ lang, hub, pageUrl }: { lang: Locale; hub: VerbHub
 
         <header className="mt-4 flex flex-col gap-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:p-8">
           {hub.illustration && (
-            <Image
+            <ZoomableImage
               src={hub.illustration.url}
               alt={t.verbDetail.illustrationAlt(hub.name)}
               width={hub.illustration.width}
               height={hub.illustration.height}
-              unoptimized
-              priority
-              className="w-full max-w-xs self-center rounded-2xl sm:order-2 sm:w-64"
+              className="w-full max-w-xs self-center sm:order-2 sm:w-64"
             />
           )}
           <div className="flex-1">

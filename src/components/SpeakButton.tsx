@@ -2,7 +2,16 @@
 
 import { useEffect, useState, type MouseEvent } from 'react';
 import { useI18n } from '@/i18n/I18nContext';
+import { apiFetch } from '@/lib/api';
 import { readSpeechSpeed, SPEECH_RATES } from '@/lib/speechSpeed';
+
+/** 再生回数を数える。数えられなくても読み上げには影響させない */
+function recordSpeech(text: string): void {
+  // 押した直後にページを移っても届くように keepalive を付ける
+  apiFetch<void>('/api/speech', { method: 'POST', body: JSON.stringify({ text }), keepalive: true }).catch((error: unknown) => {
+    console.warn('再生回数を記録できませんでした:', error);
+  });
+}
 
 // 英語をブラウザの読み上げ機能（Web Speech API）で再生する。eijournal の SpeakButton と同じ仕組み。
 export function SpeakButton({ text, size = 16 }: { text: string; size?: number }) {
@@ -38,6 +47,7 @@ export function SpeakButton({ text, size = 16 }: { text: string; size?: number }
     utterance.onerror = () => setSpeaking(false);
     window.speechSynthesis.speak(utterance);
     setSpeaking(true);
+    recordSpeech(text);
   };
 
   const label = speaking ? t.common.stopSpeaking : t.common.speak;

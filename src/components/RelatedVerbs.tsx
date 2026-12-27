@@ -13,6 +13,8 @@ import type { PhrasalVerb } from '@/types/phrasalVerb';
 export interface RelatedVerbSets {
   sameParticle: PhrasalVerb[];
   sameVerb: PhrasalVerb[];
+  sameParticleRest: number;
+  sameVerbRest: number;
 }
 
 interface Props {
@@ -21,10 +23,12 @@ interface Props {
   particle: string;
   /** サーバーで作った未ログイン向けの並び（「覚えた」が多い順）。検索エンジンにはこれが見える */
   initial: RelatedVerbSets;
+  /** 動詞そのもののページがあるか */
+  hasHub: boolean;
 }
 
 // 詳細ページの「似た句動詞」。ログイン中は、まだ「覚えた」にしていないものに差し替える。
-export function RelatedVerbs({ verbId, verb, particle, initial }: Props) {
+export function RelatedVerbs({ verbId, verb, particle, initial, hasHub }: Props) {
   const { user } = useAuth();
   const { locale, t, href } = useI18n();
   const [personalized, setPersonalized] = useState<RelatedVerbSets | null>(null);
@@ -49,7 +53,7 @@ export function RelatedVerbs({ verbId, verb, particle, initial }: Props) {
 
   const sets = user && personalized ? personalized : initial;
 
-  const column = (heading: string, verbs: PhrasalVerb[]) => (
+  const column = (heading: string, verbs: PhrasalVerb[], rest: number, restHref: string) => (
     <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
       <h2 className="text-base font-bold text-gray-900">{heading}</h2>
       {verbs.length === 0 ? (
@@ -83,17 +87,29 @@ export function RelatedVerbs({ verbId, verb, particle, initial }: Props) {
           ))}
         </ul>
       )}
+      {rest > 0 && (
+        <Link href={href(restHref)} className="mt-2 inline-block px-2 py-1 text-xs text-gray-400 hover:text-indigo-600">
+          {t.verbDetail.moreRelated(rest)} <span aria-hidden="true">→</span>
+        </Link>
+      )}
     </section>
   );
 
   return (
     <div className="mt-6">
-      {user && personalized && (
-        <p className="mb-3 text-xs text-gray-500">{t.verbDetail.personalizedNote}</p>
-      )}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {column(t.verbDetail.sameVerb(verb), sets.sameVerb)}
-        {column(t.verbDetail.sameParticle(particle), sets.sameParticle)}
+        {column(
+          t.verbDetail.sameVerb(verb),
+          sets.sameVerb,
+          sets.sameVerbRest,
+          hasHub ? `/verbs/${verb}` : `/list?verb=${verb}`
+        )}
+        {column(
+          t.verbDetail.sameParticle(particle),
+          sets.sameParticle,
+          sets.sameParticleRest,
+          `/list?particle=${encodeURIComponent(particle)}`
+        )}
       </div>
     </div>
   );
