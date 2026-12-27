@@ -1,11 +1,13 @@
 import { DetailBackLink } from '@/components/DetailBackLink';
 import { HubPhrasals } from '@/components/HubPhrasals';
+import { JsonLd } from '@/components/JsonLd';
 import { ShareLinks } from '@/components/ShareLinks';
 import { SpeakButton } from '@/components/SpeakButton';
 import { SpeechSpeedToggle } from '@/components/SpeechSpeedToggle';
 import { ZoomableImage } from '@/components/ZoomableImage';
 import type { Locale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
+import { breadcrumbJsonLd } from '@/lib/breadcrumb';
 import { PREVIEW_SIZE } from '@/lib/verbPreview';
 import type { VerbHub } from '@/server/services/verbsService';
 
@@ -55,6 +57,13 @@ export function VerbHubPage({ lang, hub, pageUrl }: { lang: Locale; hub: VerbHub
           />
         </div>
       </article>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: t.breadcrumb.home, path: `/${lang}` },
+          { name: t.list.title, path: `/${lang}/list` },
+          { name: hub.name, path: `/${lang}/verbs/${hub.name}` },
+        ])}
+      />
     </main>
   );
 }
