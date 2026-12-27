@@ -25,6 +25,11 @@ const components: Components = {
   pre: ({ children }) => (
     <pre className="mt-4 overflow-x-auto rounded-lg bg-gray-100 p-4 text-sm">{children}</pre>
   ),
+  // 画像は追加するときに縮小してあり、大きさも事前には分からないので、そのまま表示する
+  img: ({ src, alt = '' }) => (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt={alt} loading="lazy" className="mx-auto h-auto max-w-full rounded-xl" />
+  ),
   code: ({ children }) => <code className="rounded bg-gray-100 px-1 font-mono text-[0.9em]">{children}</code>,
   table: ({ children }) => (
     <div className="mt-4 overflow-x-auto">
