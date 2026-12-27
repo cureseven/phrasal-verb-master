@@ -8,6 +8,10 @@ import { useAdminAuth } from '@/contexts/AdminAuthContext';
 import { AdminHeader } from '@/components/AdminHeader';
 import { AdminStats } from '@/types/admin';
 
+// 機能要望を受け付ける Google フォーム
+const REQUEST_FORM_URL =
+  'https://docs.google.com/forms/d/e/1FAIpQLSdEj0nA256qOSPlJJndEtY7o5YfiMLjXPVmi7P2f-T0rkq1aA/viewform';
+
 export default function AdminDashboardPage() {
   const router = useRouter();
   const { admin, loading: authLoading } = useAdminAuth();
@@ -63,6 +67,27 @@ export default function AdminDashboardPage() {
         >
           ブログを書く →
         </Link>
+
+        <section className="mt-8 mb-12">
+          <div className="flex items-center justify-between gap-4">
+            <h2 className="text-sm font-semibold text-gray-900">機能要望</h2>
+            <a
+              href={REQUEST_FORM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sm text-indigo-600 hover:underline"
+            >
+              別のタブで開く
+            </a>
+          </div>
+          {/* 高さは、狭い画面でもフォーム内がスクロールにならない程度にする */}
+          <iframe
+            src={`${REQUEST_FORM_URL}?embedded=true`}
+            title="機能要望フォーム"
+            loading="lazy"
+            className="mt-2 h-[1150px] sm:h-[1000px] w-full rounded-xl border border-gray-200 bg-white"
+          />
+        </section>
       </div>
     </main>
   );
