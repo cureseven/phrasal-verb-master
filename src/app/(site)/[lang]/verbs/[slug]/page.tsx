@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { DetailFavoriteButton } from '@/components/DetailFavoriteButton';
 import { RelatedVerbs } from '@/components/RelatedVerbs';
+import { DetailBackLink } from '@/components/DetailBackLink';
 import { SpeakButton } from '@/components/SpeakButton';
 import { SpeechSpeedToggle } from '@/components/SpeechSpeedToggle';
 import { HTML_LANG, isLocale, LOCALES, type Locale } from '@/i18n/config';
@@ -102,9 +102,7 @@ export default async function VerbDetailPage({ params }: PageProps<'/[lang]/verb
   return (
     <main className="flex-1 bg-gray-50 px-4 py-8 sm:py-10">
       <article className="mx-auto w-full max-w-4xl">
-        <Link href={`/${lang}/list`} className="text-sm text-gray-500 hover:underline">
-          {t.verbDetail.backToList}
-        </Link>
+        <DetailBackLink />
 
         <header className="mt-4 flex flex-col gap-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:p-8">
           {illustration && (

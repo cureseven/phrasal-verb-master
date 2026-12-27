@@ -128,6 +128,7 @@ export const ja = {
     personalizedNote: 'まだ「覚えた」にしていない句動詞を表示しています',
     noRelated: '該当する句動詞はありません。',
     backToList: '← 句動詞一覧',
+    backToTop: '← トップへ戻る',
   },
   // APIのエラーコード（バックエンドの src/lib/errorCode.ts）ごとのメッセージ
   errors: {

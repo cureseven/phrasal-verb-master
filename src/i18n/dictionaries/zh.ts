@@ -129,6 +129,7 @@ export const zh: Dictionary = {
     personalizedNote: '显示的是你还没有标记为“记住了”的短语动词',
     noRelated: '没有相关的短语动词。',
     backToList: '← 短语动词列表',
+    backToTop: '← 返回首页',
   },
   errors: {
     AUTH_REQUIRED: '请先登录。',
