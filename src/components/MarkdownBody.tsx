@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import type { Locale } from '@/i18n/config';
+import { remarkLinkPhrasalVerbs, type LinkableVerb } from '@/lib/linkPhrasalVerbs';
 
 const LINK_CLASS = 'text-indigo-600 underline underline-offset-2';
 
@@ -44,11 +46,21 @@ const components: Components = {
     ),
 };
 
+interface MarkdownBodyProps {
+  body: string;
+  /** 本文中のこの句動詞を、詳細ページへのリンクにする */
+  verbs: LinkableVerb[];
+  locale: Locale;
+}
+
 /** Markdown を表示する。本文に書いた生のHTMLは表示しない */
-export function MarkdownBody({ body }: { body: string }) {
+export function MarkdownBody({ body, verbs, locale }: MarkdownBodyProps) {
   return (
     <div className="text-gray-800 [&>*:first-child]:mt-0">
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm, [remarkLinkPhrasalVerbs, { verbs, locale }]]}
+        components={components}
+      >
         {body}
       </ReactMarkdown>
     </div>

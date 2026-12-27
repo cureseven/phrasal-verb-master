@@ -8,8 +8,10 @@ import { getDictionary } from '@/i18n/dictionaries';
 import { BLOG_ENTRY_VISIBLE, excerpt, formatBlogDate } from '@/lib/blog';
 import { SITE_URL } from '@/lib/site';
 import { BlogService } from '@/server/services/blogService';
+import { VerbsService } from '@/server/services/verbsService';
 
 const blogService = new BlogService();
+const verbsService = new VerbsService();
 
 // 検索エンジン向けにHTMLを作っておく。管理画面で保存するとその記事を作り直すので、間隔は長めでよい
 export const revalidate = 86400;
@@ -60,6 +62,8 @@ export default async function BlogPostPage({ params }: PageProps<'/[lang]/blog/[
     notFound();
   }
   const t = getDictionary(lang).blog;
+  // 本文の句動詞をリンクにするための一覧。動詞と副詞/前置詞だけあればよいので、sitemap 用のものを使う
+  const verbs = await verbsService.listForSitemap();
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -82,7 +86,7 @@ export default async function BlogPostPage({ params }: PageProps<'/[lang]/blog/[
           {post.publishedAt && <p className="text-xs text-gray-400">{formatBlogDate(post.publishedAt)}</p>}
           <h1 className="mt-1 text-2xl font-bold text-gray-900">{post.title}</h1>
           <div className="mt-6">
-            <MarkdownBody body={post.body} />
+            <MarkdownBody body={post.body} verbs={verbs} locale={lang} />
           </div>
         </article>
       </div>
