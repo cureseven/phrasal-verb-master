@@ -17,8 +17,8 @@ const ZZZ = [
   { x: 93, y: 20, size: 13, delay: 1.6 },
 ];
 
-/** waiting: 体を揺らして待つ / apart・joining: 上の玉が落ちる・戻る / sleeping・waking: 寝ている・飛び起きる */
-export type MochiPose = 'waiting' | 'apart' | 'joining' | 'sleeping' | 'waking';
+/** running: ピンクは跳ね、オレンジはそのまま（移動は呼ぶ側で付ける） / waiting: 体を揺らして待つ / apart・joining: 上の玉が落ちる・戻る / sleeping・waking: 寝ている・飛び起きる */
+export type MochiPose = 'running' | 'waiting' | 'apart' | 'joining' | 'sleeping' | 'waking';
 
 // 崩れている間と待っている間の目線とまばたき（globals.css の mochi-look-* と mochi-blink-*）
 const loop = (name: string) => `${name} 6s ease-in-out 0.8s infinite`;
@@ -32,11 +32,13 @@ const BODY_ANIMATION: Partial<Record<MochiPose, string>> = {
 interface Props {
   pose: MochiPose;
   className: string;
+  /** 片方だけを描く（位置は2つ並んだときと同じ） */
+  only?: 'pink' | 'orange';
   /** 一度きりの動き（joining・waking）が終わったとき */
   onDone?: () => void;
 }
 
-export function MochiFigure({ pose, className, onDone }: Props) {
+export function MochiFigure({ pose, className, only, onDone }: Props) {
   const id = useId();
 
   const headStyle = (fallX: number, lean: number): CSSProperties | undefined => {
@@ -68,16 +70,17 @@ export function MochiFigure({ pose, className, onDone }: Props) {
           </linearGradient>
         ))}
       </defs>
-      {MOCHI.map((mochi) => {
+      {MOCHI.filter((mochi) => !only || mochi.name === only).map((mochi) => {
         const fill = `url(#${id}-${mochi.name})`;
         const glances = pose === 'apart';
         const blinks = pose === 'apart' || pose === 'waiting';
+        const jumps = pose === 'running' && mochi.name === 'pink';
         return (
           <g key={mochi.name} transform={`translate(${mochi.x} 20)`}>
             <g
               style={{
                 transformOrigin: '32px 60px',
-                animation: BODY_ANIMATION[pose],
+                animation: jumps ? 'mochi-hop 0.64s ease-in-out infinite' : BODY_ANIMATION[pose],
                 animationDelay: pose === 'waiting' ? `${mochi.delay}s` : undefined,
               }}
             >
