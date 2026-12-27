@@ -30,17 +30,6 @@ export function validateCredentials(
   return null;
 }
 
-/** 管理者ログインは長さの下限を設けず、入力があるかだけを見る */
-export function validateAdminCredentials(email: unknown, password: unknown): string | null {
-  if (typeof email !== 'string' || !EMAIL_REGEX.test(email)) {
-    return 'メールアドレスの形式が正しくありません。';
-  }
-  if (typeof password !== 'string' || password.length === 0) {
-    return 'パスワードを入力してください。';
-  }
-  return null;
-}
-
 /** { ja: '...', zh: '...' } の形で、対応する全言語が空でない文字列になっているかを確認する */
 export function parseLocalizedText(value: unknown): LocalizedText | null {
   if (typeof value !== 'object' || value === null) {
