@@ -24,8 +24,12 @@ async function blogEntries(): Promise<MetadataRoute.Sitemap> {
   ];
 }
 
-function withAlternates(path: (locale: string) => string, lastModified?: Date): MetadataRoute.Sitemap {
-  const languages = Object.fromEntries(LOCALES.map((l) => [HTML_LANG[l], `${SITE_URL}${path(l)}`]));
+function withAlternates(
+  path: (locale: string) => string,
+  lastModified?: Date,
+  extra: Record<string, string> = {}
+): MetadataRoute.Sitemap {
+  const languages = { ...Object.fromEntries(LOCALES.map((l) => [HTML_LANG[l], `${SITE_URL}${path(l)}`])), ...extra };
   return LOCALES.map((l) => ({
     url: `${SITE_URL}${path(l)}`,
     lastModified,
@@ -40,7 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     blogEntries(),
   ]);
   return [
-    ...withAlternates((l) => `/${l}`),
+    ...withAlternates((l) => `/${l}`, undefined, { 'x-default': `${SITE_URL}/` }),
     ...withAlternates((l) => `/${l}/list`),
     ...hubs.flatMap((v) => withAlternates((l) => `/${l}/verbs/${v.name}`, v.createdAt)),
     ...verbs.flatMap((v) =>
