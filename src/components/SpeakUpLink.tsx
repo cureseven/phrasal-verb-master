@@ -14,9 +14,9 @@ export function SpeakUpLink() {
       href={REQUEST_FORM_URL}
       target="_blank"
       rel="noopener noreferrer"
-      className="mx-auto mt-8 flex w-fit flex-col items-center text-sm font-semibold text-indigo-600 hover:underline"
+      className="mx-auto mt-8 flex w-fit items-center gap-1 text-sm font-semibold text-indigo-600 hover:underline"
     >
-      {src && <Image src={src} alt="" width={260} height={180} unoptimized className="h-auto w-40" />}
+      {src && <Image src={src} alt="" width={260} height={180} unoptimized className="h-auto w-5" />}
       speak up ↗
     </a>
   );
