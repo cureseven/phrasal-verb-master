@@ -105,8 +105,12 @@ export const zh: Dictionary = {
     title: '个人主页',
     settingsLink: '账号设置',
     progress: '学习进度',
-    reviewLink: '查看没记住的短语动词',
+    quizLink: (n: number) => `练习未确认的短语动词（还剩${n}个）`,
     fetchFailed: '获取学习进度失败。',
+  },
+  unseenQuiz: {
+    title: '未确认的短语动词',
+    done: '没有未确认的短语动词了。',
   },
   settings: {
     back: '← 个人主页',
@@ -169,6 +173,7 @@ export const zh: Dictionary = {
     noRelated: '没有相关的短语动词。',
     backToList: '← 短语动词列表',
     backToTop: '← 返回首页',
+    backToQuiz: '← 返回练习',
     shareOn: (name: string) => `分享到 ${name}`,
   },
   errors: {

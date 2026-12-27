@@ -1,11 +1,12 @@
 // 詳細ページの「戻る」の行き先。どこから詳細へ来たかを、そのタブの中だけで覚える
-export type DetailOrigin = 'top' | 'list';
+export type DetailOrigin = 'top' | 'list' | 'unseenQuiz';
 
 const STORAGE_KEY = 'detailOrigin';
 
 export function readDetailOrigin(): DetailOrigin {
   try {
-    return window.sessionStorage.getItem(STORAGE_KEY) === 'top' ? 'top' : 'list';
+    const stored = window.sessionStorage.getItem(STORAGE_KEY);
+    return stored === 'top' || stored === 'unseenQuiz' ? stored : 'list';
   } catch {
     return 'list';
   }
