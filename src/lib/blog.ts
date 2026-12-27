@@ -45,5 +45,29 @@ export function formatBlogDate(date: Date | string): string {
   return new Intl.DateTimeFormat('ja-JP', { dateStyle: 'long', timeZone: 'Asia/Tokyo' }).format(new Date(date));
 }
 
+/** 本文で最初に出てくる画像のURL。一覧のカードに出す */
+export function firstImageUrl(markdown: string): string | null {
+  // コードブロックの中に書いた画像の記法は拾わない
+  return markdown.replace(/```[\s\S]*?```/g, ' ').match(/!\[[^\]]*\]\((https:\/\/[^\s)]+)/)?.[1] ?? null;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const RELATIVE_UNITS = [
+  { unit: 'year', days: 365 },
+  { unit: 'month', days: 30 },
+  { unit: 'week', days: 7 },
+  { unit: 'day', days: 1 },
+] as const;
+
+/** 「1 day ago」のような、今から見た公開時期。1日たっていなければ today */
+export function formatRelativeDate(date: Date | string, now: Date = new Date()): string {
+  const days = Math.floor((now.getTime() - new Date(date).getTime()) / DAY_MS);
+  const found = RELATIVE_UNITS.find((u) => days >= u.days);
+  if (!found) {
+    return 'today';
+  }
+  return new Intl.RelativeTimeFormat('en', { numeric: 'always' }).format(-Math.floor(days / found.days), found.unit);
+}
+
 /** 画像1枚の上限。Vercel の関数が受け取れる大きさ（4.5MB）より少し小さくしている */
 export const MAX_BLOG_IMAGE_BYTES = 4 * 1024 * 1024;
