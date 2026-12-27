@@ -53,7 +53,7 @@ export default async function BlogListPage({ params }: PageProps<'/[lang]/blog'>
         ) : (
           <ul className="mt-6 space-y-3">
             {posts.map((post) => (
-              <BlogCard key={post.id} lang={lang} post={post} heading="h2" date="relative" />
+              <BlogCard key={post.id} lang={lang} post={post} />
             ))}
           </ul>
         )}

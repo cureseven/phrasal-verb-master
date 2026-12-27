@@ -6,14 +6,10 @@ import { excerpt, firstImageUrl, formatBlogDate, formatRelativeDate } from '@/li
 interface Props {
   lang: Locale;
   post: { slug: string; title: string; body: string; publishedAt: Date | null };
-  /** 置く場所の見出しの階層に合わせる */
-  heading: 'h2' | 'h3';
-  /** 作り置きするページでは、表示がずれないように日付（absolute）にする */
-  date: 'relative' | 'absolute';
 }
 
-/** 記事の一覧に出すカード。カード全体が記事へのリンク */
-export function BlogCard({ lang, post, heading: Heading, date }: Props) {
+/** ブログの一覧に出すカード。カード全体が記事へのリンク */
+export function BlogCard({ lang, post }: Props) {
   const image = firstImageUrl(post.body);
 
   return (
@@ -24,7 +20,7 @@ export function BlogCard({ lang, post, heading: Heading, date }: Props) {
       >
         <div className="flex gap-3 sm:gap-5">
           <div className="min-w-0 flex-1">
-            <Heading className="line-clamp-2 text-base font-bold text-gray-900 sm:text-lg">{post.title}</Heading>
+            <h2 className="line-clamp-2 text-base font-bold text-gray-900 sm:text-lg">{post.title}</h2>
             <p className="mt-2 line-clamp-2 text-sm text-gray-500">{excerpt(post.body)}</p>
           </div>
           {/* 画像の無い記事も並びがそろうように、アイコンを置く */}
@@ -45,7 +41,7 @@ export function BlogCard({ lang, post, heading: Heading, date }: Props) {
             title={formatBlogDate(post.publishedAt)}
             className="mt-2 self-end text-xs text-gray-400"
           >
-            {date === 'relative' ? formatRelativeDate(post.publishedAt) : formatBlogDate(post.publishedAt)}
+            {formatRelativeDate(post.publishedAt)}
           </time>
         )}
       </Link>
