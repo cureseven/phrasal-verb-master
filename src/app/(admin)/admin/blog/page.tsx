@@ -9,11 +9,29 @@ import { apiFetch } from '@/lib/api';
 import { formatBlogDate } from '@/lib/blog';
 import { AdminBlogPostSummary } from '@/types/admin';
 
+const TABS = [
+  { key: 'draft', label: '下書き' },
+  { key: 'published', label: '公開中' },
+] as const;
+
+type Tab = (typeof TABS)[number]['key'];
+
+/** 下書きは直した順（APIの並びのまま）、公開中は公開日の新しい順 */
+function postsIn(tab: Tab, posts: AdminBlogPostSummary[]): AdminBlogPostSummary[] {
+  if (tab === 'draft') {
+    return posts.filter((post) => !post.isPublished);
+  }
+  return posts
+    .filter((post) => post.isPublished)
+    .sort((a, b) => Date.parse(b.publishedAt ?? b.updatedAt) - Date.parse(a.publishedAt ?? a.updatedAt));
+}
+
 export default function AdminBlogPage() {
   const router = useRouter();
   const { admin, loading: authLoading } = useAdminAuth();
   const [posts, setPosts] = useState<AdminBlogPostSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [tab, setTab] = useState<Tab>('draft');
 
   useEffect(() => {
     if (!authLoading && !admin) {
@@ -32,13 +50,30 @@ export default function AdminBlogPage() {
     return <div className="flex h-screen items-center justify-center text-gray-500">Loading...</div>;
   }
 
+  const shown = posts ? postsIn(tab, posts) : null;
+
   return (
     <main className="flex min-h-screen flex-col items-center p-8">
       <div className="w-full max-w-3xl">
         <AdminHeader title="ブログ" showBackLink />
 
         <div className="mb-3 flex items-center justify-between">
-          <p className="text-sm text-gray-500">{posts && `全${posts.length}件`}</p>
+          <div className="flex gap-1 rounded-lg bg-gray-100 p-1">
+            {TABS.map(({ key, label }) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={tab === key}
+                onClick={() => setTab(key)}
+                className={`rounded-md px-3 py-1.5 text-sm transition ${
+                  tab === key ? 'bg-white font-semibold text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-900'
+                }`}
+              >
+                {label}
+                {posts && ` ${postsIn(key, posts).length}`}
+              </button>
+            ))}
+          </div>
           <Link
             href="/blog/new"
             className="rounded-lg bg-gray-900 px-4 py-2 text-sm text-white transition hover:bg-gray-800"
@@ -50,18 +85,11 @@ export default function AdminBlogPage() {
         {error && <p className="mb-4 text-red-600">{error}</p>}
         {!posts && !error && <p className="text-gray-500">読み込み中...</p>}
 
-        {posts && (
+        {shown && (
           <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white shadow-sm">
-            {posts.map((post) => (
+            {shown.map((post) => (
               <li key={post.id}>
                 <Link href={`/blog/${post.id}`} className="flex items-center gap-3 p-4 hover:bg-gray-50">
-                  <span
-                    className={`shrink-0 rounded-full px-2 py-0.5 text-xs ${
-                      post.isPublished ? 'bg-emerald-50 text-emerald-600' : 'bg-gray-100 text-gray-500'
-                    }`}
-                  >
-                    {post.isPublished ? '公開中' : '下書き'}
-                  </span>
                   <span className="flex-1 font-semibold text-gray-900">{post.title}</span>
                   <span className="shrink-0 text-xs text-gray-400">
                     {formatBlogDate(post.publishedAt ?? post.updatedAt)}
@@ -69,7 +97,11 @@ export default function AdminBlogPage() {
                 </Link>
               </li>
             ))}
-            {posts.length === 0 && <li className="p-6 text-center text-sm text-gray-400">記事はまだありません。</li>}
+            {shown.length === 0 && (
+              <li className="p-6 text-center text-sm text-gray-400">
+                {tab === 'draft' ? '下書きはありません。' : '公開中の記事はありません。'}
+              </li>
+            )}
           </ul>
         )}
       </div>
