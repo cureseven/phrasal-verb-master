@@ -1,4 +1,5 @@
 import type { Locale } from '@/i18n/config';
+import { OPERATOR_NAME } from '@/lib/site';
 
 export type PrivacySection = {
   heading: string;
@@ -25,7 +26,7 @@ const GA_OPTOUT_URL = 'https://tools.google.com/dlpage/gaoptout';
 const ja: PrivacyPolicy = {
   title: 'プライバシーポリシー',
   intro:
-    'Phrasal Verb Master（以下「本サービス」）の運営者 cureseven（以下「運営者」）は、本サービスの利用者の情報を、次のとおり取り扱います。',
+    `Phrasal Verb Master（以下「本サービス」）の運営者 ${OPERATOR_NAME}（以下「運営者」）は、本サービスの利用者の情報を、次のとおり取り扱います。`,
   sections: [
     {
       heading: '1. 取得する情報',
@@ -103,13 +104,13 @@ const ja: PrivacyPolicy = {
   contactBody: 'このポリシーや情報の取り扱いについてのお問い合わせは、次のフォームからお願いします。',
   contactLinkLabel: 'お問い合わせフォーム',
   contactPending: 'お問い合わせフォームは準備中です。',
-  established: '制定日：2026年12月10日',
+  established: '制定日：2026年12月10日　改定日：2026年12月28日',
 };
 
 const zh: PrivacyPolicy = {
   title: '隐私政策',
   intro:
-    'Phrasal Verb Master（以下简称“本服务”）的运营者 cureseven（以下简称“运营者”）将按照以下方式处理本服务用户的信息。',
+    `Phrasal Verb Master（以下简称“本服务”）的运营者 ${OPERATOR_NAME}（以下简称“运营者”）将按照以下方式处理本服务用户的信息。`,
   sections: [
     {
       heading: '1. 收集的信息',
@@ -185,7 +186,7 @@ const zh: PrivacyPolicy = {
   contactBody: '关于本政策或信息处理的咨询，请通过以下表单联系我们。',
   contactLinkLabel: '咨询表单',
   contactPending: '咨询表单正在准备中。',
-  established: '制定日期：2026年12月10日',
+  established: '制定日期：2026年12月10日　修订日期：2026年12月28日',
 };
 
 const policies: Record<Locale, PrivacyPolicy> = { ja, zh };

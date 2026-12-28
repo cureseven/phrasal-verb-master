@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { SITE_URL } from "./src/lib/site";
 
 // 全ページ共通のセキュリティヘッダー。
 // CSP は Next.js のインラインスクリプトや Google Analytics を壊さないよう、
@@ -18,9 +19,22 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
 ];
 
+// 以前のドメインに来たアクセスは、同じパスのまま今のドメインへ送る
+const PREVIOUS_HOST = "phrasalverb.cureseven.tokyo";
+
 const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
+  },
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: PREVIOUS_HOST }],
+        destination: `${SITE_URL}/:path*`,
+        permanent: true,
+      },
+    ];
   },
 };
 

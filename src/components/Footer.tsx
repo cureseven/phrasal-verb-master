@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useSelectedLayoutSegment } from 'next/navigation';
 import { BouncingMochi } from '@/components/BouncingMochi';
 import { useI18n } from '@/i18n/I18nContext';
+import { OPERATOR_NAME } from '@/lib/site';
 
 export function Footer() {
   const { t, href } = useI18n();
@@ -16,7 +17,7 @@ export function Footer() {
       <Link href={href('/privacy')} className="hover:text-indigo-600 hover:underline">
         {t.footer.privacy}
       </Link>
-      <p className="mt-2">© cureseven</p>
+      <p className="mt-2">© {OPERATOR_NAME}</p>
     </footer>
   );
 }
