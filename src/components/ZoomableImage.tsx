@@ -13,7 +13,7 @@ interface Props {
   className: string;
 }
 
-/** 押すと大きく表示する画像。put away ボタン・画像の外を押す・Esc で片付ける */
+/** 押すと大きく表示する画像。go back ボタン・画像の外を押す・Esc で片付ける */
 export function ZoomableImage({ src, alt, width, height, className }: Props) {
   const { t } = useI18n();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -43,7 +43,7 @@ export function ZoomableImage({ src, alt, width, height, className }: Props) {
             onClick={close}
             className="rounded-full border border-gray-200 bg-white px-3 py-1 text-xs whitespace-nowrap text-gray-500 shadow-sm hover:text-indigo-600"
           >
-            put away <span aria-hidden="true">×</span>
+            go back <span aria-hidden="true">×</span>
           </button>
           <Image src={src} alt="" width={width} height={height} unoptimized className="h-auto w-full rounded-2xl" />
         </div>

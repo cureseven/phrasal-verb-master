@@ -7,7 +7,7 @@ import { useI18n } from '@/i18n/I18nContext';
 
 const hintHidden = createStoredFlag('switchHintHidden', '吹き出しの表示');
 
-/** 単語を押すと切り替わることを、キャラクターが吹き出しで知らせる。put away で片付けると、この端末では出なくなる */
+/** 単語を押すと切り替わることを、キャラクターが吹き出しで知らせる。go back で片付けると、この端末では出なくなる */
 export function SwitchHint() {
   const { t } = useI18n();
   // サーバーでは保存した値が分からないので、分かるまで出さない
@@ -33,7 +33,7 @@ export function SwitchHint() {
           onClick={() => hintHidden.store(true)}
           className="absolute -top-3 -right-3 rounded-full border border-gray-200 bg-white px-2 py-0.5 text-[11px] whitespace-nowrap text-gray-400 shadow-sm hover:text-indigo-600"
         >
-          put away <span aria-hidden="true">×</span>
+          go back <span aria-hidden="true">×</span>
         </button>
         {/* 左のキャラクターに向けた吹き出しのしっぽ */}
         <span

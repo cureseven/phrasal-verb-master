@@ -1,4 +1,4 @@
-// 跳ねる鏡餅を片付けた（put away）かどうか。端末（localStorage）に覚えておく
+// 跳ねる鏡餅を片付けた（go back）かどうか。端末（localStorage）に覚えておく
 import { createStoredFlag } from '@/lib/storedFlag';
 
 export const {
