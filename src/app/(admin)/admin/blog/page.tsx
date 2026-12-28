@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AdminHeader } from '@/components/AdminHeader';
+import { PublishCalendar } from '@/components/PublishCalendar';
 import { useAdminAuth } from '@/contexts/AdminAuthContext';
 import { apiFetch } from '@/lib/api';
 import { formatAdminDate } from '@/lib/blog';
@@ -85,6 +86,13 @@ export default function AdminBlogPage() {
         {error && <p className="mb-4 text-red-600">{error}</p>}
         {!posts && !error && <p className="text-gray-500">Loading...</p>}
 
+        {tab === 'published' && shown && (
+          <div className="mb-4">
+            <PublishCalendar
+              posts={shown.map((post) => ({ id: post.id, title: post.title, publishedAt: post.publishedAt ?? post.updatedAt }))}
+            />
+          </div>
+        )}
         {shown && (
           <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white shadow-sm">
             {shown.map((post) => (
