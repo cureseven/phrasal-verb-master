@@ -163,6 +163,13 @@ export const ja = {
       `「${verb}」の意味は「${meaning}」。${examples.join('・')} など、${verb} を使う句動詞をイラストと例文でまとめて覚えられます。`,
     heading: (verb: string, count: number) => `${verb} を使う句動詞（${count}）`,
   },
+  particlePage: {
+    title: (particle: string) => `${particle} のコアイメージと、${particle} を使う句動詞`,
+    description: (particle: string, meaning: string, examples: string[]) =>
+      `「${particle}」のコアイメージは「${meaning}」。${examples.join('・')} など、${particle} を使う句動詞をイラストと例文でまとめて覚えられます。`,
+    heading: (particle: string, count: number) => `${particle} を使う句動詞（${count}）`,
+    coreImage: 'コアイメージ',
+  },
   signupGate: {
     message: '会員登録すると、全部見られます',
     link: '新規登録する',

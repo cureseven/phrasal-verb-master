@@ -41,6 +41,21 @@ model Verb {
   @@map("verbs")
 }
 
+/// 副詞・前置詞のページ（/particles/up）で出す、コアイメージの意味とイラスト
+model Particle {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  meaningJa   String   @map("meaning_ja")
+  meaningZh   String   @map("meaning_zh")
+  objectKey   String   @map("object_key")
+  contentType String   @map("content_type")
+  width       Int
+  height      Int
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("particles")
+}
+
 /// 音声の再生ボタンが押された回数。誰が押したかは持たない
 model SpeechCount {
   text      String   @id

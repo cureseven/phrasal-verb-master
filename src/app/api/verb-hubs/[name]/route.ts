@@ -11,7 +11,7 @@ export const GET = handle<{ name: string }>(async (req, { params }) => {
   if (typeof userId !== 'string') return userId;
 
   const { name } = await params;
-  const hub = await verbsService.getVerbHub(name, parseLocale(req.nextUrl.searchParams.get('lang')));
+  const hub = await verbsService.getHub('verbs', name, parseLocale(req.nextUrl.searchParams.get('lang')));
   if (!hub) {
     return apiError(404, '句動詞が見つかりません。', 'NOT_FOUND');
   }

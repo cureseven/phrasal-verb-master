@@ -25,10 +25,12 @@ interface Props {
   initial: RelatedVerbSets;
   /** 動詞そのもののページがあるか */
   hasHub: boolean;
+  /** 副詞/前置詞のページのパス。ページが無ければ null */
+  particlePath: string | null;
 }
 
 // 詳細ページの「似た句動詞」。ログイン中は、まだ「覚えた」にしていないものに差し替える。
-export function RelatedVerbs({ verbId, verb, particle, initial, hasHub }: Props) {
+export function RelatedVerbs({ verbId, verb, particle, initial, hasHub, particlePath }: Props) {
   const { user } = useAuth();
   const { locale, t, href } = useI18n();
   const [personalized, setPersonalized] = useState<RelatedVerbSets | null>(null);
@@ -108,7 +110,7 @@ export function RelatedVerbs({ verbId, verb, particle, initial, hasHub }: Props)
           t.verbDetail.sameParticle(particle),
           sets.sameParticle,
           sets.sameParticleRest,
-          `/list?particle=${encodeURIComponent(particle)}`
+          particlePath ?? `/list?particle=${encodeURIComponent(particle)}`
         )}
       </div>
     </div>

@@ -38,15 +38,17 @@ function withAlternates(
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [verbs, hubs, blog] = await Promise.all([
+  const [verbs, verbHubs, particleHubs, blog] = await Promise.all([
     verbsService.listForSitemap(),
-    verbsService.listVerbHubs(),
+    verbsService.listHubs('verbs'),
+    verbsService.listHubs('particles'),
     blogEntries(),
   ]);
   return [
     ...withAlternates((l) => `/${l}`, undefined, { 'x-default': `${SITE_URL}/` }),
     ...withAlternates((l) => `/${l}/list`),
-    ...hubs.flatMap((v) => withAlternates((l) => `/${l}/verbs/${v.name}`, v.createdAt)),
+    ...verbHubs.flatMap((v) => withAlternates((l) => `/${l}/verbs/${v.name}`, v.createdAt)),
+    ...particleHubs.flatMap((p) => withAlternates((l) => `/${l}/particles/${p.name}`, p.createdAt)),
     ...verbs.flatMap((v) =>
       withAlternates((l) => `/${l}/verbs/${toVerbSlug(v.verb, v.particle)}`, v.createdAt)
     ),

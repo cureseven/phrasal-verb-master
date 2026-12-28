@@ -7,7 +7,7 @@ import { JsonLd } from '@/components/JsonLd';
 import { RelatedVerbs } from '@/components/RelatedVerbs';
 import { DetailBackLink } from '@/components/DetailBackLink';
 import { ShareLinks } from '@/components/ShareLinks';
-import { VerbHubPage } from '@/components/VerbHubPage';
+import { HubPage } from '@/components/HubPage';
 import { ZoomableImage } from '@/components/ZoomableImage';
 import { SpeakButton } from '@/components/SpeakButton';
 import { SpeechSpeedToggle } from '@/components/SpeechSpeedToggle';
@@ -16,7 +16,7 @@ import { getDictionary } from '@/i18n/dictionaries';
 import { breadcrumbJsonLd } from '@/lib/breadcrumb';
 import { highlightPhrasalVerb } from '@/lib/highlightPhrasalVerb';
 import { SITE_URL } from '@/lib/site';
-import { isVerbName, parseVerbSlug, toVerbSlug } from '@/lib/verbSlug';
+import { isVerbName, parseVerbSlug, particleHead, toVerbSlug } from '@/lib/verbSlug';
 import { BlogService } from '@/server/services/blogService';
 import { VerbsService } from '@/server/services/verbsService';
 
@@ -42,16 +42,18 @@ const loadVerbPage = cache(async (lang: Locale, slug: string) => {
   if (!verb) {
     return null;
   }
-  const [related, illustration, hasHub, posts] = await Promise.all([
+  const [related, illustration, hasHub, hasParticleHub, posts] = await Promise.all([
     verbsService.getDetailRelated(verb, lang, null),
     verbsService.getIllustration(verb.id),
-    verbsService.hasVerbHub(verb.verb),
+    verbsService.hasHub('verbs', verb.verb),
+    verbsService.hasHub('particles', particleHead(verb.particle)),
     verbsService.listForSitemap().then((verbs) => blogService.listMentioning(lang, verb, verbs, RELATED_POST_LIMIT)),
   ]);
-  return { verb, related, illustration, hasHub, posts };
+  const particlePath = hasParticleHub ? `/particles/${particleHead(verb.particle)}` : null;
+  return { verb, related, illustration, hasHub, particlePath, posts };
 });
 
-const loadVerbHub = cache((lang: Locale, name: string) => verbsService.getVerbHub(name, lang));
+const loadVerbHub = cache((lang: Locale, name: string) => verbsService.getHub('verbs', name, lang));
 
 function pathFor(lang: Locale, slug: string) {
   return `/${lang}/verbs/${slug}`;
@@ -119,13 +121,13 @@ export default async function VerbDetailPage({ params }: PageProps<'/[lang]/verb
     if (!hub) {
       notFound();
     }
-    return <VerbHubPage lang={lang} hub={hub} pageUrl={`${SITE_URL}${pathFor(lang, slug)}`} />;
+    return <HubPage lang={lang} kind="verbs" hub={hub} pageUrl={`${SITE_URL}${pathFor(lang, slug)}`} />;
   }
   const data = await loadVerbPage(lang, slug);
   if (!data) {
     notFound();
   }
-  const { verb, related, illustration, hasHub, posts } = data;
+  const { verb, related, illustration, hasHub, particlePath, posts } = data;
   const t = getDictionary(lang);
   const phrase = `${verb.verb} ${verb.particle}`;
   const pageUrl = `${SITE_URL}${pathFor(lang, toVerbSlug(verb.verb, verb.particle))}`;
@@ -165,7 +167,16 @@ export default async function VerbDetailPage({ params }: PageProps<'/[lang]/verb
                 ) : (
                   verb.verb
                 )}{' '}
-                <span className="text-emerald-600">{verb.particle}</span>
+                {particlePath ? (
+                  <Link
+                    href={`/${lang}${particlePath}`}
+                    className="text-emerald-600 underline decoration-emerald-200 decoration-2 underline-offset-4 hover:text-indigo-600"
+                  >
+                    {verb.particle}
+                  </Link>
+                ) : (
+                  <span className="text-emerald-600">{verb.particle}</span>
+                )}
               </h1>
               <SpeakButton text={phrase} size={22} />
               <DetailFavoriteButton verbId={verb.id} />
@@ -202,7 +213,7 @@ export default async function VerbDetailPage({ params }: PageProps<'/[lang]/verb
           </ol>
         </section>
 
-        <RelatedVerbs verbId={verb.id} verb={verb.verb} particle={verb.particle} initial={related} hasHub={hasHub} />
+        <RelatedVerbs verbId={verb.id} verb={verb.verb} particle={verb.particle} initial={related} hasHub={hasHub} particlePath={particlePath} />
 
         {/* 例文や似た句動詞より目立たないように、タイトルのリンクだけを小さく並べる */}
         {posts.length > 0 && (
