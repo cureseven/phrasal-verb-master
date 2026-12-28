@@ -8,18 +8,19 @@ import { useAuth } from '@/contexts/AuthContext';
 import type { Locale } from '@/i18n/config';
 import { useI18n } from '@/i18n/I18nContext';
 import { apiFetch } from '@/lib/api';
-import type { PublicPhrasalVerb } from '@/server/services/verbsService';
+import type { HubKind, PublicPhrasalVerb } from '@/server/services/verbsService';
 
 interface Props {
   lang: Locale;
+  kind: HubKind;
   name: string;
   /** ページのHTMLに入っている、最初の1行ぶん */
   preview: PublicPhrasalVerb[];
   total: number;
 }
 
-/** 動詞のページの句動詞の並び。ログイン中だけ残りを取りに行く */
-export function HubPhrasals({ lang, name, preview, total }: Props) {
+/** 動詞・副詞/前置詞のページの句動詞の並び。ログイン中だけ残りを取りに行く */
+export function HubPhrasals({ lang, kind, name, preview, total }: Props) {
   const { user } = useAuth();
   const { t, errorMessage } = useI18n();
   const [all, setAll] = useState<PublicPhrasalVerb[] | null>(null);
@@ -30,7 +31,7 @@ export function HubPhrasals({ lang, name, preview, total }: Props) {
       return;
     }
     let cancelled = false;
-    apiFetch<PublicPhrasalVerb[]>(`/api/verb-hubs/${encodeURIComponent(name)}?lang=${lang}`)
+    apiFetch<PublicPhrasalVerb[]>(`/api/${kind === 'verbs' ? 'verb-hubs' : 'particle-hubs'}/${encodeURIComponent(name)}?lang=${lang}`)
       .then((data) => {
         if (!cancelled) setAll(data);
       })
@@ -41,7 +42,7 @@ export function HubPhrasals({ lang, name, preview, total }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [user, name, lang, t, errorMessage]);
+  }, [user, kind, name, lang, t, errorMessage]);
 
   const shown = user && all ? all : preview;
 

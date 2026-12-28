@@ -9,11 +9,19 @@ import type { Locale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
 import { breadcrumbJsonLd } from '@/lib/breadcrumb';
 import { PREVIEW_SIZE } from '@/lib/verbPreview';
-import type { VerbHub } from '@/server/services/verbsService';
+import type { Hub, HubKind } from '@/server/services/verbsService';
 
-/** 動詞そのもののページ。上に動詞の意味とイラスト、下にその動詞を使う句動詞を並べる */
-export function VerbHubPage({ lang, hub, pageUrl }: { lang: Locale; hub: VerbHub; pageUrl: string }) {
+interface Props {
+  lang: Locale;
+  kind: HubKind;
+  hub: Hub;
+  pageUrl: string;
+}
+
+/** 動詞・副詞/前置詞そのもののページ。上に意味とイラスト、下にその語を使う句動詞を並べる */
+export function HubPage({ lang, kind, hub, pageUrl }: Props) {
   const t = getDictionary(lang);
+  const page = kind === 'verbs' ? t.verbPage : t.particlePage;
 
   return (
     <main className="flex-1 bg-gray-50 px-4 py-8 sm:py-10">
@@ -32,25 +40,27 @@ export function VerbHubPage({ lang, hub, pageUrl }: { lang: Locale; hub: VerbHub
           )}
           <div className="flex-1">
             <div className="flex items-center gap-2">
-              <h1 className="text-3xl font-bold text-gray-900">{hub.name}</h1>
+              {/* 句動詞の表示と同じく、副詞/前置詞は緑にする */}
+              <h1 className={`text-3xl font-bold ${kind === 'verbs' ? 'text-gray-900' : 'text-emerald-600'}`}>{hub.name}</h1>
               <SpeakButton text={hub.name} size={22} />
             </div>
-            <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-gray-400">{t.verbDetail.meaning}</p>
+            <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-gray-400">{kind === 'verbs' ? t.verbDetail.meaning : t.particlePage.coreImage}</p>
             <p className="mt-1 text-lg text-gray-800">{hub.meaning}</p>
             <div className="mt-3 -ml-2">
-              <ShareLinks url={pageUrl} text={`${t.verbPage.title(hub.name)} | Phrasal Verb Master`} label={t.verbDetail.shareOn} />
+              <ShareLinks url={pageUrl} text={`${page.title(hub.name)} | Phrasal Verb Master`} label={t.verbDetail.shareOn} />
             </div>
           </div>
         </header>
 
         <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-bold text-gray-900">{t.verbPage.heading(hub.name, hub.phrasals.length)}</h2>
+          <h2 className="text-lg font-bold text-gray-900">{page.heading(hub.name, hub.phrasals.length)}</h2>
           <SpeechSpeedToggle />
         </div>
         <div className="mt-4">
           {/* 未ログインのHTMLに全部が入らないよう、渡すのは最初の1行ぶんだけ */}
           <HubPhrasals
             lang={lang}
+            kind={kind}
             name={hub.name}
             preview={hub.phrasals.slice(0, PREVIEW_SIZE)}
             total={hub.phrasals.length}
@@ -61,7 +71,7 @@ export function VerbHubPage({ lang, hub, pageUrl }: { lang: Locale; hub: VerbHub
         data={breadcrumbJsonLd([
           { name: t.breadcrumb.home, path: `/${lang}` },
           { name: t.list.title, path: `/${lang}/list` },
-          { name: hub.name, path: `/${lang}/verbs/${hub.name}` },
+          { name: hub.name, path: `/${lang}/${kind}/${hub.name}` },
         ])}
       />
     </main>

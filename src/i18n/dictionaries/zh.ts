@@ -162,6 +162,13 @@ export const zh: Dictionary = {
       `“${verb}”的意思是“${meaning}”。通过插图和例句，一起记住 ${examples.join('、')} 等含 ${verb} 的短语动词。`,
     heading: (verb: string, count: number) => `含 ${verb} 的短语动词（${count}）`,
   },
+  particlePage: {
+    title: (particle: string) => `${particle} 的核心含义与含 ${particle} 的短语动词`,
+    description: (particle: string, meaning: string, examples: string[]) =>
+      `“${particle}”的核心含义是“${meaning}”。通过插图和例句，一起记住 ${examples.join('、')} 等含 ${particle} 的短语动词。`,
+    heading: (particle: string, count: number) => `含 ${particle} 的短语动词（${count}）`,
+    coreImage: '核心含义',
+  },
   signupGate: {
     message: '注册后即可查看全部内容',
     link: '去注册',

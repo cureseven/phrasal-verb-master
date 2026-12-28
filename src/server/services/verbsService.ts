@@ -134,7 +134,10 @@ function exampleCreateData(examples: ExampleInput[]) {
   }));
 }
 
-export interface VerbHub {
+/** 動詞のページ（verbs）と、副詞/前置詞のページ（particles）。URLの区切りも同じ文字列 */
+export type HubKind = 'verbs' | 'particles';
+
+export interface Hub {
   name: string;
   meaning: string;
   illustration: VerbIllustration | null;
@@ -314,16 +317,19 @@ export class VerbsService {
     return toIllustration(found);
   }
 
-  /** 動詞そのもののページ。verbs テーブルに登録した動詞だけで、無ければ null */
-  async getVerbHub(name: string, locale: Locale): Promise<VerbHub | null> {
-    const found = await prisma.verb.findUnique({ where: { name } });
+  /** 動詞・副詞/前置詞そのもののページ。verbs / particles テーブルに登録した語だけで、無ければ null */
+  async getHub(kind: HubKind, name: string, locale: Locale): Promise<Hub | null> {
+    const found = await (kind === 'verbs'
+      ? prisma.verb.findUnique({ where: { name } })
+      : prisma.particle.findUnique({ where: { name } }));
     if (!found) {
       return null;
     }
     const phrasals = await prisma.phrasalVerb.findMany({
-      where: { verb: name },
+      // put up with のような3語の形は、副詞/前置詞の先頭の語（up）のページに載せる
+      where: kind === 'verbs' ? { verb: name } : { OR: [{ particle: name }, { particle: { startsWith: `${name} ` } }] },
       include: VERB_INCLUDE,
-      orderBy: { particle: 'asc' },
+      orderBy: [{ verb: 'asc' }, { particle: 'asc' }],
     });
     const meanings: LocalizedText = { ja: found.meaningJa, zh: found.meaningZh };
     return {
@@ -334,13 +340,15 @@ export class VerbsService {
     };
   }
 
-  async hasVerbHub(name: string): Promise<boolean> {
-    return (await prisma.verb.count({ where: { name } })) > 0;
+  async hasHub(kind: HubKind, name: string): Promise<boolean> {
+    const where = { where: { name } };
+    return (await (kind === 'verbs' ? prisma.verb.count(where) : prisma.particle.count(where))) > 0;
   }
 
-  /** 動詞のページのURLを作るための一覧（sitemap用） */
-  listVerbHubs() {
-    return prisma.verb.findMany({ select: { name: true, createdAt: true }, orderBy: { name: 'asc' } });
+  /** 動詞・副詞/前置詞のページのURLを作るための一覧（sitemap用） */
+  listHubs(kind: HubKind) {
+    const query = { select: { name: true, createdAt: true }, orderBy: { name: 'asc' } } as const;
+    return kind === 'verbs' ? prisma.verb.findMany(query) : prisma.particle.findMany(query);
   }
 
   /** 全句動詞の詳細ページのURLを作るための一覧（sitemap用） */

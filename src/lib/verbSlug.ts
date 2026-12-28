@@ -9,6 +9,9 @@ export function toVerbSlug(verb: string, particle: string): string {
 /** 動詞だけのURL（/ja/verbs/get）は、句動詞ではなく動詞のページ */
 export const isVerbName = (slug: string) => /^[a-z]+$/.test(slug);
 
+/** 副詞/前置詞のページの名前。3語の形（put up with の up with）は先頭の語 */
+export const particleHead = (particle: string) => particle.trim().split(/\s+/)[0];
+
 export function parseVerbSlug(slug: string): { verb: string; particle: string } | null {
   if (!SLUG_PATTERN.test(slug)) {
     return null;
