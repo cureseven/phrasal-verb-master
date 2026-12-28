@@ -35,11 +35,20 @@ const LEVELS = [
   'border-emerald-800 bg-emerald-800 text-white',
 ];
 
-const levelOf = (count: number) => LEVELS[Math.min(count, LEVELS.length - 1)];
+/** まだ公開した記事にはなく、下書きにだけあるもの */
+const DRAFT_ONLY = 'border-amber-300 bg-amber-200 text-amber-950';
 
-/** 登録している句動詞を verb か particle ごとに並べ、ブログで取り上げた記事が多いほど濃くする */
+const isDraftOnly = (v: Verb) => v.postCount === 0 && v.draftCount > 0;
+
+const colorOf = (v: Verb) => (isDraftOnly(v) ? DRAFT_ONLY : LEVELS[Math.min(v.postCount, LEVELS.length - 1)]);
+
+const describe = (v: Verb) =>
+  `${formatPostCount(v.postCount)}, ${v.draftCount} ${v.draftCount === 1 ? 'draft' : 'drafts'}`;
+
+/** 登録している句動詞を verb か particle ごとに並べ、公開した記事が多いほど濃くする。下書きにだけあるものは別の色 */
 export function VerbUsageMap({ verbs }: { verbs: AdminBlogAnalytics['verbs'] }) {
   const used = verbs.filter((v) => v.postCount > 0).length;
+  const draftOnly = verbs.filter(isDraftOnly).length;
   const [grouping, setGrouping] = useState<Grouping>('verb');
   // APIは動詞、副詞/前置詞の順に並べて返すので、見出しの中の順番はそのまま使う
   const groups = groupVerbs(verbs, grouping);
@@ -51,7 +60,7 @@ export function VerbUsageMap({ verbs }: { verbs: AdminBlogAnalytics['verbs'] }) 
           <h2 className="text-sm font-semibold text-gray-900">
             Phrasal verbs used in the blog
             <span className="ml-2 font-normal text-gray-500">
-              {used} / {verbs.length}
+              {used} / {verbs.length} · {draftOnly} only in drafts
             </span>
           </h2>
           <div className="flex gap-1 rounded-lg bg-gray-100 p-1">
@@ -76,6 +85,7 @@ export function VerbUsageMap({ verbs }: { verbs: AdminBlogAnalytics['verbs'] }) 
               {count === LEVELS.length - 1 ? `${count}+ posts` : formatPostCount(count)}
             </li>
           ))}
+          <li className={`rounded border px-1.5 py-0.5 ${DRAFT_ONLY}`}>Draft only</li>
         </ul>
       </div>
       <ul className="columns-[16rem] gap-x-6">
@@ -86,11 +96,11 @@ export function VerbUsageMap({ verbs }: { verbs: AdminBlogAnalytics['verbs'] }) 
               {items.map((v) => (
                 <li
                   key={`${v.verb} ${v.particle}`}
-                  title={`${v.verb} ${v.particle}: ${formatPostCount(v.postCount)}`}
-                  className={`rounded border px-1.5 py-0.5 text-xs ${levelOf(v.postCount)}`}
+                  title={`${v.verb} ${v.particle}: ${describe(v)}`}
+                  className={`rounded border px-1.5 py-0.5 text-xs ${colorOf(v)}`}
                 >
                   {v.label}
-                  <span className="sr-only"> {formatPostCount(v.postCount)}</span>
+                  <span className="sr-only"> {describe(v)}</span>
                 </li>
               ))}
             </ul>

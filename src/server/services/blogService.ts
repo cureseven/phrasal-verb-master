@@ -55,24 +55,32 @@ export class BlogService {
     });
   }
 
-  /** 分析ページ用。公開中の記事と、句動詞ごとの取り上げた記事の数を返す。verbs は登録済みの句動詞すべて */
+  /** 分析ページ用。公開中の記事と、句動詞ごとの取り上げた数を返す。verbs は登録済みの句動詞すべて */
   async getAnalytics(verbs: LinkableVerb[]): Promise<AdminBlogAnalytics> {
     const posts = await prisma.blogPost.findMany({
-      where: { isPublished: true },
-      select: { id: true, title: true, body: true, publishedAt: true, updatedAt: true },
+      select: { id: true, title: true, body: true, isPublished: true, publishedAt: true, updatedAt: true },
       orderBy: { publishedAt: 'asc' },
     });
+    const published = posts.filter((post) => post.isPublished);
     const findVerbs = createVerbFinder(verbs);
-    const counts = posts
-      .flatMap((post) => findVerbs(post.body))
-      .reduce((map, verb) => map.set(verb, (map.get(verb) ?? 0) + 1), new Map<LinkableVerb, number>());
+    const countIn = (list: typeof posts) =>
+      list
+        .flatMap((post) => findVerbs(post.body))
+        .reduce((map, verb) => map.set(verb, (map.get(verb) ?? 0) + 1), new Map<LinkableVerb, number>());
+    const postCounts = countIn(published);
+    const draftCounts = countIn(posts.filter((post) => !post.isPublished));
     return {
-      posts: posts.map((post) => ({
+      posts: published.map((post) => ({
         id: post.id,
         title: post.title,
         publishedAt: (post.publishedAt ?? post.updatedAt).toISOString(),
       })),
-      verbs: verbs.map((v) => ({ verb: v.verb, particle: v.particle, postCount: counts.get(v) ?? 0 })),
+      verbs: verbs.map((v) => ({
+        verb: v.verb,
+        particle: v.particle,
+        postCount: postCounts.get(v) ?? 0,
+        draftCount: draftCounts.get(v) ?? 0,
+      })),
     };
   }
 
