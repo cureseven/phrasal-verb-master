@@ -36,7 +36,7 @@ export function AdminBlogEditor({ post }: { post?: AdminBlogPost }) {
     apiFetch<LinkableVerb[]>('/api/verbs')
       .then(setVerbs)
       .catch((err) =>
-        setError(err instanceof ApiError ? err.message : '句動詞の一覧を取得できず、プレビューにリンクが付きません。')
+        setError(err instanceof ApiError ? err.message : 'Couldn\'t load phrasal verbs, so the preview has no links.')
       );
   }, []);
 
@@ -60,8 +60,8 @@ export function AdminBlogEditor({ post }: { post?: AdminBlogPost }) {
         return `${current.slice(0, at)}\n\n![](${url})\n\n${current.slice(at)}`;
       });
     } catch (err) {
-      console.error('画像を追加できませんでした:', err);
-      setError(err instanceof ApiError ? err.message : '画像を読み込めませんでした。別の画像で試してください。');
+      console.error('Failed to add the image:', err);
+      setError(err instanceof ApiError ? err.message : 'Couldn\'t read the image. Try another one.');
     }
     setUploading(false);
   };
@@ -80,9 +80,9 @@ export function AdminBlogEditor({ post }: { post?: AdminBlogPost }) {
         return;
       }
       setSaved(result);
-      setNotice(publish ? '公開の内容を保存しました。' : '下書きとして保存しました。');
+      setNotice(publish ? 'Saved and published.' : 'Saved as a draft.');
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : '保存に失敗しました。');
+      setError(err instanceof ApiError ? err.message : 'Failed to save.');
     }
     setBusy(false);
   };
@@ -93,7 +93,7 @@ export function AdminBlogEditor({ post }: { post?: AdminBlogPost }) {
   };
 
   const handleDelete = async () => {
-    if (!saved || !confirm(`「${saved.title}」を削除しますか？この操作は取り消せません。`)) {
+    if (!saved || !confirm(`Delete "${saved.title}"? This can't be undone.`)) {
       return;
     }
     setError(null);
@@ -102,7 +102,7 @@ export function AdminBlogEditor({ post }: { post?: AdminBlogPost }) {
       await apiFetch(`/api/admin/blog/${saved.id}`, { method: 'DELETE' });
       router.push('/blog');
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : '削除に失敗しました。');
+      setError(err instanceof ApiError ? err.message : 'Failed to delete.');
       setBusy(false);
     }
   };
@@ -113,14 +113,14 @@ export function AdminBlogEditor({ post }: { post?: AdminBlogPost }) {
       className="flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-6 shadow-sm"
     >
       <p className="text-sm text-gray-500">
-        状態: <span className="font-semibold text-gray-900">{isPublished ? '公開中' : '下書き'}</span>
+        Status: <span className="font-semibold text-gray-900">{isPublished ? 'Published' : 'Draft'}</span>
         {isPublished && saved && (
-          <span className="ml-2 text-gray-400">公開ページ: /ja/blog/{saved.slug}</span>
+          <span className="ml-2 text-gray-400">Public page: /ja/blog/{saved.slug}</span>
         )}
       </p>
 
       <label className="flex flex-col gap-1 text-sm text-gray-700">
-        タイトル
+        Title
         <input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -131,7 +131,7 @@ export function AdminBlogEditor({ post }: { post?: AdminBlogPost }) {
       </label>
 
       <label className="flex flex-col gap-1 text-sm text-gray-700">
-        URL（/ja/blog/ のあとに付く名前）
+        URL (the part after /ja/blog/)
         <input
           value={slug}
           onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/\s+/g, '-'))}
@@ -142,13 +142,13 @@ export function AdminBlogEditor({ post }: { post?: AdminBlogPost }) {
           className={INPUT_CLASS}
         />
         <span className="text-xs text-gray-400">
-          半角の小文字・数字・ハイフン。一度公開すると変えられません。
+          Lowercase letters, numbers and hyphens. Cannot be changed once published.
         </span>
       </label>
 
       <div className="flex flex-col gap-1 text-sm text-gray-700">
         <div className="flex items-center justify-between">
-          <span>本文（Markdown）</span>
+          <span>Body (Markdown)</span>
           <div className="flex gap-4">
             {!preview && (
               <button
@@ -157,11 +157,11 @@ export function AdminBlogEditor({ post }: { post?: AdminBlogPost }) {
                 disabled={uploading}
                 className="text-indigo-600 hover:underline disabled:opacity-50"
               >
-                {uploading ? '追加しています…' : '画像を追加'}
+                {uploading ? 'Adding…' : 'Add image'}
               </button>
             )}
             <button type="button" onClick={() => setPreview((v) => !v)} className="text-indigo-600 hover:underline">
-              {preview ? '編集に戻る' : 'プレビュー'}
+              {preview ? 'Back to editing' : 'Preview'}
             </button>
           </div>
           <input
@@ -169,7 +169,7 @@ export function AdminBlogEditor({ post }: { post?: AdminBlogPost }) {
             type="file"
             accept="image/jpeg,image/png,image/webp,image/gif"
             onChange={handleImage}
-            aria-label="追加する画像"
+            aria-label="Image to add"
             className="hidden"
           />
         </div>
@@ -184,12 +184,12 @@ export function AdminBlogEditor({ post }: { post?: AdminBlogPost }) {
             onChange={(e) => setBody(e.target.value)}
             maxLength={MAX_BLOG_BODY_LENGTH}
             required
-            aria-label="本文"
+            aria-label="Body"
             className={`${INPUT_CLASS} min-h-96 font-mono text-sm leading-6`}
           />
         )}
         <span className="text-xs text-gray-400">
-          見出しは ## 。登録済みの句動詞は、最初の1回が自動で詳細ページへのリンクになります（プレビューで確認できます）。
+          Use ## for headings. The first use of each registered phrasal verb links to its page automatically (check the preview).
         </span>
       </div>
 
@@ -202,7 +202,7 @@ export function AdminBlogEditor({ post }: { post?: AdminBlogPost }) {
           disabled={busy}
           className="flex-1 rounded-xl border-2 border-gray-900 bg-white py-3 font-semibold text-gray-900 hover:bg-gray-50 disabled:opacity-50"
         >
-          {isPublished ? '変更を保存する' : '下書き保存'}
+          {isPublished ? 'Save changes' : 'Save draft'}
         </button>
         <button
           type="button"
@@ -214,7 +214,7 @@ export function AdminBlogEditor({ post }: { post?: AdminBlogPost }) {
           disabled={busy}
           className="flex-1 rounded-xl bg-gray-900 py-3 font-semibold text-white hover:bg-gray-800 disabled:opacity-50"
         >
-          {isPublished ? '下書きに戻す' : '公開する'}
+          {isPublished ? 'Unpublish' : 'Publish'}
         </button>
       </div>
 
@@ -225,7 +225,7 @@ export function AdminBlogEditor({ post }: { post?: AdminBlogPost }) {
           disabled={busy}
           className="w-full rounded-xl border-2 border-red-400 bg-white py-3 font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
         >
-          この記事を削除する
+          Delete this post
         </button>
       )}
     </form>

@@ -38,7 +38,7 @@ export default function AdminVerbDetailPage() {
         setMeanings(data.meanings);
         setExamples(data.examples);
       } catch {
-        setError('句動詞の取得に失敗しました。');
+        setError('Failed to load the phrasal verb.');
       } finally {
         setLoading(false);
       }
@@ -57,7 +57,7 @@ export default function AdminVerbDetailPage() {
       });
       router.push('/verbs');
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : '更新に失敗しました。');
+      setError(err instanceof ApiError ? err.message : 'Failed to update.');
     } finally {
       setSubmitting(false);
     }
@@ -65,7 +65,7 @@ export default function AdminVerbDetailPage() {
 
   const handleDelete = async () => {
     if (!verb) return;
-    if (!confirm(`「${verb.verb} ${verb.particle}」を削除しますか？この操作は取り消せません。`)) {
+    if (!confirm(`Delete "${verb.verb} ${verb.particle}"? This can't be undone.`)) {
       return;
     }
     setDeleting(true);
@@ -73,7 +73,7 @@ export default function AdminVerbDetailPage() {
       await apiFetch(`/api/admin/verbs/${id}`, { method: 'DELETE' });
       router.push('/verbs');
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : '削除に失敗しました。');
+      setError(err instanceof ApiError ? err.message : 'Failed to delete.');
       setDeleting(false);
     }
   };
@@ -86,8 +86,8 @@ export default function AdminVerbDetailPage() {
     return (
       <main className="flex min-h-screen flex-col items-center p-8">
         <div className="w-full max-w-lg">
-          <AdminHeader title="句動詞の編集" showBackLink />
-          <p className="text-red-600">{error || '句動詞が見つかりません。'}</p>
+          <AdminHeader title="Edit phrasal verb" showBackLink />
+          <p className="text-red-600">{error || 'Phrasal verb not found.'}</p>
         </div>
       </main>
     );
@@ -96,7 +96,7 @@ export default function AdminVerbDetailPage() {
   return (
     <main className="flex min-h-screen flex-col items-center p-8">
       <div className="w-full max-w-lg">
-        <AdminHeader title="句動詞の編集" showBackLink />
+        <AdminHeader title="Edit phrasal verb" showBackLink />
 
         <form
           onSubmit={handleSubmit}
@@ -104,20 +104,20 @@ export default function AdminVerbDetailPage() {
         >
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1 text-sm text-gray-700">
-              動詞
+              Verb
               <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-gray-500">
                 {verb.verb}
               </div>
             </div>
             <div className="flex flex-col gap-1 text-sm text-gray-700">
-              副詞/前置詞
+              Particle
               <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-gray-500">
                 {verb.particle}
               </div>
             </div>
           </div>
           <p className="text-xs text-gray-400 -mt-2">
-            動詞・副詞/前置詞は句動詞の識別情報のため変更できません。変更したい場合は削除して登録し直してください。
+            The verb and particle identify the phrasal verb, so they cannot be changed. To change them, delete it and register it again.
           </p>
 
           <AdminVerbTranslationFields
@@ -134,7 +134,7 @@ export default function AdminVerbDetailPage() {
             disabled={submitting || deleting}
             className="mt-2 w-full py-3 bg-gray-900 text-white font-semibold rounded-xl shadow hover:bg-gray-800 transition disabled:opacity-50"
           >
-            {submitting ? '更新中...' : '更新する'}
+            {submitting ? 'Updating...' : 'Update'}
           </button>
 
           <button
@@ -143,7 +143,7 @@ export default function AdminVerbDetailPage() {
             disabled={submitting || deleting}
             className="w-full py-3 bg-white border-2 border-red-400 text-red-600 font-semibold rounded-xl hover:bg-red-50 transition disabled:opacity-50"
           >
-            {deleting ? '削除中...' : 'この句動詞を削除する'}
+            {deleting ? 'Deleting...' : 'Delete this phrasal verb'}
           </button>
         </form>
       </div>

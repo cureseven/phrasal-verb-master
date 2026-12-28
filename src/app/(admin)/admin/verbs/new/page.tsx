@@ -41,7 +41,7 @@ export default function AdminNewVerbPage() {
       });
       router.push('/verbs');
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : '登録に失敗しました。');
+      setError(err instanceof ApiError ? err.message : 'Failed to register.');
     } finally {
       setSubmitting(false);
     }
@@ -54,7 +54,7 @@ export default function AdminNewVerbPage() {
   return (
     <main className="flex min-h-screen flex-col items-center p-8">
       <div className="w-full max-w-lg">
-        <AdminHeader title="句動詞を登録" showBackLink />
+        <AdminHeader title="Add phrasal verb" showBackLink />
 
         <form
           onSubmit={handleSubmit}
@@ -62,7 +62,7 @@ export default function AdminNewVerbPage() {
         >
           <div className="grid grid-cols-2 gap-4">
             <label className="flex flex-col gap-1 text-sm text-gray-700">
-              動詞
+              Verb
               <input
                 type="text"
                 required
@@ -73,7 +73,7 @@ export default function AdminNewVerbPage() {
             </label>
 
             <label className="flex flex-col gap-1 text-sm text-gray-700">
-              副詞/前置詞
+              Particle
               <input
                 type="text"
                 required
@@ -98,7 +98,7 @@ export default function AdminNewVerbPage() {
             disabled={submitting}
             className="mt-2 w-full py-3 bg-gray-900 text-white font-semibold rounded-xl shadow hover:bg-gray-800 transition disabled:opacity-50"
           >
-            {submitting ? '登録中...' : '登録する'}
+            {submitting ? 'Saving...' : 'Add'}
           </button>
         </form>
       </div>

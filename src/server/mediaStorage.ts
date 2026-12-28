@@ -27,7 +27,7 @@ export async function putBlogImage(data: ArrayBuffer, type: ImageType): Promise<
 
   if (!R2_ACCOUNT_ID || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !publicUrl) {
     console.error('R2 の環境変数が足りないため、画像を保存できません');
-    throw new HttpError('画像の保存先が設定されていません。', 500);
+    throw new HttpError('Image storage is not configured.', 500);
   }
 
   const client = new AwsClient({
@@ -43,7 +43,7 @@ export async function putBlogImage(data: ArrayBuffer, type: ImageType): Promise<
   });
   if (!response.ok) {
     console.error('R2 への画像の保存に失敗しました:', response.status, await response.text());
-    throw new HttpError(`画像を保存できませんでした（保存先の応答: ${response.status}）。`, 502);
+    throw new HttpError(`Couldn't save the image (storage responded ${response.status}).`, 502);
   }
   return publicUrl;
 }

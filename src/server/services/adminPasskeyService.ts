@@ -13,8 +13,8 @@ import { HttpError } from '@/server/http';
 import { prisma } from '@/server/lib/prisma';
 
 const CHALLENGE_TTL_MS = 5 * 60 * 1000;
-const EXPIRED_LINK_MESSAGE = '登録リンクが無効か、期限が切れています。作り直してください。';
-const LOGIN_FAILED_MESSAGE = 'パスキーでログインできませんでした。';
+const EXPIRED_LINK_MESSAGE = 'This registration link is invalid or has expired. Create a new one.';
+const LOGIN_FAILED_MESSAGE = "Couldn't log in with your passkey.";
 
 type Transports = NonNullable<WebAuthnCredential['transports']>;
 
@@ -85,7 +85,7 @@ export class AdminPasskeyService {
       return null;
     });
     if (!result?.verified) {
-      throw new HttpError('パスキーを登録できませんでした。もう一度お試しください。', 400);
+      throw new HttpError("Couldn't register the passkey. Please try again.", 400);
     }
     const { credential } = result.registrationInfo;
 

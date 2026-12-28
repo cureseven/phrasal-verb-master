@@ -12,6 +12,6 @@ export const GET = handle(async (req) => {
     return json(await adminService.getStats());
   } catch (error) {
     console.error('getStats failed:', error);
-    return apiError(500, '統計情報の取得に失敗しました。');
+    return apiError(500, 'Failed to load statistics.');
   }
 });

@@ -19,12 +19,12 @@ export async function updateReadOnly(
   try {
     const user = await prisma.user.findUnique({ where: { id } });
     if (!user) {
-      return apiError(404, 'ユーザーが見つかりません。');
+      return apiError(404, 'User not found.');
     }
     await adminService.setReadOnly(id, isReadOnly);
     return noContent();
   } catch (error) {
     console.error('updateReadOnly failed:', error);
-    return apiError(500, '更新に失敗しました。');
+    return apiError(500, 'Failed to update.');
   }
 }

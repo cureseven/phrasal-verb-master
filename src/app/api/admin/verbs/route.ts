@@ -18,7 +18,7 @@ export const POST = handle(async (req) => {
 
   for (const [key, value] of Object.entries({ verb, particle })) {
     if (typeof value !== 'string' || !value.trim()) {
-      return apiError(400, `${key}は必須です。`);
+      return apiError(400, `${key} is required.`);
     }
   }
   const parsedMeanings = parseLocalizedText(meanings);
@@ -40,6 +40,6 @@ export const POST = handle(async (req) => {
     return json(created, 201);
   } catch (error) {
     console.error('createVerb failed:', error);
-    return apiError(500, '句動詞の登録に失敗しました。');
+    return apiError(500, 'Failed to register the phrasal verb.');
   }
 });

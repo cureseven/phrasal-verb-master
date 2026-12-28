@@ -16,10 +16,10 @@ function RankingList({ title, entries }: { title: string; entries: SpeechRanking
           <li key={entry.text} className="flex items-baseline gap-3 p-3 text-sm">
             <span className="w-6 shrink-0 text-right text-xs text-gray-400">{i + 1}</span>
             <span className="flex-1 text-gray-900">{entry.text}</span>
-            <span className="shrink-0 font-semibold text-gray-900">{entry.count}回</span>
+            <span className="shrink-0 font-semibold text-gray-900">{entry.count} {entry.count === 1 ? 'play' : 'plays'}</span>
           </li>
         ))}
-        {entries.length === 0 && <li className="p-6 text-center text-sm text-gray-400">まだ記録はありません。</li>}
+        {entries.length === 0 && <li className="p-6 text-center text-sm text-gray-400">No plays recorded yet.</li>}
       </ol>
     </section>
   );
@@ -42,8 +42,8 @@ export default function AdminSpeechPage() {
     apiFetch<SpeechRanking>('/api/admin/speech')
       .then(setRanking)
       .catch((err: unknown) => {
-        console.error('再生ランキングの取得に失敗しました:', err);
-        setError('ランキングの取得に失敗しました。');
+        console.error('Failed to load the play ranking:', err);
+        setError('Failed to load the ranking.');
       });
   }, [admin]);
 
@@ -54,15 +54,15 @@ export default function AdminSpeechPage() {
   return (
     <main className="flex min-h-screen flex-col items-center p-8">
       <div className="w-full max-w-4xl">
-        <AdminHeader title="音声の再生ランキング" showBackLink />
+        <AdminHeader title="Audio play ranking" showBackLink />
 
         {error && <p className="mb-4 text-red-600">{error}</p>}
-        {!ranking && !error && <p className="text-gray-500">読み込み中...</p>}
+        {!ranking && !error && <p className="text-gray-500">Loading...</p>}
 
         {ranking && (
           <div className="grid items-start gap-6 md:grid-cols-2">
-            <RankingList title="句動詞・動詞（上位50件）" entries={ranking.phrase} />
-            <RankingList title="例文（上位50件）" entries={ranking.example} />
+            <RankingList title="Phrasal verbs and verbs (top 50)" entries={ranking.phrase} />
+            <RankingList title="Example sentences (top 50)" entries={ranking.example} />
           </div>
         )}
       </div>

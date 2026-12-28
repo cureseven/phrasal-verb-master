@@ -28,7 +28,7 @@ export default function AdminDashboardPage() {
         const data = await apiFetch<AdminStats>('/api/admin/stats');
         setStats(data);
       } catch {
-        setError('データの取得に失敗しました。');
+        setError('Failed to load data.');
       } finally {
         setLoading(false);
       }
@@ -43,17 +43,17 @@ export default function AdminDashboardPage() {
   return (
     <main className="flex min-h-screen flex-col items-center p-8">
       <div className="w-full max-w-4xl">
-        <AdminHeader title="Phrasal Verb Master 管理ダッシュボード" />
+        <AdminHeader title="Phrasal Verb Master Dashboard" />
 
         {error && <p className="text-red-600 mb-4">{error}</p>}
-        {loading && <p className="text-gray-500">読み込み中...</p>}
+        {loading && <p className="text-gray-500">Loading...</p>}
 
         {stats && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <StatCard label="ユーザー数" value={stats.totalUsers} href="/users" />
-            <StatCard label="句動詞数" value={stats.totalPhrasalVerbs} href="/verbs" />
-            <StatCard label="覚えた合計" value={stats.totalMemorized} accent="text-emerald-600" />
-            <StatCard label="覚えてない合計" value={stats.totalReviewNeeded} accent="text-red-500" />
+            <StatCard label="Users" value={stats.totalUsers} href="/users" />
+            <StatCard label="Phrasal verbs" value={stats.totalPhrasalVerbs} href="/verbs" />
+            <StatCard label="Memorized (total)" value={stats.totalMemorized} accent="text-emerald-600" />
+            <StatCard label="Needs review (total)" value={stats.totalReviewNeeded} accent="text-red-500" />
           </div>
         )}
 
@@ -61,14 +61,21 @@ export default function AdminDashboardPage() {
           href="/blog"
           className="mt-4 block rounded-xl border border-gray-200 bg-white p-4 text-sm font-semibold text-gray-900 shadow-sm transition hover:shadow-md"
         >
-          ブログを書く →
+          Write a blog post →
+        </Link>
+
+        <Link
+          href="/analytics"
+          className="mt-4 block rounded-xl border border-gray-200 bg-white p-4 text-sm font-semibold text-gray-900 shadow-sm transition hover:shadow-md"
+        >
+          View blog analytics →
         </Link>
 
         <Link
           href="/speech"
           className="mt-4 block rounded-xl border border-gray-200 bg-white p-4 text-sm font-semibold text-gray-900 shadow-sm transition hover:shadow-md"
         >
-          音声の再生ランキングを見る →
+          View audio play ranking →
         </Link>
       </div>
     </main>

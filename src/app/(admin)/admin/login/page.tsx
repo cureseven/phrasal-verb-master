@@ -30,7 +30,7 @@ export default function AdminLoginPage() {
       router.push('/');
     } catch (err) {
       // APIの外で失敗するのは、指紋認証のキャンセルや、この端末にパスキーが無いとき
-      setError(err instanceof ApiError ? err.message : 'パスキーでログインできませんでした。もう一度お試しください。');
+      setError(err instanceof ApiError ? err.message : 'Couldn\'t log in with your passkey. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -41,7 +41,7 @@ export default function AdminLoginPage() {
       <div className="w-full max-w-sm bg-white rounded-2xl shadow-md p-8">
         <h1 className="flex items-center justify-center gap-2 text-xl font-bold text-gray-900 mb-6">
           <Logo size={24} />
-          管理者ログイン
+          Admin login
         </h1>
 
         <button
@@ -50,7 +50,7 @@ export default function AdminLoginPage() {
           disabled={submitting}
           className="w-full py-3 bg-gray-900 text-white font-semibold rounded-xl shadow hover:bg-gray-800 transition disabled:opacity-50"
         >
-          {submitting ? 'ログイン中...' : 'パスキーでログイン'}
+          {submitting ? 'Logging in...' : 'Log in with passkey'}
         </button>
 
         {error && <p className="mt-4 text-center text-sm text-red-600">{error}</p>}

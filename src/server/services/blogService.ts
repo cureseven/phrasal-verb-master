@@ -3,6 +3,7 @@ import type { Locale } from '@/i18n/config';
 import { createVerbFinder, type LinkableVerb } from '@/lib/linkPhrasalVerbs';
 import { HttpError } from '@/server/http';
 import { prisma } from '@/server/lib/prisma';
+import type { AdminBlogAnalytics } from '@/types/admin';
 
 export interface BlogPostInput {
   title: string;
@@ -11,8 +12,8 @@ export interface BlogPostInput {
   isPublished: boolean;
 }
 
-const DUPLICATE_SLUG_MESSAGE = 'このURLはすでに使われています。';
-const NOT_FOUND_MESSAGE = '記事が見つかりません。';
+const DUPLICATE_SLUG_MESSAGE = 'This URL is already in use.';
+const NOT_FOUND_MESSAGE = 'Post not found.';
 
 /** 同じ言語で同じURLの記事を作ろうとしたときは、500ではなく理由を返す */
 async function withUniqueSlug<T>(write: () => Promise<T>): Promise<T> {
@@ -54,6 +55,27 @@ export class BlogService {
     });
   }
 
+  /** 分析ページ用。公開中の記事と、句動詞ごとの取り上げた記事の数を返す。verbs は登録済みの句動詞すべて */
+  async getAnalytics(verbs: LinkableVerb[]): Promise<AdminBlogAnalytics> {
+    const posts = await prisma.blogPost.findMany({
+      where: { isPublished: true },
+      select: { id: true, title: true, body: true, publishedAt: true, updatedAt: true },
+      orderBy: { publishedAt: 'asc' },
+    });
+    const findVerbs = createVerbFinder(verbs);
+    const counts = posts
+      .flatMap((post) => findVerbs(post.body))
+      .reduce((map, verb) => map.set(verb, (map.get(verb) ?? 0) + 1), new Map<LinkableVerb, number>());
+    return {
+      posts: posts.map((post) => ({
+        id: post.id,
+        title: post.title,
+        publishedAt: (post.publishedAt ?? post.updatedAt).toISOString(),
+      })),
+      verbs: verbs.map((v) => ({ verb: v.verb, particle: v.particle, postCount: counts.get(v) ?? 0 })),
+    };
+  }
+
   listForAdmin() {
     return prisma.blogPost.findMany({
       select: { id: true, slug: true, title: true, isPublished: true, publishedAt: true, updatedAt: true },
@@ -81,7 +103,7 @@ export class BlogService {
     const current = await this.getForAdmin(id);
     // 公開後にURLを変えると、共有されたリンクや検索結果が切れる
     if (current.publishedAt && current.slug !== input.slug) {
-      throw new HttpError('一度公開した記事のURLは変えられません。', 400);
+      throw new HttpError("A published post's URL can't be changed.", 400);
     }
     const publishedAt = current.publishedAt ?? (input.isPublished ? new Date() : null);
     return withUniqueSlug(() => prisma.blogPost.update({ where: { id }, data: { ...input, publishedAt } }));
