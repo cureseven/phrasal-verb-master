@@ -45,6 +45,16 @@ export function formatBlogDate(date: Date | string): string {
   return new Intl.DateTimeFormat('ja-JP', { dateStyle: 'long', timeZone: 'Asia/Tokyo' }).format(new Date(date));
 }
 
+/** 管理画面（英語）の日付。日付の区切りは公開ページと同じ日本時間 */
+export function formatAdminDate(date: Date | string): string {
+  return new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'Asia/Tokyo' }).format(new Date(date));
+}
+
+/** 公開日を YYYY-MM-DD にする。表示（formatBlogDate）と同じ日本時間で数える */
+export function blogDateKey(date: Date | string): string {
+  return new Intl.DateTimeFormat('en-CA', { dateStyle: 'short', timeZone: 'Asia/Tokyo' }).format(new Date(date));
+}
+
 /** 本文で最初に出てくる画像のURL。一覧のカードに出す */
 export function firstImageUrl(markdown: string): string | null {
   // コードブロックの中に書いた画像の記法は拾わない

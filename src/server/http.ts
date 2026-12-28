@@ -37,7 +37,7 @@ export async function readJson(req: Request): Promise<Record<string, unknown>> {
   try {
     parsed = JSON.parse(text);
   } catch {
-    throw new HttpError('リクエストの形式が正しくありません。', 400, 'BAD_REQUEST');
+    throw new HttpError('Invalid request.', 400, 'BAD_REQUEST');
   }
   return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)
     ? (parsed as Record<string, unknown>)
@@ -56,7 +56,7 @@ export function handle<P = Record<string, never>>(fn: Handler<P>): Handler<P> {
         return apiError(error.status, error.message, error.code);
       }
       console.error('Unhandled error:', error);
-      return apiError(500, '予期しないエラーが発生しました。');
+      return apiError(500, 'Something went wrong.');
     }
   };
 }

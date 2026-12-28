@@ -11,7 +11,7 @@ export const GET = handle(async (req) => {
     select: { id: true, email: true },
   });
   if (!admin) {
-    return clearAuthCookie(apiError(401, '認証が必要です。'), ADMIN_AUTH_COOKIE_NAME);
+    return clearAuthCookie(apiError(401, 'Authentication required.'), ADMIN_AUTH_COOKIE_NAME);
   }
   return json({ admin });
 });

@@ -23,7 +23,7 @@ export default function AdminNewBlogPostPage() {
   return (
     <main className="flex min-h-screen flex-col items-center p-8">
       <div className="w-full max-w-3xl">
-        <AdminHeader title="記事を書く" showBackLink />
+        <AdminHeader title="New post" showBackLink />
         <AdminBlogEditor />
       </div>
     </main>

@@ -14,7 +14,7 @@ export class ApiError extends Error {
 
 // サーバーがスリープから復帰中などで応答できない場合に表示するメッセージ（管理画面用。一般向け画面は code から各言語の文言を出す）
 const SERVER_UNAVAILABLE_MESSAGE =
-  'サーバーが起動中の可能性があります。数分待ってから再度お試しください。';
+  'The server may still be starting up. Wait a few minutes and try again.';
 const SERVER_UNAVAILABLE_CODE = 'SERVER_UNAVAILABLE';
 
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
@@ -39,7 +39,7 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
     }
     const body = await res.json().catch(() => ({}));
     throw new ApiError(
-      body.error || 'リクエストに失敗しました。',
+      body.error || 'The request failed.',
       res.status,
       typeof body.code === 'string' ? body.code : undefined
     );

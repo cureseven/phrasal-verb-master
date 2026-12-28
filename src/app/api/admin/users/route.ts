@@ -12,6 +12,6 @@ export const GET = handle(async (req) => {
     return json(await adminService.listUsers());
   } catch (error) {
     console.error('listUsers failed:', error);
-    return apiError(500, 'ユーザー一覧の取得に失敗しました。');
+    return apiError(500, 'Failed to load users.');
   }
 });

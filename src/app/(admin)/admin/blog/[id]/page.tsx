@@ -25,7 +25,7 @@ export default function AdminEditBlogPostPage() {
     if (!admin) return;
     apiFetch<AdminBlogPost>(`/api/admin/blog/${id}`)
       .then(setPost)
-      .catch((err) => setError(err instanceof ApiError ? err.message : '記事の取得に失敗しました。'));
+      .catch((err) => setError(err instanceof ApiError ? err.message : 'Failed to load the post.'));
   }, [admin, id]);
 
   if (authLoading || !admin || (!post && !error)) {
@@ -35,7 +35,7 @@ export default function AdminEditBlogPostPage() {
   return (
     <main className="flex min-h-screen flex-col items-center p-8">
       <div className="w-full max-w-3xl">
-        <AdminHeader title="記事の編集" showBackLink />
+        <AdminHeader title="Edit post" showBackLink />
         {post ? <AdminBlogEditor key={post.id} post={post} /> : <p className="text-red-600">{error}</p>}
       </div>
     </main>

@@ -52,3 +52,10 @@ export interface AdminBlogPostSummary {
 export interface AdminBlogPost extends AdminBlogPostSummary {
   body: string;
 }
+
+/** 分析ページ（GET /api/admin/analytics）のレスポンス。公開中の記事だけを数える */
+export interface AdminBlogAnalytics {
+  posts: { id: string; title: string; publishedAt: string }[];
+  /** postCount はその句動詞が本文に出てくる記事の数 */
+  verbs: { verb: string; particle: string; postCount: number }[];
+}

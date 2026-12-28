@@ -63,35 +63,35 @@ export async function checkWritable(userId: string): Promise<Response | null> {
   }
 }
 
-/** 管理者IDを返す。管理画面向けAPIは日本語のみのため code を付けない */
+/** 管理者IDを返す。管理画面向けAPIは英語のみのため code を付けない */
 export async function requireAdmin(req: NextRequest): Promise<string | Response> {
   const token = req.cookies.get(ADMIN_AUTH_COOKIE_NAME)?.value;
   if (!token) {
-    return apiError(401, '認証が必要です。');
+    return apiError(401, 'Authentication required.');
   }
   const secret = process.env.JWT_SECRET;
   if (!secret) {
     console.error('JWT_SECRET is not set');
-    return apiError(500, 'サーバー設定エラーです。');
+    return apiError(500, 'Server configuration error.');
   }
   let adminId: string | null;
   try {
     adminId = idFromPayload(jwt.verify(token, secret, { audience: ADMIN_TOKEN_AUDIENCE }), 'adminId');
   } catch {
-    return apiError(401, '認証の有効期限が切れています。再度ログインしてください。');
+    return apiError(401, 'Your session has expired. Please log in again.');
   }
   if (!adminId) {
-    return apiError(401, '認証が必要です。');
+    return apiError(401, 'Authentication required.');
   }
   // 削除済みの管理者のトークンを有効期限まで使えないよう、毎回実在を確認する
   try {
     const admin = await prisma.admin.findUnique({ where: { id: adminId }, select: { id: true } });
     if (!admin) {
-      return apiError(401, '認証が必要です。');
+      return apiError(401, 'Authentication required.');
     }
   } catch (error) {
     console.error('requireAdminAuth failed:', error);
-    return apiError(500, 'サーバーエラーが発生しました。');
+    return apiError(500, 'Server error.');
   }
   return adminId;
 }

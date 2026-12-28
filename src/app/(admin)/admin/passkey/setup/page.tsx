@@ -18,7 +18,7 @@ export default function AdminPasskeySetupPage() {
     setError(null);
     const token = new URLSearchParams(window.location.hash.slice(1)).get('token');
     if (!token) {
-      setError('登録リンクから開き直してください。');
+      setError('Open the registration link again.');
       return;
     }
     setSubmitting(true);
@@ -42,8 +42,8 @@ export default function AdminPasskeySetupPage() {
         err instanceof ApiError
           ? err.message
           : alreadyRegistered
-            ? 'この端末にはもうパスキーがあります。ログイン画面から「パスキーでログイン」してください。'
-            : 'パスキーを作れませんでした。もう一度お試しください。'
+            ? 'This device already has a passkey. Use "Log in with passkey" on the login page.'
+            : 'Couldn\'t create a passkey. Please try again.'
       );
       setSubmitting(false);
     }
@@ -54,10 +54,10 @@ export default function AdminPasskeySetupPage() {
       <div className="w-full max-w-sm bg-white rounded-2xl shadow-md p-8 text-center">
         <h1 className="flex items-center justify-center gap-2 text-xl font-bold text-gray-900 mb-4">
           <Logo size={24} />
-          パスキーを登録
+          Register a passkey
         </h1>
         <p className="mb-6 text-sm text-gray-500">
-          この端末の指紋認証やPINで、管理画面にログインできるようにします。
+          Log in to the admin area with the fingerprint or PIN on this device.
         </p>
         {error && <p className="mb-4 text-sm text-red-600">{error}</p>}
         <button
@@ -66,7 +66,7 @@ export default function AdminPasskeySetupPage() {
           disabled={submitting}
           className="w-full py-3 bg-gray-900 text-white font-semibold rounded-xl shadow hover:bg-gray-800 transition disabled:opacity-50"
         >
-          {submitting ? '登録中...' : 'この端末にパスキーを作る'}
+          {submitting ? 'Registering...' : 'Create a passkey on this device'}
         </button>
       </div>
     </main>

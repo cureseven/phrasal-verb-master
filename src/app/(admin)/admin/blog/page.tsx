@@ -6,12 +6,12 @@ import { useRouter } from 'next/navigation';
 import { AdminHeader } from '@/components/AdminHeader';
 import { useAdminAuth } from '@/contexts/AdminAuthContext';
 import { apiFetch } from '@/lib/api';
-import { formatBlogDate } from '@/lib/blog';
+import { formatAdminDate } from '@/lib/blog';
 import { AdminBlogPostSummary } from '@/types/admin';
 
 const TABS = [
-  { key: 'draft', label: '下書き' },
-  { key: 'published', label: '公開中' },
+  { key: 'draft', label: 'Drafts' },
+  { key: 'published', label: 'Published' },
 ] as const;
 
 type Tab = (typeof TABS)[number]['key'];
@@ -43,7 +43,7 @@ export default function AdminBlogPage() {
     if (!admin) return;
     apiFetch<AdminBlogPostSummary[]>('/api/admin/blog')
       .then(setPosts)
-      .catch(() => setError('記事一覧の取得に失敗しました。'));
+      .catch(() => setError('Failed to load posts.'));
   }, [admin]);
 
   if (authLoading || !admin) {
@@ -55,7 +55,7 @@ export default function AdminBlogPage() {
   return (
     <main className="flex min-h-screen flex-col items-center p-8">
       <div className="w-full max-w-3xl">
-        <AdminHeader title="ブログ" showBackLink />
+        <AdminHeader title="Blog" showBackLink />
 
         <div className="mb-3 flex items-center justify-between">
           <div className="flex gap-1 rounded-lg bg-gray-100 p-1">
@@ -78,12 +78,12 @@ export default function AdminBlogPage() {
             href="/blog/new"
             className="rounded-lg bg-gray-900 px-4 py-2 text-sm text-white transition hover:bg-gray-800"
           >
-            記事を書く
+            New post
           </Link>
         </div>
 
         {error && <p className="mb-4 text-red-600">{error}</p>}
-        {!posts && !error && <p className="text-gray-500">読み込み中...</p>}
+        {!posts && !error && <p className="text-gray-500">Loading...</p>}
 
         {shown && (
           <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white shadow-sm">
@@ -92,14 +92,14 @@ export default function AdminBlogPage() {
                 <Link href={`/blog/${post.id}`} className="flex items-center gap-3 p-4 hover:bg-gray-50">
                   <span className="flex-1 font-semibold text-gray-900">{post.title}</span>
                   <span className="shrink-0 text-xs text-gray-400">
-                    {formatBlogDate(post.publishedAt ?? post.updatedAt)}
+                    {formatAdminDate(post.publishedAt ?? post.updatedAt)}
                   </span>
                 </Link>
               </li>
             ))}
             {shown.length === 0 && (
               <li className="p-6 text-center text-sm text-gray-400">
-                {tab === 'draft' ? '下書きはありません。' : '公開中の記事はありません。'}
+                {tab === 'draft' ? 'No drafts.' : 'No published posts.'}
               </li>
             )}
           </ul>

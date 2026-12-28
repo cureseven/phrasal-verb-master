@@ -8,12 +8,12 @@ export function parseCredentialResponse<T>(value: unknown): T {
       return value as T;
     }
   }
-  throw new HttpError('リクエストの形式が正しくありません。', 400);
+  throw new HttpError('Invalid request.', 400);
 }
 
 export function parseRegistrationToken(value: unknown): string {
   if (typeof value !== 'string' || !value) {
-    throw new HttpError('登録リンクから開き直してください。', 400);
+    throw new HttpError('Open the registration link again.', 400);
   }
   return value;
 }

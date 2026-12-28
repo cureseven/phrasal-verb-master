@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAdminAuth } from '@/contexts/AdminAuthContext';
 import { Logo } from '@/components/Logo';
+import { SITE_URL } from '@/lib/site';
 
 export function AdminHeader({ title, showBackLink }: { title: string; showBackLink?: boolean }) {
   const router = useRouter();
@@ -28,8 +29,13 @@ export function AdminHeader({ title, showBackLink }: { title: string; showBackLi
       <div className="flex shrink-0 items-center gap-4 text-sm">
         {/* スマホではタイトルの幅を優先して、メールアドレスは出さない */}
         {admin && <span className="hidden text-gray-600 sm:inline">{admin.email}</span>}
+        <a href={`${SITE_URL}/`} target="_blank" rel="noopener noreferrer" className="text-gray-600 hover:underline">
+          {/* スマホではタイトルが折り返さないように短くする */}
+          <span className="hidden sm:inline">View site</span>
+          <span className="sm:hidden">Site</span> ↗
+        </a>
         <button onClick={handleLogout} className="text-gray-600 hover:underline">
-          ログアウト
+          Log out
         </button>
       </div>
     </div>

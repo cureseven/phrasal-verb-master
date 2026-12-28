@@ -20,12 +20,12 @@ export const GET = handle<{ id: string }>(async (req, { params }: Ctx) => {
   try {
     const verb = await verbsService.getByIdForAdmin(id);
     if (!verb) {
-      return apiError(404, '句動詞が見つかりません。');
+      return apiError(404, 'Phrasal verb not found.');
     }
     return json(verb);
   } catch (error) {
     console.error('getVerb failed:', error);
-    return apiError(500, '句動詞の取得に失敗しました。');
+    return apiError(500, 'Failed to load the phrasal verb.');
   }
 });
 
@@ -47,13 +47,13 @@ export const PATCH = handle<{ id: string }>(async (req, { params }: Ctx) => {
 
   try {
     if (!(await verbsService.exists(id))) {
-      return apiError(404, '句動詞が見つかりません。');
+      return apiError(404, 'Phrasal verb not found.');
     }
     const updated = await verbsService.update(id, { meanings: parsedMeanings, examples: parsedExamples });
     return json(updated);
   } catch (error) {
     console.error('updateVerb failed:', error);
-    return apiError(500, '更新に失敗しました。');
+    return apiError(500, 'Failed to update.');
   }
 });
 
@@ -64,12 +64,12 @@ export const DELETE = handle<{ id: string }>(async (req, { params }: Ctx) => {
   const { id } = await params;
   try {
     if (!(await verbsService.exists(id))) {
-      return apiError(404, '句動詞が見つかりません。');
+      return apiError(404, 'Phrasal verb not found.');
     }
     await verbsService.delete(id);
     return noContent();
   } catch (error) {
     console.error('deleteVerb failed:', error);
-    return apiError(500, '削除に失敗しました。');
+    return apiError(500, 'Failed to delete.');
   }
 });

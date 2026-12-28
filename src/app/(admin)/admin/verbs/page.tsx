@@ -28,7 +28,7 @@ export default function AdminVerbsPage() {
         const data = await apiFetch<PhrasalVerb[]>('/api/verbs');
         setVerbs(data);
       } catch {
-        setError('句動詞一覧の取得に失敗しました。');
+        setError('Failed to load phrasal verbs.');
       } finally {
         setLoading(false);
       }
@@ -43,29 +43,29 @@ export default function AdminVerbsPage() {
   return (
     <main className="flex min-h-screen flex-col items-center p-8">
       <div className="w-full max-w-4xl">
-        <AdminHeader title="句動詞一覧" showBackLink />
+        <AdminHeader title="Phrasal verbs" showBackLink />
 
         <div className="flex items-center justify-between mb-3">
-          <p className="text-sm text-gray-500">全{verbs.length}件</p>
+          <p className="text-sm text-gray-500">Total: {verbs.length}</p>
           <Link
             href="/verbs/new"
             className="text-sm px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition"
           >
-            句動詞を登録する
+            Add phrasal verb
           </Link>
         </div>
 
         {error && <p className="text-red-600 mb-4">{error}</p>}
-        {loading && <p className="text-gray-500">読み込み中...</p>}
+        {loading && <p className="text-gray-500">Loading...</p>}
 
         <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-gray-200 text-left text-gray-500">
-                <th className="p-3">動詞</th>
-                <th className="p-3">副詞/前置詞</th>
-                <th className="p-3">意味</th>
-                <th className="hidden p-3 sm:table-cell">例文</th>
+                <th className="p-3">Verb</th>
+                <th className="p-3">Particle</th>
+                <th className="p-3">Meaning</th>
+                <th className="hidden p-3 sm:table-cell">Examples</th>
               </tr>
             </thead>
             <tbody>
@@ -84,7 +84,7 @@ export default function AdminVerbsPage() {
               {!loading && verbs.length === 0 && (
                 <tr>
                   <td colSpan={4} className="p-6 text-center text-gray-400">
-                    句動詞が登録されていません。
+                    No phrasal verbs yet.
                   </td>
                 </tr>
               )}
