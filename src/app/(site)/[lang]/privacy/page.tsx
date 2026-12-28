@@ -4,6 +4,7 @@ import { getPrivacyPolicy, type PrivacySection } from '@/content/privacy';
 import { isLocale } from '@/i18n/config';
 import { CONTACT_FORM_URL } from '@/lib/contact';
 import { localeAlternates } from '@/lib/pageMetadata';
+import { OPERATOR_NAME } from '@/lib/site';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/privacy'>): Promise<Metadata> {
   const { lang } = await params;
@@ -78,7 +79,7 @@ export default async function PrivacyPage({ params }: PageProps<'/[lang]/privacy
           ) : (
             <p className="mt-3">{policy.contactPending}</p>
           )}
-          <p className="mt-6">cureseven</p>
+          <p className="mt-6">{OPERATOR_NAME}</p>
         </section>
         <p className="mt-10 text-right text-xs text-gray-500">{policy.established}</p>
       </article>
