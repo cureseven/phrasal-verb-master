@@ -15,7 +15,7 @@ const BUTTON_CLASS =
   'rounded-full border border-gray-200 bg-white px-3 py-1 text-xs whitespace-nowrap text-gray-500 shadow-sm hover:text-indigo-600';
 
 // ホバーで出るボタン。言葉どおりのことが起きる
-type Trick = 'put away' | 'fall apart';
+type Trick = 'go back' | 'fall apart';
 
 // 夜（見ている端末の時計で22時〜6時）は寝ている。起こしたら、再読み込みするまで起きたまま
 let wokenUp = false;
@@ -25,7 +25,7 @@ function isNight(): boolean {
   return hour >= 22 || hour < 6;
 }
 
-// ぽよぽよ跳ねる2体（飾りなので alt は空）。片付ける（put away）と同じ場所に bring back が残り、
+// ぽよぽよ跳ねる2体（飾りなので alt は空）。片付ける（go back）と同じ場所に bring back が残り、
 // 崩す（fall apart）と上の玉が落ちて put together で戻る。どちらのボタンが出るかは表示のたびに変わる。
 // 夜は寝ていて、wake up で起こす
 export function BouncingMochi({ className }: Props) {
@@ -33,7 +33,7 @@ export function BouncingMochi({ className }: Props) {
   const hidden = useSyncExternalStore(subscribeMochiHidden, readMochiHidden, () => null);
   const src = mediaUrl('illustrations/mochi-bounce-0609e1dd.webp');
   // サーバーでは何も描かないので、乱数で決めても食い違わない
-  const [trick] = useState<Trick>(() => (Math.random() < 0.5 ? 'put away' : 'fall apart'));
+  const [trick] = useState<Trick>(() => (Math.random() < 0.5 ? 'go back' : 'fall apart'));
   const [shape, setShape] = useState<'bouncing' | Exclude<MochiPose, 'waiting'>>(() =>
     isNight() && !wokenUp ? 'sleeping' : 'bouncing'
   );
@@ -76,7 +76,7 @@ export function BouncingMochi({ className }: Props) {
       {shape === 'bouncing' && (
         <button
           type="button"
-          onClick={() => (trick === 'put away' ? storeMochiHidden(true) : setShape('apart'))}
+          onClick={() => (trick === 'go back' ? storeMochiHidden(true) : setShape('apart'))}
           className={`invisible absolute right-0 bottom-full group-focus-within:visible group-hover:visible ${BUTTON_CLASS}`}
         >
           {trick}
