@@ -69,6 +69,6 @@ export interface AdminViewAnalytics {
   today: string;
   /** 記事の日ごとの表示回数。表示がなかった日は入らない */
   views: { postId: string; day: string; count: number }[];
-  /** 動詞・副詞/前置詞・句動詞のページの、種類ごと・日ごとの合計 */
-  pageViews: { kind: PageKind; day: string; count: number }[];
+  /** 動詞・副詞/前置詞・句動詞のページの、ページごと・日ごとの表示回数（日本語版と中国語版は足す） */
+  pageViews: { kind: PageKind; slug: string; day: string; count: number }[];
 }

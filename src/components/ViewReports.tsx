@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { apiFetch } from '@/lib/api';
 import type { PageKind } from '@/lib/pageKind';
-import { formatViewCount, VIEW_RANGES, viewBuckets, viewTotalsByPost, type ViewRange } from '@/lib/viewAnalytics';
+import { formatViewCount, topViews, VIEW_RANGES, viewBuckets, viewTotals, type ViewRange } from '@/lib/viewAnalytics';
 import { ViewsChart } from '@/components/ViewsChart';
 import { AdminViewAnalytics } from '@/types/admin';
 
@@ -70,6 +70,44 @@ function Segmented<K extends string>({
   );
 }
 
+const POPULAR_LIMIT = 5;
+/** 順位の順に使う線の色。色の見え方が違っても隣どうしを区別できる並び */
+const LINE_COLORS = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac'];
+const KIND_LABELS: Record<PageKind, string> = { verb: 'verb', particle: 'particle', phrasal: 'phrasal verb' };
+
+/** グラフで選んでいる期間に、よく読まれた順の一覧 */
+function Popular({
+  title,
+  items,
+}: {
+  title: string;
+  /** color があれば、グラフの線の色として名前の前に出す */
+  items: { key: string; name: string; note?: string; color?: string; count: number }[];
+}) {
+  return (
+    <div className="mt-3 border-t border-gray-100 pt-2">
+      <h3 className="text-xs font-semibold text-gray-500">{title}</h3>
+      {items.length === 0 ? (
+        <p className="py-1 text-sm text-gray-500">No views in this period yet.</p>
+      ) : (
+        <ol className="mt-1">
+          {items.map((item, i) => (
+            <li key={item.key} className="flex items-baseline gap-2 py-1 text-sm text-gray-700">
+              <span className="w-4 shrink-0 text-right text-gray-400">{i + 1}</span>
+              {item.color && (
+                <span className="h-2 w-2 shrink-0 self-center rounded-full" style={{ backgroundColor: item.color }} />
+              )}
+              <span className="min-w-0 truncate">{item.name}</span>
+              {item.note && <span className="shrink-0 text-xs text-gray-400">{item.note}</span>}
+              <span className="ml-auto shrink-0 text-gray-500">{formatViewCount(item.count)}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}
+
 const PAGE_FILTERS: readonly { key: PageKind | 'all'; label: string; title: string }[] = [
   { key: 'all', label: 'All', title: 'All pages' },
   { key: 'verb', label: 'Verbs', title: 'Verb pages' },
@@ -84,6 +122,18 @@ function PageViewReport({ pageViews, today }: { pageViews: AdminViewAnalytics['p
   const target = kind === 'all' ? pageViews : pageViews.filter((v) => v.kind === kind);
   const buckets = viewBuckets(target, range, today);
   const title = PAGE_FILTERS.find((filter) => filter.key === kind)?.title ?? 'All pages';
+  // キーは「種類/スラッグ」。スラッグの - は、句動詞の語の間の空白
+  const popular = topViews(viewTotals(target, (v) => `${v.kind}/${v.slug}`, range, today), POPULAR_LIMIT).map(([key, count]) => {
+    const [pageKind, slug] = key.split('/') as [PageKind, string];
+    return { key, name: slug.replaceAll('-', ' '), note: kind === 'all' ? KIND_LABELS[pageKind] : undefined, count };
+  }).map((item, i) => ({ ...item, color: LINE_COLORS[i] }));
+  const lines = popular.map(({ key, name, note, color }) => ({
+    key,
+    // 動詞と副詞のように同じ名前があるので、種類を混ぜて出すときは種類も付ける
+    name: note ? `${name} (${note})` : name,
+    color,
+    counts: viewBuckets(target.filter((v) => `${v.kind}/${v.slug}` === key), range, today).map((b) => b.count),
+  }));
 
   return (
     <section className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm">
@@ -99,7 +149,13 @@ function PageViewReport({ pageViews, today }: { pageViews: AdminViewAnalytics['p
       <div className="mt-2 flex">
         <Segmented options={PAGE_FILTERS} value={kind} onChange={setKind} />
       </div>
-      <ViewsChart key={`${range}-${kind}`} buckets={buckets} caption={`Views of ${title}`} />
+      <ViewsChart
+        key={`${range}-${kind}`}
+        buckets={buckets}
+        lines={lines.length > 0 ? lines : undefined}
+        caption={`Views of ${title}`}
+      />
+      <Popular title={`Top ${POPULAR_LIMIT} pages`} items={popular} />
     </section>
   );
 }
@@ -112,7 +168,9 @@ function ViewReport({ analytics, showArticleList }: { analytics: AdminViewAnalyt
   const { today } = analytics;
   const target = postId === null ? analytics.views : analytics.views.filter((v) => v.postId === postId);
   const buckets = viewBuckets(target, range, today);
-  const totals = viewTotalsByPost(analytics.views, range, today);
+  const totals = viewTotals(analytics.views, (v) => v.postId, range, today);
+  const titles = new Map(analytics.posts.map((post) => [post.id, post.title]));
+  const popular = topViews(totals, POPULAR_LIMIT).map(([id, count]) => ({ key: id, name: titles.get(id) ?? id, count }));
   const title = analytics.posts.find((post) => post.id === postId)?.title ?? (showArticleList ? 'All articles' : 'Blog articles');
   const needle = query.trim().toLowerCase();
   const matched = analytics.posts
@@ -133,6 +191,8 @@ function ViewReport({ analytics, showArticleList }: { analytics: AdminViewAnalyt
         </div>
         {/* 期間や記事を変えたら、指していた区切りは忘れる */}
         <ViewsChart key={`${range}-${postId}`} buckets={buckets} caption={`Views of ${title}`} />
+        {/* 記事の一覧を出す画面では、その一覧が読まれた順に並んでいる */}
+        {!showArticleList && <Popular title="Popular articles" items={popular} />}
       </section>
 
       {showArticleList && (
