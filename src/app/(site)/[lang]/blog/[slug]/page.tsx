@@ -5,7 +5,6 @@ import { cache } from 'react';
 import { MarkdownBody } from '@/components/MarkdownBody';
 import { PhrasalCard } from '@/components/PhrasalCard';
 import { SpeechSpeedToggle } from '@/components/SpeechSpeedToggle';
-import { ViewCounter } from '@/components/ViewCounter';
 import { HTML_LANG, isLocale, type Locale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
 import { BLOG_ENTRY_VISIBLE, blogFeedTypes, excerpt, firstImageUrl, formatBlogDate } from '@/lib/blog';
@@ -98,7 +97,6 @@ export default async function BlogPostPage({ params }: PageProps<'/[lang]/blog/[
             <MarkdownBody body={post.body} verbs={verbs} locale={lang} />
           </div>
         </article>
-        <ViewCounter path="/api/blog/views" target={{ locale: lang, slug: post.slug }} />
         {mentioned.length > 0 && (
           <section className="mt-8">
             <div className="flex flex-wrap items-center justify-between gap-3">

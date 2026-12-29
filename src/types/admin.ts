@@ -63,10 +63,12 @@ export interface AdminPostsOverview {
 
 /** 分析ページ（GET /api/admin/analytics）のレスポンス。直近1年ぶん */
 export interface AdminViewAnalytics {
-  /** 公開中の記事と、期間内に読まれた記事 */
+  /** 公開中の記事 */
   posts: { id: string; title: string }[];
-  /** day は日本時間の YYYY-MM-DD。読まれなかった日は入らない。count は人、bots は巡回が開いた回数 */
-  views: { postId: string; day: string; count: number; bots: number }[];
+  /** Googleアナリティクスの時間帯での今日（YYYY-MM-DD） */
+  today: string;
+  /** 記事の日ごとの表示回数。表示がなかった日は入らない */
+  views: { postId: string; day: string; count: number }[];
   /** 動詞・副詞/前置詞・句動詞のページの、種類ごと・日ごとの合計 */
-  pageViews: { kind: PageKind; day: string; count: number; bots: number }[];
+  pageViews: { kind: PageKind; day: string; count: number }[];
 }

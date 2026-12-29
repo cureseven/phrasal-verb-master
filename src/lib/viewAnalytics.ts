@@ -10,30 +10,9 @@ export const VIEW_RANGES = [
 
 export type ViewRange = (typeof VIEW_RANGES)[number]['key'];
 
-/** 誰の閲覧を数えるか */
-export const VISITOR_FILTERS = [
-  { key: 'people', label: 'People' },
-  { key: 'bots', label: 'Bots' },
-  { key: 'all', label: 'All' },
-] as const;
-
-export type VisitorFilter = (typeof VISITOR_FILTERS)[number]['key'];
-
-/** 選んだ人・巡回の回数を count に入れ直す */
-export const withVisitor = <T extends { count: number; bots: number }>(rows: T[], visitor: VisitorFilter): T[] =>
-  rows.map((row) => ({
-    ...row,
-    count: visitor === 'people' ? row.count : visitor === 'bots' ? row.bots : row.count + row.bots,
-  }));
-
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export const formatViewCount = (count: number) => `${count} ${count === 1 ? 'view' : 'views'}`;
-export const formatBotCount = (count: number) => `${count} bot ${count === 1 ? 'visit' : 'visits'}`;
-
-/** グラフの見出しに出す合計。人を含むときも、巡回が何回来たかを並べて出す */
-export const formatTotals = (total: number, bots: number, visitor: VisitorFilter) =>
-  visitor === 'bots' ? formatBotCount(bots) : `${formatViewCount(total)} · ${formatBotCount(bots)}`;
 
 const toKey = (date: Date) => date.toISOString().slice(0, 10);
 const addDays = (date: Date, days: number) => new Date(date.getTime() + days * DAY_MS);

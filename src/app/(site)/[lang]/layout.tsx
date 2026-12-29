@@ -8,12 +8,15 @@ import { Header } from "@/components/Header";
 import { I18nProvider } from "@/i18n/I18nContext";
 import { HTML_LANG, isLocale, LOCALES } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
+import { gaOptOutScript } from "@/lib/gaOptOut";
 import { SITE_URL } from "@/lib/site";
 import { ThemeScript } from "@/components/ThemeScript";
 import { GoogleAnalytics } from "@next/third-parties/google";
 
 // GA4の計測ID（Phrasal Verb Master専用のストリーム）。HTMLに埋め込まれて誰でも見られる値なので秘密情報ではないが、アプリごとにストリームを分けるため環境変数で渡す。
 const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_ID;
+// プレビューやローカルの閲覧は数えないよう、本番で、かつIDが設定されているときだけ読み込む
+const GA_ID = process.env.VERCEL_ENV === "production" ? GA_MEASUREMENT_ID : undefined;
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -63,6 +66,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
     >
       <head>
         <ThemeScript />
+        {/* HTMLを読んだ時点で動けばよいので、描き直しでは実行されなくてかまわない */}
+        {GA_ID && <script dangerouslySetInnerHTML={{ __html: gaOptOutScript(GA_ID) }} />}
       </head>
       <body className="min-h-full flex flex-col">
         <I18nProvider locale={lang}>
@@ -73,10 +78,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           </AuthProvider>
         </I18nProvider>
       </body>
-      {/* 管理画面は別のレイアウトなので計測しない。プレビューやローカルの閲覧も数えないよう、本番で、かつIDが設定されているときだけ読み込む */}
-      {process.env.VERCEL_ENV === "production" && GA_MEASUREMENT_ID && (
-        <GoogleAnalytics gaId={GA_MEASUREMENT_ID} />
-      )}
+      {/* 管理画面は別のレイアウトなので計測しない */}
+      {GA_ID && <GoogleAnalytics gaId={GA_ID} />}
     </html>
   );
 }

@@ -11,7 +11,6 @@ import { HubPage } from '@/components/HubPage';
 import { ZoomableImage } from '@/components/ZoomableImage';
 import { SpeakButton } from '@/components/SpeakButton';
 import { SpeechSpeedToggle } from '@/components/SpeechSpeedToggle';
-import { ViewCounter } from '@/components/ViewCounter';
 import { HTML_LANG, isLocale, LOCALES, type Locale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
 import { breadcrumbJsonLd } from '@/lib/breadcrumb';
@@ -122,12 +121,7 @@ export default async function VerbDetailPage({ params }: PageProps<'/[lang]/verb
     if (!hub) {
       notFound();
     }
-    return (
-      <>
-        <HubPage lang={lang} kind="verbs" hub={hub} pageUrl={`${SITE_URL}${pathFor(lang, slug)}`} />
-        <ViewCounter path="/api/page-views" target={{ kind: 'verb', slug }} />
-      </>
-    );
+    return <HubPage lang={lang} kind="verbs" hub={hub} pageUrl={`${SITE_URL}${pathFor(lang, slug)}`} />;
   }
   const data = await loadVerbPage(lang, slug);
   if (!data) {
@@ -238,7 +232,6 @@ export default async function VerbDetailPage({ params }: PageProps<'/[lang]/verb
         )}
       </article>
       <JsonLd data={jsonLd} />
-      <ViewCounter path="/api/page-views" target={{ kind: 'phrasal', slug }} />
       <JsonLd
         data={breadcrumbJsonLd([
           { name: t.breadcrumb.home, path: `/${lang}` },
