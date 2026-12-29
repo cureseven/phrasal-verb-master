@@ -3,7 +3,7 @@ import type { Locale } from '@/i18n/config';
 import { createVerbFinder, type LinkableVerb } from '@/lib/linkPhrasalVerbs';
 import { HttpError } from '@/server/http';
 import { prisma } from '@/server/lib/prisma';
-import type { AdminBlogAnalytics } from '@/types/admin';
+import type { AdminPostsOverview } from '@/types/admin';
 
 export interface BlogPostInput {
   title: string;
@@ -55,8 +55,8 @@ export class BlogService {
     });
   }
 
-  /** 分析ページ用。公開中の記事と、句動詞ごとの取り上げた数を返す。verbs は登録済みの句動詞すべて */
-  async getAnalytics(verbs: LinkableVerb[]): Promise<AdminBlogAnalytics> {
+  /** 記事管理ページ用。公開中の記事と、句動詞ごとの取り上げた数を返す。verbs は登録済みの句動詞すべて */
+  async getOverview(verbs: LinkableVerb[]): Promise<AdminPostsOverview> {
     const posts = await prisma.blogPost.findMany({
       select: { id: true, title: true, body: true, isPublished: true, publishedAt: true, updatedAt: true },
       orderBy: { publishedAt: 'asc' },

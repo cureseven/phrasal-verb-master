@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { blogDateKey } from '@/lib/blog';
 import { formatPostCount, MONTHS } from '@/lib/blogAnalytics';
-import { AdminBlogAnalytics } from '@/types/admin';
+import { AdminPostsOverview } from '@/types/admin';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -25,7 +25,7 @@ function cellsOf({ year, month }: Month): (number | null)[] {
 }
 
 /** どの日に何を公開したかを、月ごとに見る */
-export function PublishCalendar({ posts }: { posts: AdminBlogAnalytics['posts'] }) {
+export function PublishCalendar({ posts }: { posts: AdminPostsOverview['posts'] }) {
   const today = blogDateKey(new Date());
   const [shown, setShown] = useState<Month>(() => ({
     year: Number(today.slice(0, 4)),

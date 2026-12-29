@@ -3,9 +3,9 @@
 import { useState } from 'react';
 import { formatPostCount } from '@/lib/blogAnalytics';
 import { particleHead } from '@/lib/verbSlug';
-import { AdminBlogAnalytics } from '@/types/admin';
+import { AdminPostsOverview } from '@/types/admin';
 
-type Verb = AdminBlogAnalytics['verbs'][number];
+type Verb = AdminPostsOverview['verbs'][number];
 
 const GROUPINGS = ['verb', 'particle'] as const;
 
@@ -46,7 +46,7 @@ const describe = (v: Verb) =>
   `${formatPostCount(v.postCount)}, ${v.draftCount} ${v.draftCount === 1 ? 'draft' : 'drafts'}`;
 
 /** 登録している句動詞を verb か particle ごとに並べ、公開した記事が多いほど濃くする。下書きにだけあるものは別の色 */
-export function VerbUsageMap({ verbs }: { verbs: AdminBlogAnalytics['verbs'] }) {
+export function VerbUsageMap({ verbs }: { verbs: AdminPostsOverview['verbs'] }) {
   const used = verbs.filter((v) => v.postCount > 0).length;
   const draftOnly = verbs.filter(isDraftOnly).length;
   const [grouping, setGrouping] = useState<Grouping>('verb');

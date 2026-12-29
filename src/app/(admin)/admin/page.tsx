@@ -65,6 +65,13 @@ export default function AdminDashboardPage() {
         </Link>
 
         <Link
+          href="/posts"
+          className="mt-4 block rounded-xl border border-gray-200 bg-white p-4 text-sm font-semibold text-gray-900 shadow-sm transition hover:shadow-md"
+        >
+          Manage posts →
+        </Link>
+
+        <Link
           href="/analytics"
           className="mt-4 block rounded-xl border border-gray-200 bg-white p-4 text-sm font-semibold text-gray-900 shadow-sm transition hover:shadow-md"
         >

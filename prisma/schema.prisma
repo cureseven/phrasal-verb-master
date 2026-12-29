@@ -243,6 +243,21 @@ model BlogPost {
   createdAt   DateTime  @default(now()) @map("created_at")
   updatedAt   DateTime  @updatedAt @map("updated_at")
 
+  views BlogViewCount[]
+
   @@unique([locale, slug])
   @@map("blog_posts")
+}
+
+/// ブログ記事が読まれた回数を、日（日本時間）ごとに数える。誰が読んだかは持たない
+model BlogViewCount {
+  postId String   @map("post_id")
+  day    DateTime @db.Date
+  count  Int      @default(0)
+
+  post BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([postId, day])
+  @@index([day])
+  @@map("blog_view_counts")
 }
