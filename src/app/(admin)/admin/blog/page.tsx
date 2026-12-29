@@ -17,14 +17,14 @@ const TABS = [
 
 type Tab = (typeof TABS)[number]['key'];
 
-/** 下書きは直した順（APIの並びのまま）、公開中は公開日の新しい順 */
+/** 記事の日付。公開日がない下書きは、最後に直した日 */
+const dateOf = (post: AdminBlogPostSummary) => post.publishedAt ?? post.updatedAt;
+
+/** タブの記事を、日付の新しい順に返す */
 function postsIn(tab: Tab, posts: AdminBlogPostSummary[]): AdminBlogPostSummary[] {
-  if (tab === 'draft') {
-    return posts.filter((post) => !post.isPublished);
-  }
   return posts
-    .filter((post) => post.isPublished)
-    .sort((a, b) => Date.parse(b.publishedAt ?? b.updatedAt) - Date.parse(a.publishedAt ?? a.updatedAt));
+    .filter((post) => post.isPublished === (tab === 'published'))
+    .sort((a, b) => Date.parse(dateOf(b)) - Date.parse(dateOf(a)));
 }
 
 export default function AdminBlogPage() {
@@ -89,7 +89,7 @@ export default function AdminBlogPage() {
         {tab === 'published' && shown && (
           <div className="mb-4">
             <PublishCalendar
-              posts={shown.map((post) => ({ id: post.id, title: post.title, publishedAt: post.publishedAt ?? post.updatedAt }))}
+              posts={shown.map((post) => ({ id: post.id, title: post.title, publishedAt: dateOf(post) }))}
             />
           </div>
         )}
@@ -100,7 +100,7 @@ export default function AdminBlogPage() {
                 <Link href={`/blog/${post.id}`} className="flex items-center gap-3 p-4 hover:bg-gray-50">
                   <span className="flex-1 font-semibold text-gray-900">{post.title}</span>
                   <span className="shrink-0 text-xs text-gray-400">
-                    {formatAdminDate(post.publishedAt ?? post.updatedAt)}
+                    {formatAdminDate(dateOf(post))}
                   </span>
                 </Link>
               </li>
