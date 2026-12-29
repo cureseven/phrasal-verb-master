@@ -20,8 +20,22 @@ model PhrasalVerb {
   examples           PhrasalVerbExample[]
   translations       PhrasalVerbTranslation[]
   illustration       PhrasalVerbIllustration?
+  explanations       PhrasalVerbExplanation[]
 
   @@map("phrasal_verbs")
+}
+
+/// 句動詞の詳細ページに出す解説。中身の形は src/lib/verbExplanation.ts
+model PhrasalVerbExplanation {
+  phrasalVerbId String   @map("phrasal_verb_id")
+  locale        String
+  content       Json
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  phrasalVerb PhrasalVerb @relation(fields: [phrasalVerbId], references: [id], onDelete: Cascade)
+
+  @@id([phrasalVerbId, locale])
+  @@map("phrasal_verb_explanations")
 }
 
 // 句動詞のイメージイラスト（1つの句動詞に1枚）。画像は Cloudflare R2 に置き、ここには R2 の中のキーだけを持つ。

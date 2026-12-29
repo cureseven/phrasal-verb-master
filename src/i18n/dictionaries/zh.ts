@@ -180,6 +180,13 @@ export const zh: Dictionary = {
     illustrationAlt: (phrase: string) => `${phrase} 的示意插图`,
     meaning: '意思',
     examples: '例句',
+    explanation: {
+      similar: '相近表达',
+      phrase: '表达',
+      meaning: '意思',
+      nuance: '语感',
+      imageAlt: (phrase: string) => `${phrase} 的插图`,
+    },
     blogPosts: '出现这个短语动词的文章',
     sameParticle: (particle: string) => `使用“${particle}”的其他短语动词`,
     sameVerb: (verb: string) => `使用“${verb}”的其他短语动词`,
