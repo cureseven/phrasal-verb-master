@@ -2,6 +2,7 @@
 
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { AdminShare } from '@/components/AdminShare';
 import { MarkdownBody } from '@/components/MarkdownBody';
 import { DEFAULT_LOCALE } from '@/i18n/config';
 import { apiFetch, ApiError } from '@/lib/api';
@@ -25,6 +26,10 @@ export function AdminBlogEditor({ post }: { post?: AdminBlogPost }) {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+  // 公開した直後は、X の投稿文をすぐ作る。新規作成から公開したときは、移った先のURLの印で分かる
+  const [justPublished, setJustPublished] = useState(
+    () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('published')
+  );
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -76,9 +81,10 @@ export function AdminBlogEditor({ post }: { post?: AdminBlogPost }) {
         body: JSON.stringify({ title, slug, body, isPublished: publish }),
       });
       if (!saved) {
-        router.replace(`/blog/${result.id}`);
+        router.replace(`/blog/${result.id}${publish ? '?published' : ''}`);
         return;
       }
+      if (publish && !isPublished) setJustPublished(true);
       setSaved(result);
       setNotice(publish ? 'Saved and published.' : 'Saved as a draft.');
     } catch (err) {
@@ -112,12 +118,15 @@ export function AdminBlogEditor({ post }: { post?: AdminBlogPost }) {
       onSubmit={handleSubmit}
       className="flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-6 shadow-sm"
     >
-      <p className="text-sm text-gray-500">
-        Status: <span className="font-semibold text-gray-900">{isPublished ? 'Published' : 'Draft'}</span>
-        {isPublished && saved && (
-          <span className="ml-2 text-gray-400">Public page: /ja/blog/{saved.slug}</span>
-        )}
-      </p>
+      <div className="flex items-center justify-between gap-4">
+        <p className="text-sm text-gray-500">
+          Status: <span className="font-semibold text-gray-900">{isPublished ? 'Published' : 'Draft'}</span>
+          {isPublished && saved && (
+            <span className="ml-2 text-gray-400">Public page: /ja/blog/{saved.slug}</span>
+          )}
+        </p>
+        {isPublished && saved && <AdminShare postId={saved.id} justPublished={justPublished} />}
+      </div>
 
       <label className="flex flex-col gap-1 text-sm text-gray-700">
         Title
