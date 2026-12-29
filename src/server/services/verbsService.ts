@@ -5,6 +5,8 @@ import { LearningStatus, Prisma } from '@/generated/prisma/client';
 import { prisma } from '@/server/lib/prisma';
 import { DEFAULT_LOCALE, LOCALES, type Locale } from '@/i18n/config';
 import { mediaUrl } from '@/lib/media';
+import { parseVerbExplanation, type VerbExplanation } from '@/lib/verbExplanation';
+import { toVerbSlug } from '@/lib/verbSlug';
 
 const STATUS_MAP: Record<string, LearningStatus> = {
   memorized: LearningStatus.MEMORIZED,
@@ -309,6 +311,43 @@ export class VerbsService {
   }
 
   /** 詳細ページ用のイメージイラスト。登録が無い・公開URLの設定が無いときは null */
+  /** 解説と、似た表現ごとのページ（表現 → スラッグ）と絵。解説が無ければ null */
+  async getExplanation(
+    phrasalVerbId: string,
+    locale: Locale,
+  ): Promise<{ content: VerbExplanation; links: Record<string, string>; pictures: Record<string, VerbIllustration> } | null> {
+    const found = await prisma.phrasalVerbExplanation.findUnique({
+      where: { phrasalVerbId_locale: { phrasalVerbId, locale } },
+    });
+    if (!found) {
+      return null;
+    }
+    const content = parseVerbExplanation(found.content);
+    if (!content) {
+      console.error(`Invalid explanation content: ${phrasalVerbId} (${locale})`);
+      return null;
+    }
+    const phrases = content.similar.map(({ phrase }) => {
+      const [verb, ...particle] = phrase.split(' ');
+      return { verb, particle: particle.join(' ') };
+    });
+    const existing = await prisma.phrasalVerb.findMany({
+      where: { OR: phrases.filter(({ particle }) => particle) },
+      select: { verb: true, particle: true, illustration: true },
+    });
+    const links = Object.fromEntries(existing.map(({ verb, particle }) => [`${verb} ${particle}`, toVerbSlug(verb, particle)]));
+    // 同じ表現にはどこでも同じ絵を出すため、ページの挿絵を優先する
+    const pageImages = new Map(existing.map((row) => [`${row.verb} ${row.particle}`, row.illustration]));
+    const pictures = Object.fromEntries(
+      content.similar.flatMap(({ phrase, image }) => {
+        const own = image ? { objectKey: image.key, width: image.width, height: image.height } : null;
+        const picture = toIllustration(pageImages.get(phrase) ?? null) ?? toIllustration(own);
+        return picture ? [[phrase, picture]] : [];
+      }),
+    );
+    return { content, links, pictures };
+  }
+
   async getIllustration(phrasalVerbId: string): Promise<VerbIllustration | null> {
     const found = await prisma.phrasalVerbIllustration.findUnique({
       where: { phrasalVerbId },

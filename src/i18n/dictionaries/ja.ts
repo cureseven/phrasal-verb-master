@@ -181,6 +181,13 @@ export const ja = {
     illustrationAlt: (phrase: string) => `${phrase} のイメージイラスト`,
     meaning: '意味',
     examples: '例文',
+    explanation: {
+      similar: '似た表現',
+      phrase: '表現',
+      meaning: '意味',
+      nuance: 'ニュアンス',
+      imageAlt: (phrase: string) => `${phrase} を表すイラスト`,
+    },
     blogPosts: 'この句動詞が出てくる記事',
     sameParticle: (particle: string) => `「${particle}」を使うほかの句動詞`,
     sameVerb: (verb: string) => `「${verb}」を使うほかの句動詞`,

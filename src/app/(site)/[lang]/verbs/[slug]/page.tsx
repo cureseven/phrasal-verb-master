@@ -11,6 +11,7 @@ import { HubPage } from '@/components/HubPage';
 import { ZoomableImage } from '@/components/ZoomableImage';
 import { SpeakButton } from '@/components/SpeakButton';
 import { SpeechSpeedToggle } from '@/components/SpeechSpeedToggle';
+import { VerbExplanationSection } from '@/components/VerbExplanationSection';
 import { HTML_LANG, isLocale, LOCALES, type Locale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
 import { breadcrumbJsonLd } from '@/lib/breadcrumb';
@@ -42,15 +43,16 @@ const loadVerbPage = cache(async (lang: Locale, slug: string) => {
   if (!verb) {
     return null;
   }
-  const [related, illustration, hasHub, hasParticleHub, posts] = await Promise.all([
+  const [related, explanation, illustration, hasHub, hasParticleHub, posts] = await Promise.all([
     verbsService.getDetailRelated(verb, lang, null),
+    verbsService.getExplanation(verb.id, lang),
     verbsService.getIllustration(verb.id),
     verbsService.hasHub('verbs', verb.verb),
     verbsService.hasHub('particles', particleHead(verb.particle)),
     verbsService.listForSitemap().then((verbs) => blogService.listMentioning(lang, verb, verbs, RELATED_POST_LIMIT)),
   ]);
   const particlePath = hasParticleHub ? `/particles/${particleHead(verb.particle)}` : null;
-  return { verb, related, illustration, hasHub, particlePath, posts };
+  return { verb, related, explanation, illustration, hasHub, particlePath, posts };
 });
 
 const loadVerbHub = cache((lang: Locale, name: string) => verbsService.getHub('verbs', name, lang));
@@ -127,7 +129,7 @@ export default async function VerbDetailPage({ params }: PageProps<'/[lang]/verb
   if (!data) {
     notFound();
   }
-  const { verb, related, illustration, hasHub, particlePath, posts } = data;
+  const { verb, related, explanation, illustration, hasHub, particlePath, posts } = data;
   const t = getDictionary(lang);
   const phrase = `${verb.verb} ${verb.particle}`;
   const pageUrl = `${SITE_URL}${pathFor(lang, toVerbSlug(verb.verb, verb.particle))}`;
@@ -230,6 +232,8 @@ export default async function VerbDetailPage({ params }: PageProps<'/[lang]/verb
             </ul>
           </section>
         )}
+
+        {explanation && <VerbExplanationSection lang={lang} phrase={phrase} {...explanation} />}
       </article>
       <JsonLd data={jsonLd} />
       <JsonLd
