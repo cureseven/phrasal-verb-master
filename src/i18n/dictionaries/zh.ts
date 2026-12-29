@@ -198,6 +198,7 @@ export const zh: Dictionary = {
     PASSWORD_REQUIRED: '请输入密码。',
     EMAIL_TAKEN: '该邮箱地址已被注册。',
     INVALID_CREDENTIALS: '邮箱地址或密码不正确。',
+    TOO_MANY_ATTEMPTS: '登录尝试次数过多。请约15分钟后再试。',
     WRONG_PASSWORD: '密码不正确。',
     USERNAME_REQUIRED: '请输入用户名。',
     USERNAME_TOO_LONG: '用户名不能超过30个字符。',

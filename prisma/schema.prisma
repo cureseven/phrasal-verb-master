@@ -246,3 +246,16 @@ model BlogPost {
   @@unique([locale, slug])
   @@map("blog_posts")
 }
+
+/// ログインの試行の記録。パスワードの総当たりを止めるためで、15分を過ぎたものは消す
+model LoginAttempt {
+  id        String   @id @default(uuid())
+  emailKey  String   @map("email_key")
+  ipKey     String   @map("ip_key")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([emailKey, createdAt])
+  @@index([ipKey, createdAt])
+  @@index([createdAt])
+  @@map("login_attempts")
+}

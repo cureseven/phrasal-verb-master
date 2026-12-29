@@ -1,3 +1,4 @@
+import type { PageKind } from '@/lib/pageKind';
 import type { Locale } from '@/i18n/config';
 
 /** 全言語分の文言（{ ja: '...', zh: '...' }） */
@@ -53,9 +54,21 @@ export interface AdminBlogPost extends AdminBlogPostSummary {
   body: string;
 }
 
-/** 分析ページ（GET /api/admin/analytics）のレスポンス。posts は公開中の記事だけ */
-export interface AdminBlogAnalytics {
+/** 記事管理ページ（GET /api/admin/posts）のレスポンス。posts は公開中の記事だけ */
+export interface AdminPostsOverview {
   posts: { id: string; title: string; publishedAt: string }[];
   /** その句動詞が本文に出てくる数。postCount は公開中の記事、draftCount は下書き */
   verbs: { verb: string; particle: string; postCount: number; draftCount: number }[];
+}
+
+/** 分析ページ（GET /api/admin/analytics）のレスポンス。直近1年ぶん */
+export interface AdminViewAnalytics {
+  /** 公開中の記事 */
+  posts: { id: string; title: string }[];
+  /** Googleアナリティクスの時間帯での今日（YYYY-MM-DD） */
+  today: string;
+  /** 記事の日ごとの表示回数。表示がなかった日は入らない */
+  views: { postId: string; day: string; count: number }[];
+  /** 動詞・副詞/前置詞・句動詞のページの、種類ごと・日ごとの合計 */
+  pageViews: { kind: PageKind; day: string; count: number }[];
 }

@@ -1,14 +1,12 @@
 import { requireAdmin } from '@/server/auth';
 import { handle, json } from '@/server/http';
-import { BlogService } from '@/server/services/blogService';
-import { VerbsService } from '@/server/services/verbsService';
+import { GaViewService } from '@/server/services/gaViewService';
 
-const blogService = new BlogService();
-const verbsService = new VerbsService();
+const gaViewService = new GaViewService();
 
 export const GET = handle(async (req) => {
   const adminId = await requireAdmin(req);
   if (typeof adminId !== 'string') return adminId;
 
-  return json(await blogService.getAnalytics(await verbsService.listForSitemap()));
+  return json(await gaViewService.getAnalytics());
 });
