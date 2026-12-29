@@ -1,5 +1,4 @@
 import { MONTHS, type Bucket } from '@/lib/blogAnalytics';
-import type { AdminViewAnalytics } from '@/types/admin';
 
 export const VIEW_RANGES = [
   { key: '30d', label: '30 days', length: 30, step: 1 },
@@ -41,10 +40,23 @@ export function viewBuckets(views: { day: string; count: number }[], range: View
   });
 }
 
-/** グラフと同じ期間の、記事ごとの合計 */
-export function viewTotalsByPost(views: AdminViewAnalytics['views'], range: ViewRange, today: string): Map<string, number> {
+/** グラフと同じ期間の、記事やページごとの合計 */
+export function viewTotals<T extends { day: string; count: number }>(
+  views: T[],
+  keyOf: (view: T) => string,
+  range: ViewRange,
+  today: string,
+): Map<string, number> {
   const first = bucketStarts(range, today).starts[0];
   return views
     .filter((v) => v.day >= first && v.day <= today)
-    .reduce((map, v) => map.set(v.postId, (map.get(v.postId) ?? 0) + v.count), new Map<string, number>());
+    .reduce((map, v) => map.set(keyOf(v), (map.get(keyOf(v)) ?? 0) + v.count), new Map<string, number>());
+}
+
+/** よく読まれた順に、上から limit 件。同じ回数なら名前順 */
+export function topViews(totals: Map<string, number>, limit: number): [string, number][] {
+  return [...totals]
+    .filter(([, count]) => count > 0)
+    .toSorted(([a, countA], [b, countB]) => countB - countA || a.localeCompare(b))
+    .slice(0, limit);
 }

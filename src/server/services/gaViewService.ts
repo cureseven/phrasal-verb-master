@@ -135,7 +135,7 @@ function pageKind(section: string, slug: string): PageKind | null {
   return null;
 }
 
-/** パスと日ごとの行を、記事ごと・ページの種類ごとの日ごとの回数にまとめる */
+/** パスと日ごとの行を、記事ごと・ページごとの日ごとの回数にまとめる */
 export function toViewRows(rows: GaRow[], posts: PublishedPost[]): Pick<AdminViewAnalytics, 'views' | 'pageViews'> {
   const postIds = new Map(posts.map((post) => [`${post.locale}/${post.slug}`, post.id]));
   const views = new Map<string, AdminViewAnalytics['views'][number]>();
@@ -153,8 +153,8 @@ export function toViewRows(rows: GaRow[], posts: PublishedPost[]): Pick<AdminVie
     } else {
       const kind = pageKind(section, slug);
       if (!kind) continue;
-      const key = `${kind}/${day}`;
-      pageViews.set(key, { kind, day, count: (pageViews.get(key)?.count ?? 0) + row.count });
+      const key = `${kind}/${slug}/${day}`;
+      pageViews.set(key, { kind, slug, day, count: (pageViews.get(key)?.count ?? 0) + row.count });
     }
   }
   return { views: [...views.values()], pageViews: [...pageViews.values()] };
