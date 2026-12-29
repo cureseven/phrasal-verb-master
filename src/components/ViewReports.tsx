@@ -170,7 +170,22 @@ function ViewReport({ analytics, showArticleList }: { analytics: AdminViewAnalyt
   const buckets = viewBuckets(target, range, today);
   const totals = viewTotals(analytics.views, (v) => v.postId, range, today);
   const titles = new Map(analytics.posts.map((post) => [post.id, post.title]));
-  const popular = topViews(totals, POPULAR_LIMIT).map(([id, count]) => ({ key: id, name: titles.get(id) ?? id, count }));
+  const popular = topViews(totals, POPULAR_LIMIT).map(([id, count], i) => ({
+    key: id,
+    name: titles.get(id) ?? id,
+    color: LINE_COLORS[i],
+    count,
+  }));
+  // 記事を1本選んでいるときは、その記事の線だけを出す
+  const lines =
+    postId === null
+      ? popular.map(({ key, name, color }) => ({
+          key,
+          name,
+          color,
+          counts: viewBuckets(analytics.views.filter((v) => v.postId === key), range, today).map((b) => b.count),
+        }))
+      : [];
   const title = analytics.posts.find((post) => post.id === postId)?.title ?? (showArticleList ? 'All articles' : 'Blog articles');
   const needle = query.trim().toLowerCase();
   const matched = analytics.posts
@@ -190,9 +205,13 @@ function ViewReport({ analytics, showArticleList }: { analytics: AdminViewAnalyt
           <Segmented options={VIEW_RANGES} value={range} onChange={setRange} />
         </div>
         {/* 期間や記事を変えたら、指していた区切りは忘れる */}
-        <ViewsChart key={`${range}-${postId}`} buckets={buckets} caption={`Views of ${title}`} />
-        {/* 記事の一覧を出す画面では、その一覧が読まれた順に並んでいる */}
-        {!showArticleList && <Popular title="Popular articles" items={popular} />}
+        <ViewsChart
+          key={`${range}-${postId}`}
+          buckets={buckets}
+          lines={lines.length > 0 ? lines : undefined}
+          caption={`Views of ${title}`}
+        />
+        {postId === null && <Popular title={`Top ${POPULAR_LIMIT} articles`} items={popular} />}
       </section>
 
       {showArticleList && (
