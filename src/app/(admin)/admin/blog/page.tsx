@@ -4,11 +4,12 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AdminHeader } from '@/components/AdminHeader';
+import { PostThumbnail } from '@/components/PostThumbnail';
 import { PublishCalendar } from '@/components/PublishCalendar';
 import { useAdminAuth } from '@/contexts/AdminAuthContext';
 import { apiFetch } from '@/lib/api';
 import { formatAdminDate } from '@/lib/blog';
-import { AdminBlogPostSummary } from '@/types/admin';
+import { AdminBlogListItem } from '@/types/admin';
 
 const TABS = [
   { key: 'draft', label: 'Drafts' },
@@ -18,10 +19,10 @@ const TABS = [
 type Tab = (typeof TABS)[number]['key'];
 
 /** 記事の日付。公開日がない下書きは、最後に直した日 */
-const dateOf = (post: AdminBlogPostSummary) => post.publishedAt ?? post.updatedAt;
+const dateOf = (post: AdminBlogListItem) => post.publishedAt ?? post.updatedAt;
 
 /** タブの記事を、日付の新しい順に返す */
-function postsIn(tab: Tab, posts: AdminBlogPostSummary[]): AdminBlogPostSummary[] {
+function postsIn(tab: Tab, posts: AdminBlogListItem[]): AdminBlogListItem[] {
   return posts
     .filter((post) => post.isPublished === (tab === 'published'))
     .sort((a, b) => Date.parse(dateOf(b)) - Date.parse(dateOf(a)));
@@ -30,7 +31,7 @@ function postsIn(tab: Tab, posts: AdminBlogPostSummary[]): AdminBlogPostSummary[
 export default function AdminBlogPage() {
   const router = useRouter();
   const { admin, loading: authLoading } = useAdminAuth();
-  const [posts, setPosts] = useState<AdminBlogPostSummary[] | null>(null);
+  const [posts, setPosts] = useState<AdminBlogListItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>('draft');
 
@@ -42,7 +43,7 @@ export default function AdminBlogPage() {
 
   useEffect(() => {
     if (!admin) return;
-    apiFetch<AdminBlogPostSummary[]>('/api/admin/blog')
+    apiFetch<AdminBlogListItem[]>('/api/admin/blog')
       .then(setPosts)
       .catch(() => setError('Failed to load posts.'));
   }, [admin]);
@@ -98,6 +99,7 @@ export default function AdminBlogPage() {
             {shown.map((post) => (
               <li key={post.id}>
                 <Link href={`/blog/${post.id}`} className="flex items-center gap-3 p-4 hover:bg-gray-50">
+                  <PostThumbnail url={post.thumbnailUrl} className="h-[54px] w-24 rounded-lg" />
                   <span className="flex-1 font-semibold text-gray-900">{post.title}</span>
                   <span className="shrink-0 text-xs text-gray-400">
                     {formatAdminDate(dateOf(post))}

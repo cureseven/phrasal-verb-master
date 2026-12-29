@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAdminAuth } from '@/contexts/AdminAuthContext';
 import { Logo } from '@/components/Logo';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { SITE_URL } from '@/lib/site';
 
 export function AdminHeader({ title, showBackLink }: { title: string; showBackLink?: boolean }) {
@@ -34,6 +35,7 @@ export function AdminHeader({ title, showBackLink }: { title: string; showBackLi
           <span className="hidden sm:inline">View site</span>
           <span className="sm:hidden">Site</span> ↗
         </a>
+        <ThemeToggle label="Toggle dark mode" />
         <button onClick={handleLogout} className="text-gray-600 hover:underline">
           Log out
         </button>

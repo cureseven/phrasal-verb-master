@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { apiFetch } from '@/lib/api';
@@ -62,6 +63,9 @@ export default function AdminVerbsPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-gray-200 text-left text-gray-500">
+                <th className="p-3">
+                  <span className="sr-only">Picture</span>
+                </th>
                 <th className="p-3">Verb</th>
                 <th className="p-3">Particle</th>
                 <th className="p-3">Meaning</th>
@@ -75,6 +79,16 @@ export default function AdminVerbsPage() {
                   onClick={() => router.push(`/verbs/${v.id}`)}
                   className="border-b border-gray-100 last:border-0 cursor-pointer hover:bg-gray-50"
                 >
+                  <td className="py-2 pl-3">
+                    <Image
+                      src={v.illustration?.url ?? '/icon.svg'}
+                      alt=""
+                      width={64}
+                      height={48}
+                      unoptimized
+                      className={`h-9 w-12 max-w-none rounded-md sm:h-12 sm:w-16 ${v.illustration ? '' : 'bg-indigo-50 object-contain p-2'}`}
+                    />
+                  </td>
                   <td className="p-3 font-semibold text-indigo-600">{v.verb}</td>
                   <td className="p-3 font-semibold text-emerald-600">{v.particle}</td>
                   <td className="p-3">{v.meaning}</td>
@@ -83,7 +97,7 @@ export default function AdminVerbsPage() {
               ))}
               {!loading && verbs.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="p-6 text-center text-gray-400">
+                  <td colSpan={5} className="p-6 text-center text-gray-400">
                     No phrasal verbs yet.
                   </td>
                 </tr>
