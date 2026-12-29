@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { apiFetch } from '@/lib/api';
 import { useAdminAuth } from '@/contexts/AdminAuthContext';
 import { AdminHeader } from '@/components/AdminHeader';
+import { ViewReports } from '@/components/ViewReports';
 import { AdminStats } from '@/types/admin';
 
 export default function AdminDashboardPage() {
@@ -41,8 +42,8 @@ export default function AdminDashboardPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center p-8">
-      <div className="w-full max-w-4xl">
+    <main className="min-h-screen p-4">
+      <div className="w-full">
         <AdminHeader title="Phrasal Verb Master Dashboard" />
 
         {error && <p className="text-red-600 mb-4">{error}</p>}
@@ -57,33 +58,9 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
-        <Link
-          href="/blog"
-          className="mt-4 block rounded-xl border border-gray-200 bg-white p-4 text-sm font-semibold text-gray-900 shadow-sm transition hover:shadow-md"
-        >
-          Write a blog post →
-        </Link>
-
-        <Link
-          href="/posts"
-          className="mt-4 block rounded-xl border border-gray-200 bg-white p-4 text-sm font-semibold text-gray-900 shadow-sm transition hover:shadow-md"
-        >
-          Manage posts →
-        </Link>
-
-        <Link
-          href="/analytics"
-          className="mt-4 block rounded-xl border border-gray-200 bg-white p-4 text-sm font-semibold text-gray-900 shadow-sm transition hover:shadow-md"
-        >
-          View blog analytics →
-        </Link>
-
-        <Link
-          href="/speech"
-          className="mt-4 block rounded-xl border border-gray-200 bg-white p-4 text-sm font-semibold text-gray-900 shadow-sm transition hover:shadow-md"
-        >
-          View audio play ranking →
-        </Link>
+        <div className="mt-4">
+          <ViewReports />
+        </div>
       </div>
     </main>
   );

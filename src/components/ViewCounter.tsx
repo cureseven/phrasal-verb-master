@@ -1,9 +1,7 @@
 'use client';
 
-import { useEffect } from 'react';
-import type { Locale } from '@/i18n/config';
+import { useEffect, useRef } from 'react';
 import { apiFetch } from '@/lib/api';
-import { blogDateKey } from '@/lib/blog';
 
 /** この印があるブラウザは数えない（自分で読んだぶんを外すため） */
 const OPT_OUT_KEY = 'blog-views-off';
@@ -20,29 +18,28 @@ function isOptedOut(): boolean {
 }
 
 /**
- * 記事が開かれたことを知らせる。ページは作り置き（ISR）なので、ブラウザから送る。
- * 読み直しで増えないように、同じタブでは1記事につき1日1回だけ。画面には何も出さない
+ * ページが開かれるたびに知らせる（読み直しも1回と数える）。ページは作り置き（ISR）なので、ブラウザから送る。
+ * 画面には何も出さない
  */
-export function ViewCounter({ locale, slug }: { locale: Locale; slug: string }) {
+export function ViewCounter({ path, target }: { path: '/api/blog/views' | '/api/page-views'; target: Record<string, string> }) {
+  const body = JSON.stringify(target);
+  // 開発中は effect が2回動くので、1回の表示で2回送らないように覚えておく
+  const sent = useRef<string | null>(null);
+
   useEffect(() => {
+    if (sent.current === body) return;
+    sent.current = body;
     const send = async () => {
-      const seenKey = `viewed:${locale}/${slug}:${blogDateKey(new Date())}`;
       try {
-        if (isOptedOut() || window.sessionStorage.getItem(seenKey)) return;
-        // 送る前に印を付けて、二重に送らないようにする
-        window.sessionStorage.setItem(seenKey, '1');
-        await apiFetch('/api/blog/views', {
-          method: 'POST',
-          body: JSON.stringify({ locale, slug }),
-          keepalive: true,
-        });
+        if (isOptedOut()) return;
+        await apiFetch(path, { method: 'POST', body, keepalive: true });
       } catch (error) {
-        // 数えられなくても記事は読めるので、画面には出さない
-        console.warn('Failed to count the article view:', error);
+        // 数えられなくてもページは読めるので、画面には出さない
+        console.warn('Failed to count the page view:', error);
       }
     };
     send();
-  }, [locale, slug]);
+  }, [path, body]);
 
   return null;
 }

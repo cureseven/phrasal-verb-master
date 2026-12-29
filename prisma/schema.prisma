@@ -254,10 +254,39 @@ model BlogViewCount {
   postId String   @map("post_id")
   day    DateTime @db.Date
   count  Int      @default(0)
+  /// 検索エンジンなどの巡回が開いた回数（count には入れない）
+  botCount Int @default(0) @map("bot_count")
 
   post BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade)
 
   @@id([postId, day])
   @@index([day])
   @@map("blog_view_counts")
+}
+
+/// 動詞・副詞/前置詞・句動詞のページが読まれた回数を、日（日本時間）ごとに数える。表示言語は分けない
+model PageViewCount {
+  kind  String
+  slug  String
+  day   DateTime @db.Date
+  count Int      @default(0)
+  /// 検索エンジンなどの巡回が開いた回数（count には入れない）
+  botCount Int @default(0) @map("bot_count")
+
+  @@id([kind, slug, day])
+  @@index([day])
+  @@map("page_view_counts")
+}
+
+/// ログインの試行の記録。パスワードの総当たりを止めるためで、15分を過ぎたものは消す
+model LoginAttempt {
+  id        String   @id @default(uuid())
+  emailKey  String   @map("email_key")
+  ipKey     String   @map("ip_key")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([emailKey, createdAt])
+  @@index([ipKey, createdAt])
+  @@index([createdAt])
+  @@map("login_attempts")
 }

@@ -200,6 +200,7 @@ export const ja = {
     PASSWORD_REQUIRED: 'パスワードを入力してください。',
     EMAIL_TAKEN: 'このメールアドレスは既に登録されています。',
     INVALID_CREDENTIALS: 'メールアドレスまたはパスワードが正しくありません。',
+    TOO_MANY_ATTEMPTS: 'ログインの試行が多すぎます。15分ほど待ってから再度お試しください。',
     WRONG_PASSWORD: 'パスワードが正しくありません。',
     USERNAME_REQUIRED: 'ユーザー名を入力してください。',
     USERNAME_TOO_LONG: 'ユーザー名は30文字以内で入力してください。',

@@ -1,3 +1,4 @@
+import type { PageKind } from '@/lib/pageKind';
 import type { Locale } from '@/i18n/config';
 
 /** 全言語分の文言（{ ja: '...', zh: '...' }） */
@@ -64,6 +65,8 @@ export interface AdminPostsOverview {
 export interface AdminViewAnalytics {
   /** 公開中の記事と、期間内に読まれた記事 */
   posts: { id: string; title: string }[];
-  /** day は日本時間の YYYY-MM-DD。読まれなかった日は入らない */
-  views: { postId: string; day: string; count: number }[];
+  /** day は日本時間の YYYY-MM-DD。読まれなかった日は入らない。count は人、bots は巡回が開いた回数 */
+  views: { postId: string; day: string; count: number; bots: number }[];
+  /** 動詞・副詞/前置詞・句動詞のページの、種類ごと・日ごとの合計 */
+  pageViews: { kind: PageKind; day: string; count: number; bots: number }[];
 }

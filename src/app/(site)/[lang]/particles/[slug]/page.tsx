@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { HubPage } from '@/components/HubPage';
+import { ViewCounter } from '@/components/ViewCounter';
 import { HTML_LANG, isLocale, LOCALES, type Locale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
 import { SITE_URL } from '@/lib/site';
@@ -52,5 +53,10 @@ export default async function ParticlePage({ params }: PageProps<'/[lang]/partic
   if (!hub) {
     notFound();
   }
-  return <HubPage lang={lang} kind="particles" hub={hub} pageUrl={`${SITE_URL}${pathFor(lang, hub.name)}`} />;
+  return (
+    <>
+      <HubPage lang={lang} kind="particles" hub={hub} pageUrl={`${SITE_URL}${pathFor(lang, hub.name)}`} />
+      <ViewCounter path="/api/page-views" target={{ kind: 'particle', slug: hub.name }} />
+    </>
+  );
 }

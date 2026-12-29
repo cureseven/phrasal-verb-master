@@ -98,7 +98,7 @@ export default async function BlogPostPage({ params }: PageProps<'/[lang]/blog/[
             <MarkdownBody body={post.body} verbs={verbs} locale={lang} />
           </div>
         </article>
-        <ViewCounter locale={lang} slug={post.slug} />
+        <ViewCounter path="/api/blog/views" target={{ locale: lang, slug: post.slug }} />
         {mentioned.length > 0 && (
           <section className="mt-8">
             <div className="flex flex-wrap items-center justify-between gap-3">

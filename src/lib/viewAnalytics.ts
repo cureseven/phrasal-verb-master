@@ -10,9 +10,30 @@ export const VIEW_RANGES = [
 
 export type ViewRange = (typeof VIEW_RANGES)[number]['key'];
 
+/** 誰の閲覧を数えるか */
+export const VISITOR_FILTERS = [
+  { key: 'people', label: 'People' },
+  { key: 'bots', label: 'Bots' },
+  { key: 'all', label: 'All' },
+] as const;
+
+export type VisitorFilter = (typeof VISITOR_FILTERS)[number]['key'];
+
+/** 選んだ人・巡回の回数を count に入れ直す */
+export const withVisitor = <T extends { count: number; bots: number }>(rows: T[], visitor: VisitorFilter): T[] =>
+  rows.map((row) => ({
+    ...row,
+    count: visitor === 'people' ? row.count : visitor === 'bots' ? row.bots : row.count + row.bots,
+  }));
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export const formatViewCount = (count: number) => `${count} ${count === 1 ? 'view' : 'views'}`;
+export const formatBotCount = (count: number) => `${count} bot ${count === 1 ? 'visit' : 'visits'}`;
+
+/** グラフの見出しに出す合計。人を含むときも、巡回が何回来たかを並べて出す */
+export const formatTotals = (total: number, bots: number, visitor: VisitorFilter) =>
+  visitor === 'bots' ? formatBotCount(bots) : `${formatViewCount(total)} · ${formatBotCount(bots)}`;
 
 const toKey = (date: Date) => date.toISOString().slice(0, 10);
 const addDays = (date: Date, days: number) => new Date(date.getTime() + days * DAY_MS);
@@ -25,15 +46,9 @@ function bucketStarts(range: ViewRange, today: string): { starts: string[]; step
   return { starts: Array.from({ length }, (_, i) => toKey(addDays(last, (i - length + 1) * step))), step };
 }
 
-/** 期間内の回数を区切りごとに足す。postId が null なら全記事。読まれなかった区切りは 0 */
-export function viewBuckets(
-  views: AdminViewAnalytics['views'],
-  range: ViewRange,
-  today: string,
-  postId: string | null,
-): Bucket[] {
+/** 期間内の回数を区切りごとに足す。数える対象は呼ぶ側で絞っておく。読まれなかった区切りは 0 */
+export function viewBuckets(views: { day: string; count: number }[], range: ViewRange, today: string): Bucket[] {
   const { starts, step } = bucketStarts(range, today);
-  const target = postId === null ? views : views.filter((v) => v.postId === postId);
   return starts.map((start) => {
     const end = toKey(addDays(new Date(`${start}T00:00:00Z`), step));
     const label = `${Number(start.slice(5, 7))}/${Number(start.slice(8, 10))}`;
@@ -42,7 +57,7 @@ export function viewBuckets(
       key: start,
       label,
       name: step === 7 ? `Week of ${fullDate}` : fullDate,
-      count: target.filter((v) => v.day >= start && v.day < end).reduce((sum, v) => sum + v.count, 0),
+      count: views.filter((v) => v.day >= start && v.day < end).reduce((sum, v) => sum + v.count, 0),
     };
   });
 }
