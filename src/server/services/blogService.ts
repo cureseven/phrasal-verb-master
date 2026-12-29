@@ -113,7 +113,8 @@ export class BlogService {
     if (current.publishedAt && current.slug !== input.slug) {
       throw new HttpError("A published post's URL can't be changed.", 400);
     }
-    const publishedAt = current.publishedAt ?? (input.isPublished ? new Date() : null);
+    // 下書きには書き起こしの日が入っていることがあるので、公開に切り替えたら公開した日時にする
+    const publishedAt = input.isPublished && !current.isPublished ? new Date() : current.publishedAt;
     return withUniqueSlug(() => prisma.blogPost.update({ where: { id }, data: { ...input, publishedAt } }));
   }
 

@@ -239,7 +239,7 @@ model BlogPost {
   title       String
   body        String // Markdown
   isPublished Boolean   @default(false) @map("is_published")
-  publishedAt DateTime? @map("published_at") // 初めて公開した日時。非公開に戻しても残す
+  publishedAt DateTime? @map("published_at") // 公開に切り替えた日時。非公開に戻しても残す。下書きには書き起こしの日が入ることがある
   createdAt   DateTime  @default(now()) @map("created_at")
   updatedAt   DateTime  @updatedAt @map("updated_at")
 
