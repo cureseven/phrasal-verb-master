@@ -96,7 +96,7 @@ export function Header() {
             )}
           </nav>
 
-          <ThemeToggle />
+          <ThemeToggle label={t.header.toggleTheme} />
 
           <button
             type="button"

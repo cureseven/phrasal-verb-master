@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import '../../globals.css';
 import { AdminNav } from '@/components/AdminNav';
 import { BouncingMochi } from '@/components/BouncingMochi';
+import { ThemeScript } from '@/components/ThemeScript';
 import { AdminAuthProvider } from '@/contexts/AdminAuthContext';
 
 export const metadata: Metadata = {
@@ -13,9 +14,13 @@ export const metadata: Metadata = {
 
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="h-full antialiased">
+    // data-theme は描画前にインラインスクリプトが付けるので、サーバーのHTMLとの差を許す
+    <html lang="en" className="h-full antialiased" suppressHydrationWarning>
+      <head>
+        <ThemeScript />
+      </head>
       {/* 鏡餅が本文のボタンに重ならないように、main の下の余白を広げる（body に足すと画面より縦に長くなる） */}
-      <body className="relative min-h-full flex flex-col bg-gray-100 text-gray-800 [&_main]:pb-16 sm:[&_main]:pb-20">
+      <body className="relative min-h-full flex flex-col bg-gray-100 text-gray-800 dark:bg-gray-50 [&_main]:pb-16 sm:[&_main]:pb-20">
         <AdminAuthProvider>
           <div className="flex flex-1 flex-col sm:flex-row">
             <AdminNav />

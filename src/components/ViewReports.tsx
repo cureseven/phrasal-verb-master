@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { apiFetch } from '@/lib/api';
 import type { PageKind } from '@/lib/pageKind';
 import { formatViewCount, topViews, VIEW_RANGES, viewBuckets, viewTotals, type ViewRange } from '@/lib/viewAnalytics';
+import { PostThumbnail } from '@/components/PostThumbnail';
 import { ViewsChart } from '@/components/ViewsChart';
 import { AdminViewAnalytics } from '@/types/admin';
 
@@ -81,8 +82,8 @@ function Popular({
   items,
 }: {
   title: string;
-  /** color があれば、グラフの線の色として名前の前に出す */
-  items: { key: string; name: string; note?: string; color?: string; count: number }[];
+  /** color があれば、グラフの線の色として名前の前に出す。thumbnailUrl は記事の一覧だけで渡す */
+  items: { key: string; name: string; note?: string; color?: string; thumbnailUrl?: string | null; count: number }[];
 }) {
   return (
     <div className="mt-3 border-t border-gray-100 pt-2">
@@ -96,6 +97,9 @@ function Popular({
               <span className="w-4 shrink-0 text-right text-gray-400">{i + 1}</span>
               {item.color && (
                 <span className="h-2 w-2 shrink-0 self-center rounded-full" style={{ backgroundColor: item.color }} />
+              )}
+              {item.thumbnailUrl !== undefined && (
+                <PostThumbnail url={item.thumbnailUrl} className="h-7 w-12 self-center rounded" />
               )}
               <span className="min-w-0 truncate">{item.name}</span>
               {item.note && <span className="shrink-0 text-xs text-gray-400">{item.note}</span>}
@@ -169,10 +173,11 @@ function ViewReport({ analytics, showArticleList }: { analytics: AdminViewAnalyt
   const target = postId === null ? analytics.views : analytics.views.filter((v) => v.postId === postId);
   const buckets = viewBuckets(target, range, today);
   const totals = viewTotals(analytics.views, (v) => v.postId, range, today);
-  const titles = new Map(analytics.posts.map((post) => [post.id, post.title]));
+  const byId = new Map(analytics.posts.map((post) => [post.id, post]));
   const popular = topViews(totals, POPULAR_LIMIT).map(([id, count], i) => ({
     key: id,
-    name: titles.get(id) ?? id,
+    name: byId.get(id)?.title ?? id,
+    thumbnailUrl: byId.get(id)?.thumbnailUrl ?? null,
     color: LINE_COLORS[i],
     count,
   }));
@@ -225,7 +230,7 @@ function ViewReport({ analytics, showArticleList }: { analytics: AdminViewAnalyt
             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
           />
           <ul className="mt-2 divide-y divide-gray-100">
-            {[{ id: null, title: 'All articles' }, ...matched].map((post) => (
+            {[{ id: null, title: 'All articles', thumbnailUrl: null }, ...matched].map((post) => (
               <li key={post.id ?? 'all'}>
                 <button
                   type="button"
@@ -235,7 +240,8 @@ function ViewReport({ analytics, showArticleList }: { analytics: AdminViewAnalyt
                     postId === post.id ? 'bg-emerald-50 font-semibold text-emerald-800' : 'text-gray-700 hover:bg-gray-50'
                   }`}
                 >
-                  <span className="min-w-0 truncate">{post.title}</span>
+                  <PostThumbnail url={post.thumbnailUrl} className="h-9 w-16 rounded-md" />
+                  <span className="min-w-0 flex-1 truncate">{post.title}</span>
                   {post.id !== null && (
                     <span className="shrink-0 text-gray-500">{formatViewCount(totals.get(post.id) ?? 0)}</span>
                   )}

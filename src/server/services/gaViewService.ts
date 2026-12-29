@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken';
 import { isLocale } from '@/i18n/config';
+import { firstImageUrl } from '@/lib/blog';
 import type { PageKind } from '@/lib/pageKind';
 import { isVerbName } from '@/lib/verbSlug';
 import { HttpError } from '@/server/http';
@@ -165,13 +166,17 @@ export class GaViewService {
     const [posts, { rows, timeZone }] = await Promise.all([
       prisma.blogPost.findMany({
         where: { isPublished: true },
-        select: { id: true, title: true, locale: true, slug: true },
+        select: { id: true, title: true, locale: true, slug: true, body: true },
         orderBy: { publishedAt: 'desc' },
       }),
       fetchPageViews(),
     ]);
     // グラフの右端の日は、GA の日付と同じ時間帯で決める
     const today = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-    return { posts: posts.map(({ id, title }) => ({ id, title })), today, ...toViewRows(rows, posts) };
+    return {
+      posts: posts.map(({ id, title, body }) => ({ id, title, thumbnailUrl: firstImageUrl(body) })),
+      today,
+      ...toViewRows(rows, posts),
+    };
   }
 }

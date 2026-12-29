@@ -1,12 +1,10 @@
 'use client';
 
 import { useEffect, useLayoutEffect } from 'react';
-import { useI18n } from '@/i18n/I18nContext';
 import { applyTheme, DARK_SCHEME_QUERY, readStoredTheme, resolveTheme, storeTheme } from '@/lib/theme';
 
-export function ThemeToggle() {
-  const { t } = useI18n();
-
+/** 管理画面（辞書を使わない）でも使うので、ボタンの名前は呼ぶ側が渡す */
+export function ThemeToggle({ label }: { label: string }) {
   // 言語の切り替えで<html>が作り直されると属性が消えるので、表示のたびに付け直す
   useLayoutEffect(() => {
     applyTheme(resolveTheme());
@@ -33,8 +31,8 @@ export function ThemeToggle() {
       type="button"
       onClick={toggle}
       className="flex items-center justify-center w-9 h-9 rounded-full text-gray-600 hover:bg-gray-100"
-      aria-label={t.header.toggleTheme}
-      title={t.header.toggleTheme}
+      aria-label={label}
+      title={label}
     >
       {/* アイコンは押した先のテーマ（明るい画面では月、暗い画面では太陽）。CSSで切り替える */}
       <svg

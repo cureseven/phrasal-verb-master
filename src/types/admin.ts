@@ -50,6 +50,11 @@ export interface AdminBlogPostSummary {
   updatedAt: string;
 }
 
+/** 記事一覧の1件。thumbnailUrl は本文で最初の画像 */
+export interface AdminBlogListItem extends AdminBlogPostSummary {
+  thumbnailUrl: string | null;
+}
+
 export interface AdminBlogPost extends AdminBlogPostSummary {
   body: string;
 }
@@ -63,8 +68,8 @@ export interface AdminPostsOverview {
 
 /** 分析ページ（GET /api/admin/analytics）のレスポンス。直近1年ぶん */
 export interface AdminViewAnalytics {
-  /** 公開中の記事 */
-  posts: { id: string; title: string }[];
+  /** 公開中の記事。thumbnailUrl は本文で最初の画像 */
+  posts: { id: string; title: string; thumbnailUrl: string | null }[];
   /** Googleアナリティクスの時間帯での今日（YYYY-MM-DD） */
   today: string;
   /** 記事の日ごとの表示回数。表示がなかった日は入らない */

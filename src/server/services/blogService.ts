@@ -1,5 +1,6 @@
 import { Prisma } from '@/generated/prisma/client';
 import type { Locale } from '@/i18n/config';
+import { firstImageUrl } from '@/lib/blog';
 import { createVerbFinder, type LinkableVerb } from '@/lib/linkPhrasalVerbs';
 import { HttpError } from '@/server/http';
 import { prisma } from '@/server/lib/prisma';
@@ -84,11 +85,13 @@ export class BlogService {
     };
   }
 
-  listForAdmin() {
-    return prisma.blogPost.findMany({
-      select: { id: true, slug: true, title: true, isPublished: true, publishedAt: true, updatedAt: true },
+  /** 本文は返さず、一覧の小さな画像に使うURLだけを添える */
+  async listForAdmin() {
+    const posts = await prisma.blogPost.findMany({
+      select: { id: true, slug: true, title: true, body: true, isPublished: true, publishedAt: true, updatedAt: true },
       orderBy: { updatedAt: 'desc' },
     });
+    return posts.map(({ body, ...post }) => ({ ...post, thumbnailUrl: firstImageUrl(body) }));
   }
 
   async getForAdmin(id: string) {
