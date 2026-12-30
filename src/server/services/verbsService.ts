@@ -379,6 +379,16 @@ export class VerbsService {
     };
   }
 
+  /** 動詞と副詞/前置詞それぞれの意味。登録していない語は null */
+  async getWordMeanings(verb: string, particle: string): Promise<{ verb: string | null; particle: string | null }> {
+    const [foundVerb, foundParticle] = await Promise.all([
+      prisma.verb.findUnique({ where: { name: verb }, select: { meaningJa: true } }),
+      // forward to のような2語の形は、先頭の語の意味を使う
+      prisma.particle.findUnique({ where: { name: particle.split(' ')[0] }, select: { meaningJa: true } }),
+    ]);
+    return { verb: foundVerb?.meaningJa ?? null, particle: foundParticle?.meaningJa ?? null };
+  }
+
   async hasHub(kind: HubKind, name: string): Promise<boolean> {
     const where = { where: { name } };
     return (await (kind === 'verbs' ? prisma.verb.count(where) : prisma.particle.count(where))) > 0;
