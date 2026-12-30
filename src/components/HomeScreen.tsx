@@ -16,6 +16,8 @@ export function HomeScreen() {
     { title: t.home.benefitListTitle, body: t.home.benefitListBody, imageUrl: mediaUrl('illustrations/home-list-5a36458b.svg') },
     { title: t.home.benefitRecordTitle, body: t.home.benefitRecordBody, imageUrl: mediaUrl('illustrations/home-record-a81e1cdc.svg') },
     { title: t.home.benefitFavoriteTitle, body: t.home.benefitFavoriteBody, imageUrl: mediaUrl('illustrations/home-favorite-440328c7.svg') },
+    { title: t.home.benefitRandomTitle, body: t.home.benefitRandomBody, imageUrl: mediaUrl('illustrations/home-random-1251a5af.svg') },
+    { title: t.home.benefitUnseenTitle, body: t.home.benefitUnseenBody, imageUrl: mediaUrl('illustrations/home-unseen-acc9532d.svg') },
     { title: t.home.benefitRequestTitle, body: t.home.benefitRequestBody, imageUrl: mediaUrl('illustrations/home-request-256d2fe8.svg') },
   ];
 

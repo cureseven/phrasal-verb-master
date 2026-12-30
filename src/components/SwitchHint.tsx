@@ -1,13 +1,45 @@
 'use client';
 
-import Image from 'next/image';
 import { useSyncExternalStore } from 'react';
 import { createStoredFlag } from '@/lib/storedFlag';
 import { useI18n } from '@/i18n/I18nContext';
 
 const hintHidden = createStoredFlag('switchHintHidden', '吹き出しの表示');
 
-/** 単語を押すと切り替わることを、キャラクターが吹き出しで知らせる。go back で片付けると、この端末では出なくなる */
+/** 下の単語を指さしているキャラクター（形と色はアイコンと同じ） */
+function PointingMochi() {
+  return (
+    <svg viewBox="0 0 64 76" className="h-16 w-[54px] overflow-visible" aria-hidden="true">
+      <defs>
+        <linearGradient id="switch-hint-mochi" x1="20" y1="4" x2="44" y2="60" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#fda4af" />
+          <stop offset="1" stopColor="#f59e0b" />
+        </linearGradient>
+      </defs>
+      <path d="M10,44 C10,32 19,24 32,24 C45,24 54,32 54,44 C54,55 45,60 32,60 C19,60 10,55 10,44 Z" fill="url(#switch-hint-mochi)" />
+      <ellipse cx="32" cy="27" rx="15" ry="3.2" fill="#9a3412" opacity="0.18" />
+      <path d="M18,20 C18,12 24,6 32,6 C40,6 46,12 46,20 C46,27 40,31 32,31 C24,31 18,27 18,20 Z" fill="url(#switch-hint-mochi)" />
+      <ellipse cx="26" cy="12" rx="6" ry="3.2" fill="#fff" opacity="0.4" transform="rotate(-20 26 12)" />
+      <ellipse cx="22" cy="46" rx="4" ry="2.4" fill="#fb7185" opacity="0.6" />
+      <ellipse cx="42" cy="46" rx="4" ry="2.4" fill="#fb7185" opacity="0.6" />
+      <circle cx="25" cy="41" r="2.4" fill="#7c2d12" />
+      <circle cx="39" cy="41" r="2.4" fill="#7c2d12" />
+      {/* 叫んでいる口 */}
+      <path d="M26,47 Q32,58 38,47 Z" fill="#7c2d12" />
+      {/* 下の単語を指す腕と指 */}
+      <g className="switch-hint-finger">
+        <path d="M47,48 Q58,52 56,62" fill="none" stroke="#f59e0b" strokeWidth="6" strokeLinecap="round" />
+        <circle cx="56" cy="63" r="5" fill="#fbbf24" />
+        <path d="M56,66 V74" stroke="#fbbf24" strokeWidth="4" strokeLinecap="round" />
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * 単語を押すと切り替わることを、キャラクターが VERB と PARTICLE を順に指さして「Tap!」と知らせる。
+ * go back で片付けると、この端末では出なくなる
+ */
 export function SwitchHint() {
   const { t } = useI18n();
   // サーバーでは保存した値が分からないので、分かるまで出さない
@@ -18,29 +50,24 @@ export function SwitchHint() {
   }
 
   return (
-    <div className="mt-2 flex items-center justify-center gap-3">
-      <Image src="/icon.svg" alt="" width={48} height={48} unoptimized className="h-12 w-12 shrink-0" />
-      <div className="relative min-w-0 rounded-2xl border border-gray-200 bg-white px-4 py-3 text-xs text-gray-500 shadow-sm">
-        <p>
-          {t.card.switchHint.map((phrase) => (
-            <span key={phrase} className="inline-block">
-              {phrase}
-            </span>
-          ))}
-        </p>
-        <button
-          type="button"
-          onClick={() => hintHidden.store(true)}
-          className="absolute -top-3 -right-3 rounded-full border border-gray-200 bg-white px-2 py-0.5 text-[11px] whitespace-nowrap text-gray-400 shadow-sm hover:text-indigo-600"
-        >
-          go back <span aria-hidden="true">×</span>
-        </button>
-        {/* 左のキャラクターに向けた吹き出しのしっぽ */}
-        <span
-          aria-hidden="true"
-          className="absolute top-1/2 -left-[5px] h-2.5 w-2.5 -translate-y-1/2 rotate-45 border-b border-l border-gray-200 bg-white"
-        />
+    // 下の2枚のカードと同じ幅にして、指がそれぞれのカードの上に来るようにする
+    <div className="relative mt-2 -mb-2 h-[72px] w-full sm:-mb-5">
+      <p className="sr-only">{t.card.switchHint.join(' ')}</p>
+      <div aria-hidden="true" className="switch-hint-walker absolute bottom-0 -translate-x-1/2">
+        <div className="switch-hint-jumper relative">
+          <PointingMochi />
+          <span className="switch-hint-shout absolute top-0 left-full ml-1 rounded-2xl border border-gray-200 bg-white px-3 py-1 text-base font-bold whitespace-nowrap text-rose-500 shadow-sm">
+            Tap!
+          </span>
+        </div>
       </div>
+      <button
+        type="button"
+        onClick={() => hintHidden.store(true)}
+        className="absolute -top-4 right-0 rounded-full border border-gray-200 bg-white px-2 py-0.5 text-[11px] whitespace-nowrap text-gray-400 shadow-sm hover:text-indigo-600"
+      >
+        go back <span aria-hidden="true">×</span>
+      </button>
     </div>
   );
 }

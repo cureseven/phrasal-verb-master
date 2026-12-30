@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
+import { BlogShare } from '@/components/BlogShare';
 import { MarkdownBody } from '@/components/MarkdownBody';
 import { PhrasalCard } from '@/components/PhrasalCard';
 import { SpeechSpeedToggle } from '@/components/SpeechSpeedToggle';
@@ -96,6 +97,7 @@ export default async function BlogPostPage({ params }: PageProps<'/[lang]/blog/[
           <div className="mt-6">
             <MarkdownBody body={post.body} verbs={verbs} locale={lang} />
           </div>
+          <BlogShare url={`${SITE_URL}/${lang}/blog/${post.slug}`} title={post.title} />
         </article>
         {mentioned.length > 0 && (
           <section className="mt-8">
