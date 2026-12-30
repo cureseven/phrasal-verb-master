@@ -21,6 +21,8 @@ export function FlashcardDemo() {
   const [card, setCard] = useState<PhrasalVerb | null>(null);
   const [showMeaning, setShowMeaning] = useState(false);
   const [alwaysShow, setAlwaysShow] = useState(false);
+  // 案内のキャラクターが指すカード。押された方とは別の方へ移る
+  const [hintTarget, setHintTarget] = useState<RelatedType>('particle');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -40,6 +42,7 @@ export function FlashcardDemo() {
 
   const handleWordClick = async (clickedType: RelatedType) => {
     if (!card) return;
+    setHintTarget(clickedType === 'verb' ? 'particle' : 'verb');
     // クリックした方を変えたいので、逆側（変えたくない方）を固定条件として問い合わせる
     const fixedType: RelatedType = clickedType === 'verb' ? 'particle' : 'verb';
     const fixedValue = fixedType === 'verb' ? card.verb : card.particle;
@@ -78,7 +81,7 @@ export function FlashcardDemo() {
 
   return (
     <div className="flex flex-col items-center w-full max-w-md mx-auto gap-3 sm:gap-6">
-      <SwitchHint />
+      <SwitchHint target={hintTarget} />
 
       <div className="flex gap-3 w-full sm:gap-4">
         <button
