@@ -26,21 +26,19 @@ function PointingMochi() {
       <circle cx="39" cy="41" r="2.4" fill="#7c2d12" />
       {/* 叫んでいる口 */}
       <path d="M26,47 Q32,58 38,47 Z" fill="#7c2d12" />
-      {/* 下の単語を指す腕と指 */}
-      <g className="switch-hint-finger">
-        <path d="M47,48 Q58,52 56,62" fill="none" stroke="#f59e0b" strokeWidth="6" strokeLinecap="round" />
-        <circle cx="56" cy="63" r="5" fill="#fbbf24" />
-        <path d="M56,66 V74" stroke="#fbbf24" strokeWidth="4" strokeLinecap="round" />
+      {/* 下の単語を指す、楕円の手 */}
+      <g className="switch-hint-hand">
+        <ellipse cx="54" cy="60" rx="7" ry="11" fill="url(#switch-hint-mochi)" transform="rotate(-28 54 60)" />
       </g>
     </svg>
   );
 }
 
 /**
- * 単語を押すと切り替わることを、キャラクターが VERB と PARTICLE を順に指さして「Tap!」と知らせる。
+ * 単語を押すと切り替わることを、キャラクターが target のカードを指して知らせる。
  * go back で片付けると、この端末では出なくなる
  */
-export function SwitchHint() {
+export function SwitchHint({ target }: { target: 'verb' | 'particle' }) {
   const { t } = useI18n();
   // サーバーでは保存した値が分からないので、分かるまで出さない
   const hidden = useSyncExternalStore(hintHidden.subscribe, hintHidden.read, () => true);
@@ -50,13 +48,21 @@ export function SwitchHint() {
   }
 
   return (
-    // 下の2枚のカードと同じ幅にして、指がそれぞれのカードの上に来るようにする
+    // 下の2枚のカードと同じ幅にして、手がそれぞれのカードの上に来るようにする
     <div className="relative mt-2 -mb-2 h-[72px] w-full sm:-mb-5">
       <p className="sr-only">{t.card.switchHint.join(' ')}</p>
-      <div aria-hidden="true" className="switch-hint-walker absolute bottom-0 -translate-x-1/2">
-        <div className="switch-hint-jumper relative">
+      <div
+        aria-hidden="true"
+        className={`switch-hint-walker absolute bottom-0 -translate-x-1/2 ${target === 'verb' ? 'left-[22%]' : 'left-[72%]'}`}
+      >
+        {/* 移るたびに作り直して、跳ねる動きと「Tap!」をもう一度出す */}
+        <div key={target} className="switch-hint-jumper relative">
           <PointingMochi />
-          <span className="switch-hint-shout absolute top-0 left-full ml-1 rounded-2xl border border-gray-200 bg-white px-3 py-1 text-base font-bold whitespace-nowrap text-rose-500 shadow-sm">
+          <span
+            className={`switch-hint-pop absolute top-0 rounded-2xl border border-gray-200 bg-white px-3 py-1 text-sm font-semibold whitespace-nowrap text-gray-500 shadow-sm ${
+              target === 'verb' ? 'left-full ml-2 origin-left' : 'right-full mr-1 origin-right'
+            }`}
+          >
             Tap!
           </span>
         </div>
