@@ -1,3 +1,6 @@
+/** X に出すときに必ず付けるタグ */
+export const X_BRAND_TAG = '#phrasalverbmaster';
+
 /** X の投稿の文字数の上限（無料のアカウント） */
 export const X_MAX_LENGTH = 280;
 /** X はURLを長さに関わらず23文字と数える */

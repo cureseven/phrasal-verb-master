@@ -125,7 +125,7 @@ export function AdminBlogEditor({ post }: { post?: AdminBlogPost }) {
             <span className="ml-2 text-gray-400">Public page: /ja/blog/{saved.slug}</span>
           )}
         </p>
-        {isPublished && saved && <AdminShare postId={saved.id} justPublished={justPublished} />}
+        {isPublished && saved && <AdminShare postId={saved.id} slug={saved.slug} justPublished={justPublished} />}
       </div>
 
       <label className="flex flex-col gap-1 text-sm text-gray-700">

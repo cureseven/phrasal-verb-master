@@ -97,6 +97,14 @@ function textValues(node: Nodes): string[] {
   return 'children' in node ? node.children.flatMap(textValues) : [];
 }
 
+/** 1つの文に最初に出てくる登録済みの句動詞と、その文の中で実際に書かれている形（took on など） */
+export function findPhraseInSentence<T extends LinkableVerb>(sentence: string, verbs: T[]): { verb: T; text: string } | null {
+  const entries = verbs.map((verb) => ({ ...toPattern(verb, DEFAULT_LOCALE), verb }));
+  const [match] = findMatches(sentence, entries);
+  const found = match && entries.find((entry) => entry.href === match.href);
+  return found ? { verb: found.verb, text: sentence.slice(match.start, match.end) } : null;
+}
+
 /** Markdown の本文に出てくる登録済みの句動詞を、出てくる順に1回ずつ返す関数を作る。照合のしかたはリンク化と同じ */
 export function createVerbFinder<T extends LinkableVerb>(verbs: T[]): (markdown: string) => T[] {
   const entries = verbs.map((verb) => ({ ...toPattern(verb, DEFAULT_LOCALE), verb }));

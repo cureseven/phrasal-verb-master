@@ -213,6 +213,46 @@ body {
   to { transform: translateX(0); }
 }
 
+/* トップの「Tap!」: VERB の上（左寄り）と PARTICLE の上（右寄り）を、4秒ごとに行き来する。指の位置がカードの中ほどに来る */
+@keyframes switch-hint-walk {
+  0%, 40% { left: 22%; }
+  50%, 90% { left: 68%; }
+  100% { left: 22%; }
+}
+
+@keyframes switch-hint-jump {
+  0%, 40%, 50%, 90%, 100% { transform: translateY(0); }
+  45%, 95% { transform: translateY(-14px); }
+}
+
+/* 着いたら「Tap!」が飛び出して、指で2回つつく */
+@keyframes switch-hint-shout {
+  0%, 50%, 100% { transform: scale(0); }
+  8%, 38%, 58%, 88% { transform: scale(1); }
+  5%, 55% { transform: scale(1.25); }
+  42%, 92% { transform: scale(0); }
+}
+
+@keyframes switch-hint-poke {
+  0%, 10%, 20%, 30%, 40%, 50%, 60%, 70%, 80%, 90%, 100% { transform: translateY(0); }
+  15%, 25%, 65%, 75% { transform: translateY(4px); }
+}
+
+.switch-hint-walker { left: 22%; animation: switch-hint-walk 4s ease-in-out infinite; }
+.switch-hint-jumper { animation: switch-hint-jump 4s ease-in-out infinite; }
+.switch-hint-shout { transform-origin: left center; animation: switch-hint-shout 4s ease-out infinite; }
+.switch-hint-finger { animation: switch-hint-poke 4s ease-in-out infinite; }
+
+/* 動きを減らす設定では、VERB の上で止める */
+@media (prefers-reduced-motion: reduce) {
+  .switch-hint-walker,
+  .switch-hint-jumper,
+  .switch-hint-shout,
+  .switch-hint-finger {
+    animation: none;
+  }
+}
+
 /* 動きを減らす設定では一瞬で終わらせる（終わりの通知は届く） */
 @media (prefers-reduced-motion: reduce) {
   .mochi-motion,
