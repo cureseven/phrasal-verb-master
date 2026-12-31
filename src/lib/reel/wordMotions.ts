@@ -840,6 +840,137 @@ const VERBS: Record<string, Motion> = {
       poly(p, '#fcd9b8', [[x - 10, y - 24], [x + 10, y - 24], [x, y]]);
     });
   },
+  act: (p, t) => {
+    const v = span(t, 0.3, 1.2);
+    poly(p, '#fde68a', [[235, F - 300], [325, F - 300], [440, F + 20], [120, F + 20]]);
+    p.box(20, F - 300, mix(160, 70, v), 320, 14, '#ef4444');
+    p.box(540 - mix(160, 70, v), F - 300, mix(160, 70, v), 320, 14, '#ef4444');
+    who(p, 280, F - (t > 1.4 ? hop(t, 6, 26) : 0), v < 1 ? 'think' : 'joy', 'gold', { rotate: t > 1.4 ? 10 * Math.sin(t * 6) : 0 });
+  },
+  adapt: (p, t) => {
+    const v = span(t, 0.6, 2);
+    p.box(20, F - 250, 260, 270, 24, '#fde68a');
+    p.box(290, F - 250, 250, 270, 24, '#bfdbfe');
+    who(p, mix(140, 415, v), F - (v > 0 && v < 1 ? hop(t, 9, 20) : 0), v < 1 ? 'think' : 'joy', v < 0.6 ? 'gold' : 'blue');
+    if (v >= 1) p.pop(span(t, 2, 2.3), 500, F - 210, () => p.star(500, F - 210, 34));
+  },
+  belong: (p, t) => {
+    const v = span(t, 0.4, 1.9);
+    p.ctx.save();
+    p.ctx.setLineDash([16, 14]);
+    p.stroke(BLUE, 9, (c) => c.ellipse(345, F - 65, 200, 130, 0, 0, Math.PI * 2));
+    p.ctx.restore();
+    who(p, 240, F, v < 1 ? 'happy' : 'joy', 'blue', { scale: 2.2 });
+    who(p, 465, F, v < 1 ? 'happy' : 'joy', 'blue', { scale: 2.2 });
+    who(p, mix(70, 352, v), F + 30 - (v < 1 ? hop(t, 9, 20) : 0), v < 1 ? 'think' : 'joy', 'warm', { scale: 2.4 });
+  },
+  bend: (p, t) => {
+    const v = span(t, 0.6, 2);
+    p.stroke(WOOD, 26, (c) => {
+      c.moveTo(400, F);
+      c.quadraticCurveTo(400, F - 230, mix(400, 520, v), mix(F - 290, F - 180, v));
+    });
+    who(p, 170, F, v < 1 ? 'happy' : 'joy', 'gold', { rotate: 34 * v });
+  },
+  compare: (p, t) => {
+    const v = span(t, 0.4, 1.8);
+    who(p, 120, F, v < 1 ? 'think' : 'joy', 'blue');
+    p.box(300, F - 40 - 80 * v, 80, 40 + 80 * v, 14, '#f472b6');
+    p.box(420, F - 40 - 190 * v, 80, 40 + 190 * v, 14, '#4ade80');
+  },
+  decide: (p, t) => {
+    const v = span(t, 1.2, 1.7);
+    p.box(382, F - 290, 24, 290, 8, '#92400e');
+    poly(p, v > 0 ? '#4ade80' : GREY, [[290, F - 280], [470, F - 280], [510, F - 245], [470, F - 210], [290, F - 210]]);
+    poly(p, GREY, [[500, F - 185], [320, F - 185], [280, F - 150], [320, F - 115], [500, F - 115]]);
+    who(p, 120, F, v < 1 ? 'think' : 'joy', 'gold', { rotate: v < 1 ? 7 * Math.sin(t * 7) : 0 });
+    p.pop(v, 390, F - 245, () => p.text('✓', 390, F - 222, 80, { color: '#fff' }));
+  },
+  divide: (p, t) => {
+    const cut = span(t, 0.4, 1.3);
+    const v = span(t, 1.4, 2.2);
+    who(p, 110, F, v < 1 ? 'think' : 'joy', 'gold', { scale: 3 });
+    p.box(268 - 34 * v, F - 150, 112, 150, 14, '#a78bfa');
+    p.box(380 + 34 * v, F - 150, 112, 150, 14, '#f472b6');
+    if (v < 1) p.stroke(INK, 8, (c) => {
+      c.moveTo(380, F - 230);
+      c.lineTo(380, F - 230 + 250 * cut);
+    });
+  },
+  face: (p, t) => {
+    const v = span(t, 0.5, 1.6);
+    p.box(330, F - 290, 180, 290, 80, WOOD);
+    p.box(348, F - 272, 144, 254, 64, '#e0f2fe');
+    who(p, 420, F - 30, v < 1 ? 'think' : 'joy', 'gold', { scale: 2.2, rotate: -10 * v });
+    who(p, mix(90, 190, v), F, v < 1 ? 'think' : 'joy', 'gold', { rotate: 10 * v });
+  },
+  feel: (p, t) => {
+    who(p, 280, F - hop(t, 3, 12), t < 0.8 ? 'happy' : 'joy', 'warm');
+    [[100, F - 130], [460, F - 150], [180, F - 270], [390, F - 275]].forEach(([x, y], i) => {
+      const v = span(t, 0.4 + i * 0.4, 0.9 + i * 0.4);
+      p.pop(v, x, y, () => p.text('♥', x, y + 24 - 8 * Math.sin(t * 4 + i), 76, { color: ROSE }));
+    });
+  },
+  lead: (p, t) => {
+    const x = mix(280, 400, span(t, 0.3, 2.5));
+    p.stroke(INK, 10, (c) => {
+      c.moveTo(x + 75, F);
+      c.lineTo(x + 75, F - 230);
+    });
+    poly(p, '#fb7185', [[x + 75, F - 230], [x + 135, F - 205], [x + 75, F - 180]]);
+    who(p, x - 240, F - hop(t + 0.4, 9, 18), 'happy', 'warm', { scale: 1.8 });
+    who(p, x - 135, F - hop(t + 0.2, 9, 18), 'happy', 'blue', { scale: 2 });
+    who(p, x, F - hop(t, 9, 18), 'joy', 'gold', { scale: 2.6 });
+  },
+  lie: (p, t) => {
+    const v = span(t, 0.5, 1.6);
+    p.box(120, F - 20, 380, 50, 22, '#fff');
+    p.box(140, F - 52, 90, 34, 16, '#bae6fd');
+    who(p, 320, F - 14, v < 1 ? 'think' : 'joy', 'blue', { sx: 1 + 0.3 * v, sy: 1 - 0.38 * v });
+    ['z', 'z', 'z'].forEach((z, i) => p.pop(span(t, 1.7 + i * 0.3, 2 + i * 0.3), 400 + i * 45, F - 170 - i * 45, () => p.text(z, 400 + i * 45, F - 170 - i * 45, 44 + i * 14, { color: INK })));
+  },
+  pair: (p, t) => {
+    const v = span(t, 0.5, 1.8);
+    const sock = (x: number, y: number) => {
+      p.box(x - 30, y - 130, 60, 130, 16, '#f472b6');
+      p.box(x - 30, y - 34, 98, 54, 24, '#f472b6');
+      p.box(x - 30, y - 108, 60, 14, 7, '#fff');
+    };
+    who(p, 90, F, v < 1 ? 'think' : 'joy', 'gold', { scale: 2.8 });
+    sock(mix(230, 290, v), F - 40);
+    sock(mix(480, 400, v), F - 40);
+    p.pop(span(t, 1.9, 2.2), 380, F - 230, () => p.text('♥', 380, F - 205, 72, { color: ROSE }));
+  },
+  remind: (p, t) => {
+    const ringing = t > 0.6;
+    who(p, 160, F, ringing ? 'wow' : 'think', 'gold');
+    turned(p, 410, F - 250, ringing ? 18 * Math.sin(t * 14) : 0, () => {
+      poly(p, AMBER, [[350, F - 160], [375, F - 250], [410, F - 270], [445, F - 250], [470, F - 160]]);
+      p.circle(410, F - 140, 18, '#b45309');
+    });
+    if (ringing) {
+      waves(p, 455, F - 200, 1, t, 0.6);
+      waves(p, 365, F - 200, -1, t, 0.6);
+    }
+  },
+  settle: (p, t) => {
+    const v = span(t, 0.3, 1.6);
+    p.box(150, F - 26, 260, 56, 28, '#a78bfa');
+    who(p, 280, mix(F - 190, F - 10, v), v < 1 ? 'happy' : 'joy', 'gold', { sx: 1 + 0.08 * span(t, 1.6, 2), sy: 1 - 0.12 * span(t, 1.6, 2) });
+  },
+  slip: (p, t) => {
+    const v = span(t, 0.8, 2);
+    p.box(150, F - 8, 370, 34, 17, '#bae6fd');
+    who(p, mix(110, 420, span(t, 0.2, 2)), F, v > 0 ? 'wow' : 'happy', 'blue', { rotate: -30 * v });
+    if (v > 0) [0, 1, 2].forEach((i) => p.box(100 + i * 18, F - 130 + i * 36, 70, 12, 6, BLUE));
+  },
+  split: (p, t) => {
+    const v = span(t, 1, 1.7);
+    who(p, 100, F, v > 0 ? 'wow' : 'think', 'gold', { scale: 3 });
+    turned(p, 350, F, -14 * v, () => poly(p, WOOD, [[260, F - 180], [370, F - 180], [345, F - 135], [378, F - 95], [345, F - 55], [370, F], [260, F]]));
+    turned(p, 420, F, 14 * v, () => poly(p, WOOD, [[372, F - 180], [490, F - 180], [490, F], [372, F], [347, F - 55], [380, F - 95], [347, F - 135]]));
+    p.pop(span(t, 1, 1.4), 370, F - 250, () => p.star(370, F - 250, 48));
+  },
 };
 
 const PARTICLES: Record<string, Motion> = {
@@ -960,6 +1091,27 @@ const PARTICLES: Record<string, Motion> = {
     p.stroke(GREY, 9, (c) => c.roundRect(330, F - 160, 160, 130, 20));
     p.ctx.restore();
     p.pop(span(t, 0.8, 1.2), 410, F - 95, () => p.text('×', 410, F - 55, 120, { color: ROSE }));
+  },
+  against: (p, t) => {
+    const push = span(t, 0.4, 1.2);
+    p.box(400, F - 260, 80, 260, 14, GREY);
+    who(p, mix(110, 325, push) + (push >= 1 ? 6 * Math.sin(t * 16) : 0), F, 'think', 'blue', { rotate: 20 * push });
+    if (push >= 1) p.pop(span(t, 1.2, 1.5), 380, F - 200, () => p.star(380, F - 200, 34));
+  },
+  home: (p, t) => {
+    const v = span(t, 0.4, 2.3);
+    poly(p, '#fb7185', [[340, F - 170], [440, F - 270], [540, F - 170]]);
+    p.box(360, F - 172, 160, 172, 10, '#fdba74');
+    p.box(412, F - 100, 56, 100, 8, '#92400e');
+    p.arrow(70, F + 35, 440, F + 35, '#fdba74', 10);
+    who(p, mix(90, 430, v), F - (v < 1 ? hop(t, 9, 22) : 0), v < 1 ? 'happy' : 'joy', 'gold', { scale: mix(3.4, 2, v) });
+  },
+  like: (p, t) => {
+    const v = span(t, 0.6, 1.6);
+    const tilt = 12 * Math.sin(t * 5);
+    who(p, 140, F, 'joy', 'blue', { rotate: tilt, scale: 3 });
+    who(p, 420, F, v < 1 ? 'think' : 'joy', 'warm', { rotate: tilt * v, scale: 3 });
+    p.pop(v, 280, F - 110, () => p.text('≈', 280, F - 80, 100, { color: ROSE }));
   },
 };
 
