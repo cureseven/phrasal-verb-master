@@ -128,7 +128,9 @@ function blankCard(p: Painter, script: ReelScript, bottom: number) {
 /** 答えの英文。出した後は、最後までずっと上に置く */
 function banner(p: Painter, script: ReelScript, v = 1) {
   const oneLine = (size: number) => sentenceLines(p, script, false, size, 900).length === 1;
-  const size = !oneLine(56) && oneLine(48) ? 48 : 56;
+  // 3行になると下の式に重なるので、2行に収まるまで小さくする
+  const twoLines = [56, 48, 42].find((pixels) => sentenceLines(p, script, false, pixels, 900).length <= 2) ?? 42;
+  const size = !oneLine(56) && oneLine(48) ? 48 : twoLines;
   const lines = sentenceLines(p, script, false, size, 900);
   const height = 90 + lines.length * 78;
   p.pop(v, WIDTH / 2, 300, () => {
@@ -245,10 +247,10 @@ function stage(p: Painter, { script, outfit }: FrameContext, mood: StoryMood, t:
   p.ctx.restore();
 }
 
-function companion(p: Painter, script: ReelScript, mood: StoryMood, t: number) {
+function companion(p: Painter, script: ReelScript, mood: StoryMood, t: number, drop = 0) {
   const faces: Record<StoryMood, art.MochiMood> = { joy: 'joy', happy: 'joy', calm: 'happy', think: 'think', worry: 'sad', sad: 'sad', wow: 'wow' };
   const { mochi: x, mochiScale } = spots(script.setting);
-  const y = script.setting === 'outside' ? 1310 : DESK_TOP;
+  const y = (script.setting === 'outside' ? 1310 : DESK_TOP) + drop;
   const hop = mood === 'joy' || mood === 'happy' ? Math.abs(Math.sin(t * 5)) * 50 : 0;
   const squash = isDown(mood) ? 0.72 : 1 + 0.03 * Math.sin(t * 8);
   p.sprite(art.mochi(faces[mood], isDown(mood) ? 'blue' : 'warm'), x, y - hop, { scale: mochiScale, sx: 1 + (1 - squash) * 0.6, sy: squash });
@@ -279,7 +281,7 @@ function drawScene(p: Painter, context: FrameContext, scene: Scene, t: number) {
     const questionY = firstRow + (rows.length - 1) * step + 124;
     const cardBottom = questionY + 60;
     // 問題の文が長いほど、人物を下げて重ならないようにする
-    const drop = Math.max(100, cardBottom - 764);
+    const drop = Math.max(100, cardBottom - 764 + (script.setting === 'outside' ? 60 : 0));
     stage(p, context, 'think', t, [full, full], true, drop);
     const spot = spots(script.setting);
     p.sprite(art.mochi('think'), spot.mochi, (script.setting === 'outside' ? 1310 : DESK_TOP - hop(5, 20)) + drop, { scale: spot.mochiScale });
@@ -314,8 +316,6 @@ function drawScene(p: Painter, context: FrameContext, scene: Scene, t: number) {
     if (isDown(beat.mood)) p.text('はぁ…', spots(script.setting).sigh, 800 - t * 14, 64, { color: '#64748b' });
     caption(p, beat.lines, 1440);
   } else if (name === 'quote') {
-    stage(p, context, second.mood, 9, script.pile ? [9, 9] : [0, 0]);
-    companion(p, script, second.mood, 9);
     // 長い文は、顔に重ならないように、2行に収まるまで小さくする
     const quoted = `「${script.ja}」`;
     const fits = [[74, 116, 780], [62, 96, 820], [54, 86, 820]] as const;
@@ -324,6 +324,9 @@ function drawScene(p: Painter, context: FrameContext, scene: Scene, t: number) {
     const height = 80 + rows.length * line;
     // 問題の英文が2行のときは、吹き出しがカードの下に隠れないようにずらす
     const top = Math.max(455, questionCard(p, script).bottom + 24);
+    const drop = Math.max(0, top + height - 730);
+    stage(p, context, second.mood, 9, script.pile ? [9, 9] : [0, 0], false, drop);
+    companion(p, script, second.mood, 9, drop);
     p.pop(t / 0.3, WIDTH / 2, top + 125, () => {
       p.box(110, top, 860, height, 90, '#fff');
       p.ctx.beginPath();
@@ -410,9 +413,16 @@ function drawScene(p: Painter, context: FrameContext, scene: Scene, t: number) {
       if (stuck) p.pop((t - 2.5) / 0.3, 820, 830, () => p.text('ピタッ！', 820, 870, 100, { color: ROSE }));
     } else {
       const looking = kind === 'look' || kind === 'check';
-      const pose = particleStage(p, script.particle, looking ? 400 : 540, 1220, looking ? 1.35 : 1.7, t - 0.8);
+      // 上へ行く動きは、大きいままだと式に重なる
+      const high = ['up', 'off', 'for'].includes(script.particle.split(' ')[0]);
+      const pose = particleStage(p, script.particle, looking ? 400 : 540, 1220, looking ? 1.35 : high ? 1.25 : 1.7, t - 0.8);
       // 見る動きでは相手は離れた所に置き、ほかの動きでは一緒に運ぶ
-      if (!looking && pose.scale > 0) itemBox(p, pose.x + 40 * pose.scale, pose.y - 24 * pose.scale, script.item, 44);
+      if (!looking && pose.scale > 0) {
+        // 長い名前の箱がキャラクターに隠れないように、横へ離す（画面からは出さない）
+        const half = Math.max(132, p.width(script.item, 44) + 44) / 2;
+        const beside = Math.max(40 * pose.scale, 27 * pose.scale + half);
+        itemBox(p, Math.min(pose.x + beside, WIDTH - half - 20), pose.y - 24 * pose.scale, script.item, 44);
+      }
       if (pose.scale > 0) p.sprite(art.mochi(looking ? 'wow' : 'joy', 'gold'), pose.x, pose.y, { scale: pose.scale * 1.1 });
       if (looking) itemBox(p, 870, 900, script.item, 52);
     }
