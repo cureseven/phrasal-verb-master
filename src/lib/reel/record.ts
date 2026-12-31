@@ -51,6 +51,20 @@ export function nextOutfit(): Outfit {
   }
 }
 
+const HIDDEN_MESSAGE = 'The tab was hidden while recording, so the video would be broken. Keep it in front and press the button again.';
+
+/** タブが表に出ているまで待つ */
+const untilVisible = () =>
+  new Promise<void>((resolve) => {
+    const check = () => {
+      if (document.hidden) return;
+      document.removeEventListener('visibilitychange', check);
+      resolve();
+    };
+    document.addEventListener('visibilitychange', check);
+    check();
+  });
+
 /**
  * wavs が null なら、声を入れない下書き（BGM と効果音だけ）を作る。
  * 画面に描いたものをそのまま録画するので、動画と同じ時間がかかる。
@@ -96,8 +110,15 @@ export async function recordReel(
     recorder.ondataavailable = (e) => chunks.push(e.data);
 
     drawFrame(painter, context, 0);
+    // 声ができるのを待つ間に、ほかのタブに移っていることがある
+    await untilVisible();
     let timer = 0;
+    let stopIfHidden = () => {};
     await new Promise<void>((resolve, reject) => {
+      stopIfHidden = () => {
+        if (document.hidden) reject(new Error(HIDDEN_MESSAGE));
+      };
+      document.addEventListener('visibilitychange', stopIfHidden);
       recorder.onstop = () => resolve();
       recorder.onerror = () => reject(new Error('Recording the video failed. Try again.'));
       recorder.start();
@@ -112,6 +133,8 @@ export async function recordReel(
           clip.element.currentTime = clip.from;
           clip.element.playbackRate = clip.tempo;
           clip.element.play().catch((error: unknown) => {
+            // 時計の進みが飛ぶと、短い声は始めた直後に自分で止めることになる。失敗ではない
+            if (error instanceof DOMException && error.name === 'AbortError') return;
             console.error('Failed to play a voice clip:', error);
             reject(new Error("Couldn't play the voice. Try again."));
           });
@@ -124,7 +147,10 @@ export async function recordReel(
         onProgress(Math.min(1, t / timeline.total));
         if (t >= timeline.total && recorder.state === 'recording') recorder.stop();
       }, 1000 / FPS);
-    }).finally(() => window.clearInterval(timer));
+    }).finally(() => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', stopIfHidden);
+    });
     Object.values(clips ?? {}).forEach((clip) => URL.revokeObjectURL(clip.element.src));
     return { blob: new Blob(chunks, { type: mimeType }), isMp4: mimeType.startsWith('video/mp4') };
   } finally {

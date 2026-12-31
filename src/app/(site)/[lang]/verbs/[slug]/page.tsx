@@ -8,6 +8,7 @@ import { RelatedVerbs } from '@/components/RelatedVerbs';
 import { DetailBackLink } from '@/components/DetailBackLink';
 import { ShareLinks } from '@/components/ShareLinks';
 import { HubPage } from '@/components/HubPage';
+import { InstagramReelEmbed } from '@/components/InstagramReelEmbed';
 import { ZoomableImage } from '@/components/ZoomableImage';
 import { SpeakButton } from '@/components/SpeakButton';
 import { SpeechSpeedToggle } from '@/components/SpeechSpeedToggle';
@@ -16,6 +17,7 @@ import { HTML_LANG, isLocale, LOCALES, type Locale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
 import { breadcrumbJsonLd } from '@/lib/breadcrumb';
 import { highlightPhrasalVerb } from '@/lib/highlightPhrasalVerb';
+import { reelCodeFor } from '@/lib/instagramReels';
 import { SITE_URL } from '@/lib/site';
 import { isVerbName, parseVerbSlug, particleHead, toVerbSlug } from '@/lib/verbSlug';
 import { BlogService } from '@/server/services/blogService';
@@ -134,6 +136,9 @@ export default async function VerbDetailPage({ params }: PageProps<'/[lang]/verb
   const phrase = `${verb.verb} ${verb.particle}`;
   const pageUrl = `${SITE_URL}${pathFor(lang, toVerbSlug(verb.verb, verb.particle))}`;
 
+  // 動画の読み上げは日本語なので、日本語のページにだけ出す
+  const reelCode = lang === 'ja' ? reelCodeFor(toVerbSlug(verb.verb, verb.particle)) : null;
+
   // 検索結果に「用語とその意味」として出やすくするための構造化データ
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -217,19 +222,33 @@ export default async function VerbDetailPage({ params }: PageProps<'/[lang]/verb
 
         <RelatedVerbs verbId={verb.id} verb={verb.verb} particle={verb.particle} initial={related} hasHub={hasHub} particlePath={particlePath} />
 
-        {/* 例文や似た句動詞より目立たないように、タイトルのリンクだけを小さく並べる */}
-        {posts.length > 0 && (
-          <section className="mt-6 px-2">
-            <h2 className="text-xs font-semibold text-gray-400">{t.verbDetail.blogPosts}</h2>
-            <ul className="mt-2 space-y-1">
-              {posts.map((post) => (
-                <li key={post.id}>
-                  <Link href={`/${lang}/blog/${post.slug}`} className="text-sm text-gray-500 hover:text-indigo-600 hover:underline">
-                    {post.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+        {/* 動画がないページでは、例文や似た句動詞より目立たないように、記事のタイトルのリンクだけを小さく並べる */}
+        {(reelCode || posts.length > 0) && (
+          <section className={reelCode ? 'mt-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8' : 'mt-6 px-2'}>
+            {reelCode ? (
+              <>
+                <h2 className="mb-4 text-lg font-bold text-gray-900">
+                  {posts.length > 0 ? t.verbDetail.reelAndPosts : t.verbDetail.reel}
+                </h2>
+                <InstagramReelEmbed code={reelCode} title={t.verbDetail.reelTitle(phrase)} />
+              </>
+            ) : (
+              <h2 className="text-xs font-semibold text-gray-400">{t.verbDetail.blogPosts}</h2>
+            )}
+            {posts.length > 0 && (
+              <>
+                {reelCode && <h3 className="mt-5 text-xs font-semibold text-gray-400">{t.verbDetail.blogPosts}</h3>}
+                <ul className="mt-2 space-y-1">
+                  {posts.map((post) => (
+                    <li key={post.id}>
+                      <Link href={`/${lang}/blog/${post.slug}`} className="text-sm text-gray-500 hover:text-indigo-600 hover:underline">
+                        {post.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </section>
         )}
 
