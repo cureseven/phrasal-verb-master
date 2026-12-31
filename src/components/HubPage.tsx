@@ -4,10 +4,12 @@ import { JsonLd } from '@/components/JsonLd';
 import { ShareLinks } from '@/components/ShareLinks';
 import { SpeakButton } from '@/components/SpeakButton';
 import { SpeechSpeedToggle } from '@/components/SpeechSpeedToggle';
+import { WordMotion } from '@/components/WordMotion';
 import { ZoomableImage } from '@/components/ZoomableImage';
 import type { Locale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
 import { breadcrumbJsonLd } from '@/lib/breadcrumb';
+import { wordMotion } from '@/lib/reel/wordMotions';
 import { PREVIEW_SIZE } from '@/lib/verbPreview';
 import type { Hub, HubKind } from '@/server/services/verbsService';
 
@@ -18,10 +20,11 @@ interface Props {
   pageUrl: string;
 }
 
-/** 動詞・副詞/前置詞そのもののページ。上に意味とイラスト、下にその語を使う句動詞を並べる */
+/** 動詞・副詞/前置詞そのもののページ。上に意味と動きの図、下にその語を使う句動詞を並べる */
 export function HubPage({ lang, kind, hub, pageUrl }: Props) {
   const t = getDictionary(lang);
   const page = kind === 'verbs' ? t.verbPage : t.particlePage;
+  const picture = 'w-full max-w-xs self-center sm:order-2 sm:w-64';
 
   return (
     <main className="flex-1 bg-gray-50 px-4 py-8 sm:py-10">
@@ -29,14 +32,19 @@ export function HubPage({ lang, kind, hub, pageUrl }: Props) {
         <DetailBackLink />
 
         <header className="mt-4 flex flex-col gap-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:p-8">
-          {hub.illustration && (
-            <ZoomableImage
-              src={hub.illustration.url}
-              alt={t.verbDetail.illustrationAlt(hub.name)}
-              width={hub.illustration.width}
-              height={hub.illustration.height}
-              className="w-full max-w-xs self-center sm:order-2 sm:w-64"
-            />
+          {/* 動きを用意していない語は、登録したイラストを出す */}
+          {wordMotion(kind, hub.name) ? (
+            <WordMotion kind={kind} word={hub.name} core={hub.meaning.split(/[。、，；]/)[0]} className={picture} />
+          ) : (
+            hub.illustration && (
+              <ZoomableImage
+                src={hub.illustration.url}
+                alt={t.verbDetail.illustrationAlt(hub.name)}
+                width={hub.illustration.width}
+                height={hub.illustration.height}
+                className={picture}
+              />
+            )
           )}
           <div className="flex-1">
             <div className="flex items-center gap-2">
