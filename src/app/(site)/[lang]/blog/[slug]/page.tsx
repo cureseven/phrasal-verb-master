@@ -8,7 +8,7 @@ import { PhrasalCard } from '@/components/PhrasalCard';
 import { SpeechSpeedToggle } from '@/components/SpeechSpeedToggle';
 import { HTML_LANG, isLocale, type Locale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
-import { BLOG_ENTRY_VISIBLE, blogFeedTypes, excerpt, firstImageUrl, formatBlogDate } from '@/lib/blog';
+import { BLOG_ENTRY_VISIBLE, blogFeedTypes, blogListPath, excerpt, firstImageUrl, formatBlogDate } from '@/lib/blog';
 import { createVerbFinder } from '@/lib/linkPhrasalVerbs';
 import { SITE_URL } from '@/lib/site';
 import { BlogService } from '@/server/services/blogService';
@@ -88,8 +88,11 @@ export default async function BlogPostPage({ params }: PageProps<'/[lang]/blog/[
   return (
     <main className="flex-1 bg-gray-50 px-4 py-8 sm:py-10">
       <div className="mx-auto w-full max-w-2xl">
-        <Link href={`/${lang}/blog`} className="text-sm text-gray-500 hover:underline">
-          {t.backToList}
+        <Link
+          href={blogListPath(lang, post.category === 'release' ? 'release' : 'blog')}
+          className="text-sm text-gray-500 hover:underline"
+        >
+          {post.category === 'release' ? t.backToReleases : t.backToList}
         </Link>
         <article className="mt-4 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
           {post.publishedAt && <p className="text-xs text-gray-400">{formatBlogDate(post.publishedAt)}</p>}

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { HTML_LANG, LOCALES } from '@/i18n/config';
 import { SITE_URL } from '@/lib/site';
-import { BLOG_ENTRY_VISIBLE, BLOG_LOCALES } from '@/lib/blog';
+import { BLOG_CATEGORIES, BLOG_ENTRY_VISIBLE, BLOG_LOCALES, blogListPath } from '@/lib/blog';
 import { toVerbSlug } from '@/lib/verbSlug';
 import { BlogService } from '@/server/services/blogService';
 import { VerbsService } from '@/server/services/verbsService';
@@ -19,7 +19,7 @@ async function blogEntries(): Promise<MetadataRoute.Sitemap> {
   }
   const posts = await blogService.listForSitemap();
   return [
-    ...BLOG_LOCALES.map((l) => ({ url: `${SITE_URL}/${l}/blog` })),
+    ...BLOG_LOCALES.flatMap((l) => BLOG_CATEGORIES.map((c) => ({ url: `${SITE_URL}${blogListPath(l, c)}` }))),
     ...posts.map((p) => ({ url: `${SITE_URL}/${p.locale}/blog/${p.slug}`, lastModified: p.updatedAt })),
   ];
 }

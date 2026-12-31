@@ -100,7 +100,14 @@ export default function AdminBlogPage() {
               <li key={post.id}>
                 <Link href={`/blog/${post.id}`} className="flex items-center gap-3 p-4 hover:bg-gray-50">
                   <PostThumbnail url={post.thumbnailUrl} className="h-[54px] w-24 rounded-lg" />
-                  <span className="flex-1 font-semibold text-gray-900">{post.title}</span>
+                  <span className="flex-1 font-semibold text-gray-900">
+                    {post.title}
+                    {post.category === 'release' && (
+                      <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-normal whitespace-nowrap text-amber-800">
+                        Release notes
+                      </span>
+                    )}
+                  </span>
                   <span className="shrink-0 text-xs text-gray-400">
                     {formatAdminDate(dateOf(post))}
                   </span>

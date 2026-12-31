@@ -1,6 +1,6 @@
 import { Prisma } from '@/generated/prisma/client';
 import type { Locale } from '@/i18n/config';
-import { firstImageUrl } from '@/lib/blog';
+import { firstImageUrl, type BlogCategory } from '@/lib/blog';
 import { createVerbFinder, type LinkableVerb } from '@/lib/linkPhrasalVerbs';
 import { HttpError } from '@/server/http';
 import { prisma } from '@/server/lib/prisma';
@@ -10,6 +10,7 @@ export interface BlogPostInput {
   title: string;
   slug: string;
   body: string;
+  category: BlogCategory;
   isPublished: boolean;
 }
 
@@ -29,16 +30,17 @@ async function withUniqueSlug<T>(write: () => Promise<T>): Promise<T> {
 }
 
 export class BlogService {
-  listPublished(locale: Locale) {
+  /** category を省くと、すべての種類を返す */
+  listPublished(locale: Locale, category?: BlogCategory) {
     return prisma.blogPost.findMany({
-      where: { locale, isPublished: true },
+      where: { locale, category, isPublished: true },
       orderBy: { publishedAt: 'desc' },
     });
   }
 
-  /** この句動詞が出てくる公開中の記事を、新しい順に返す。verbs は登録済みの句動詞すべて */
+  /** この句動詞が出てくる公開中の記事を、新しい順に返す（お知らせは含めない）。verbs は登録済みの句動詞すべて */
   async listMentioning(locale: Locale, target: LinkableVerb, verbs: LinkableVerb[], limit: number) {
-    const posts = await this.listPublished(locale);
+    const posts = await this.listPublished(locale, 'blog');
     const findVerbs = createVerbFinder(verbs);
     return posts
       .filter((post) => findVerbs(post.body).some((v) => v.verb === target.verb && v.particle === target.particle))
@@ -88,7 +90,7 @@ export class BlogService {
   /** 本文は返さず、一覧の小さな画像に使うURLだけを添える */
   async listForAdmin() {
     const posts = await prisma.blogPost.findMany({
-      select: { id: true, slug: true, title: true, body: true, isPublished: true, publishedAt: true, updatedAt: true },
+      select: { id: true, slug: true, title: true, body: true, category: true, isPublished: true, publishedAt: true, updatedAt: true },
       orderBy: { updatedAt: 'desc' },
     });
     return posts.map(({ body, ...post }) => ({ ...post, thumbnailUrl: firstImageUrl(body) }));

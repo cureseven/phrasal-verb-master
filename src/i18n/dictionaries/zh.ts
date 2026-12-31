@@ -49,6 +49,10 @@ export const zh: Dictionary = {
   blog: {
     title: '作者博客',
     description: '关于短语动词的记忆方法和英语学习的文章。',
+    postsTab: '文章',
+    releasesTab: '更新说明',
+    releasesDescription: '新功能和新单词的通知。',
+    backToReleases: '← 返回更新说明列表',
     empty: '还没有中文文章。',
     backToList: '← 返回博客列表',
     readInJapanese: '阅读日语文章',

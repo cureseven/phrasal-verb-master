@@ -9,6 +9,16 @@ export const BLOG_LOCALES: readonly Locale[] = ['ja'];
  */
 export const BLOG_ENTRY_VISIBLE: boolean = true;
 
+/** 記事の種類。'release' はバージョンアップのお知らせで、一覧と SNS の文を分ける */
+export const BLOG_CATEGORIES = ['blog', 'release'] as const;
+export type BlogCategory = (typeof BLOG_CATEGORIES)[number];
+export const isBlogCategory = (value: unknown): value is BlogCategory => BLOG_CATEGORIES.some((c) => c === value);
+
+/** お知らせの一覧の URL の末尾。記事の URL には使えない */
+export const RELEASES_SLUG = 'releases';
+export const blogListPath = (locale: Locale, category: BlogCategory) =>
+  category === 'release' ? `/${locale}/blog/${RELEASES_SLUG}` : `/${locale}/blog`;
+
 /** RSSフィードの場所 */
 export const blogFeedPath = (locale: Locale) => `/${locale}/blog/rss.xml`;
 
