@@ -27,13 +27,16 @@ export const POST = handle<{ id: string }>(async (req, { params }: Ctx) => {
   if (typeof adminId !== 'string') return adminId;
 
   const { id } = await params;
-  const { example } = await readJson(req);
+  const { example, translation = '' } = await readJson(req);
   if (typeof example !== 'number' || !Number.isInteger(example) || example < 0) {
     return apiError(400, 'Choose an example sentence.');
+  }
+  if (typeof translation !== 'string' || translation.length > 100) {
+    return apiError(400, 'Keep the translation under 100 characters.');
   }
   const post = await blogService.getForAdmin(id);
   if (!post.isPublished) {
     return apiError(400, 'Publish the post first.');
   }
-  return json(await generateReelScript(post, example));
+  return json(await generateReelScript(post, example, translation));
 });

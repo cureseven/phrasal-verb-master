@@ -39,6 +39,32 @@ export function voiceLines(script: ReelScript): Line[] {
   ];
 }
 
+// 声を作る前の下書き用の長さ。実際に作った声を測って、1文字・1語あたりの秒数にした
+const JA_SECONDS_PER_CHAR = 0.16;
+const TIRED_SECONDS_PER_CHAR = 0.22;
+// 英語は、1回目はゆっくり、2回目はくだけた速さで読まれる
+const EN_SECONDS_PER_WORD = 0.33;
+const QUICK_SECONDS_PER_WORD = 0.24;
+
+/** 作った声の長さの見込み（速さを変える前） */
+export function rawSeconds({ clip, text, style }: Line): number {
+  if (clip === 'en' || clip === 'en2') return text.split(/\s+/).length * (clip === 'en' ? EN_SECONDS_PER_WORD : QUICK_SECONDS_PER_WORD);
+  return text.length * (style === TIRED ? TIRED_SECONDS_PER_CHAR : JA_SECONDS_PER_CHAR);
+}
+
+export function estimateSeconds(script: ReelScript): Record<ClipKey, number> {
+  const tempo = (clip: ClipKey) => (clip.startsWith('en') ? EN_TEMPO : clip.startsWith('exp') ? EXPLAIN_TEMPO : JA_TEMPO);
+  const lines = voiceLines(script);
+  const english = lines.find((line) => line.clip === 'en');
+  return Object.fromEntries(
+    lines.map((line) => {
+      // 2回目の英語は、1回目と同じ長さになる速さで流す
+      const source = line.clip === 'en2' && english ? english : line;
+      return [line.clip, rawSeconds(source) / tempo(source.clip)];
+    })
+  ) as Record<ClipKey, number>;
+}
+
 export interface Clip {
   element: HTMLAudioElement;
   /** 前後の無音を除いた、音の始まりと終わり（秒） */

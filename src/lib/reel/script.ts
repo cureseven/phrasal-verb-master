@@ -80,16 +80,16 @@ export const hasBareKanji = (text: string) => /\p{Script=Han}/u.test(text.replac
 
 const JAPANESE = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u;
 
-/** 記事の引用（>）から、英文とその次の行の和訳の組を取り出す */
+/** 記事の引用（>）から英文を取り出す。次の行が和訳なら組にし、無ければ和訳は空 */
 export function extractExamples(markdown: string): { sentenceEn: string; sentenceJa: string }[] {
   const quoted = markdown
     .split('\n')
     .map((line) => (line.trimStart().startsWith('>') ? line.trimStart().replace(/^>+\s*/, '').trim() : null));
   const lines = quoted.filter((line) => line !== '');
+  const plain = (line: string) => line.replace(/[*_`]/g, '');
   return lines.flatMap((line, i) => {
+    if (!line || JAPANESE.test(line) || !/[A-Za-z]/.test(line)) return [];
     const next = lines[i + 1];
-    return line && next && !JAPANESE.test(line) && /[A-Za-z]/.test(line) && JAPANESE.test(next)
-      ? [{ sentenceEn: line.replace(/[*_`]/g, ''), sentenceJa: next.replace(/[*_`]/g, '') }]
-      : [];
+    return [{ sentenceEn: plain(line), sentenceJa: next && JAPANESE.test(next) ? plain(next) : '' }];
   });
 }

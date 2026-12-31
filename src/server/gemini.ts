@@ -7,6 +7,7 @@ const TEXT_MODELS = ['gemini-3.6-flash', 'gemini-3.1-flash-lite'];
 const SPEECH_MODELS = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts'];
 const SPEECH_VOICE = 'Leda';
 const TIMEOUT_MS = 45_000;
+const SPEECH_TIMEOUT_MS = 120_000;
 const RETRY_WAIT_MS = 1_500;
 /** 時間をおくか、別のモデルなら通ることがある失敗（上限・混雑） */
 const RETRYABLE_STATUSES = new Set([429, 500, 503]);
@@ -17,8 +18,12 @@ interface GeminiRequest {
 }
 
 // 画面の apiFetch は 502・503・504 の理由を出さず「起動中」と案内するので、AI の失敗は 500 で返す
-/** models を順に試し、ひと通り混んでいたら、もう1周だけ試す */
-async function requestGemini(models: string[], toRequest: (model: string) => GeminiRequest): Promise<unknown> {
+/** models を順に試し、ひと通り混んでいたら、rounds 周まで試し直す */
+async function requestGemini(
+  models: string[],
+  toRequest: (model: string) => GeminiRequest,
+  { timeoutMs = TIMEOUT_MS, rounds = 2 }: { timeoutMs?: number; rounds?: number } = {}
+): Promise<unknown> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     throw new HttpError("AI isn't set up yet (GEMINI_API_KEY is missing).", 500);
@@ -37,7 +42,7 @@ async function requestGemini(models: string[], toRequest: (model: string) => Gem
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     }).catch((error: unknown) => {
       console.error(`Gemini request failed (${model}):`, error);
       return null;
@@ -69,7 +74,7 @@ async function requestGemini(models: string[], toRequest: (model: string) => Gem
       500
     );
   };
-  return attempt([...models, ...models]);
+  return attempt(Array.from({ length: rounds }, () => models).flat());
 }
 
 interface TextResponse {
@@ -98,22 +103,30 @@ interface SpeechResponse {
   steps?: { type?: string; content?: { type?: string; data?: string }[] }[];
 }
 
-/** 読み上げ音声を作り、WAV の base64 で返す */
-export async function geminiSpeech(text: string, style: string): Promise<string> {
-  const data = (await requestGemini(SPEECH_MODELS, (model) => ({
-    path: 'interactions',
-    body: {
-      model,
-      input: [
-        {
-          type: 'user_input',
-          content: [{ type: 'text', text, annotations: [{ type: 'speech_metadata', style }] }],
-        },
-      ],
-      response_format: { type: 'audio' },
-      generation_config: { speech_config: [{ voice: SPEECH_VOICE }] },
-    },
-  }))) as SpeechResponse;
+/**
+ * 文をまとめて1回で読み上げてもらい、WAV の base64 で返す。
+ * 無料枠は長さではなく回数で数えるので、1文ずつ頼まない。文の間には長い間を入れてもらい、画面で切り分ける
+ */
+export async function geminiSpeech(lines: { text: string; style: string }[]): Promise<string> {
+  const content = lines.map(({ text, style }, i) => ({
+    type: 'text',
+    text: i < lines.length - 1 ? `${text} <long pause>` : text,
+    annotations: [{ type: 'speech_metadata', style }],
+  }));
+  const data = (await requestGemini(
+    SPEECH_MODELS,
+    (model) => ({
+      path: 'interactions',
+      body: {
+        model,
+        input: [{ type: 'user_input', content }],
+        response_format: { type: 'audio' },
+        generation_config: { speech_config: [{ voice: SPEECH_VOICE }] },
+      },
+    }),
+    // 長いので待ち時間を延ばし、処理の上限を超えないよう1周だけにする
+    { timeoutMs: SPEECH_TIMEOUT_MS, rounds: 1 }
+  )) as SpeechResponse;
   const audio = data.steps
     ?.filter((step) => step.type === 'model_output')
     .flatMap((step) => step.content ?? [])
