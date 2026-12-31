@@ -7,7 +7,7 @@ import { Logo } from '@/components/Logo';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { SITE_URL } from '@/lib/site';
 
-export function AdminHeader({ title, showBackLink }: { title: string; showBackLink?: boolean }) {
+export function AdminHeader({ title, showBackLink, compact }: { title: string; showBackLink?: boolean; compact?: boolean }) {
   const router = useRouter();
   const { admin, logout } = useAdminAuth();
 
@@ -17,7 +17,7 @@ export function AdminHeader({ title, showBackLink }: { title: string; showBackLi
   };
 
   return (
-    <div className="flex items-center justify-between gap-3 mb-6">
+    <div className={`flex items-center justify-between gap-3 ${compact ? 'mb-3' : 'mb-6'}`}>
       <div className="flex items-center gap-3">
         {showBackLink && (
           <Link href="/" className="text-gray-400 hover:text-gray-600">

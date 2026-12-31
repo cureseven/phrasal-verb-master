@@ -19,15 +19,16 @@ export default function AdminRootLayout({ children }: { children: React.ReactNod
       <head>
         <ThemeScript />
       </head>
-      {/* 鏡餅が本文のボタンに重ならないように、main の下の余白を広げる（body に足すと画面より縦に長くなる） */}
-      <body className="relative min-h-full flex flex-col bg-gray-100 text-gray-800 dark:bg-gray-50 [&_main]:pb-16 sm:[&_main]:pb-20">
+      {/* 飾りのキャラクターは、本文に重ならないように空いているサイドバーの下に置く。
+          スマホは下に重なるので、main の下の余白を広げる（body に足すと画面より縦に長くなる） */}
+      <body className="relative min-h-full flex flex-col bg-gray-100 text-gray-800 dark:bg-gray-50 [&_main]:pb-16 sm:[&_main]:pb-4">
         <AdminAuthProvider>
           <div className="flex flex-1 flex-col sm:flex-row">
             <AdminNav />
             <div className="flex min-w-0 flex-1 flex-col">{children}</div>
           </div>
         </AdminAuthProvider>
-        <BouncingMochi className="absolute right-2 bottom-0" />
+        <BouncingMochi className="absolute right-2 bottom-0 sm:right-auto sm:left-6" />
       </body>
     </html>
   );

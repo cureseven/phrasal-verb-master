@@ -44,7 +44,7 @@ export default function AdminDashboardPage() {
   return (
     <main className="min-h-screen p-4">
       <div className="w-full">
-        <AdminHeader title="Phrasal Verb Master Dashboard" />
+        <AdminHeader title="Phrasal Verb Master Dashboard" compact />
 
         {error && <p className="text-red-600 mb-4">{error}</p>}
         {loading && <p className="text-gray-500">Loading...</p>}

@@ -106,17 +106,20 @@ export function PostCountChart({ publishedAt }: { publishedAt: string[] }) {
         </div>
       </div>
 
-      <table className="sr-only">
-        <caption>Published posts ({period === 'week' ? 'weekly' : 'monthly'})</caption>
-        <tbody>
-          {buckets.map((b) => (
-            <tr key={b.key}>
-              <th scope="row">{b.name}</th>
-              <td>{formatPostCount(b.count)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {/* table は sr-only でも 1px に縮まらず、ページを右と下へ広げるので、箱で包んで隠す */}
+      <div className="sr-only">
+        <table>
+          <caption>Published posts ({period === 'week' ? 'weekly' : 'monthly'})</caption>
+          <tbody>
+            {buckets.map((b) => (
+              <tr key={b.key}>
+                <th scope="row">{b.name}</th>
+                <td>{formatPostCount(b.count)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }
