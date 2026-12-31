@@ -409,7 +409,7 @@ function drawScene(p: Painter, context: FrameContext, scene: Scene, t: number) {
       itemBox(p, itemX, 1040, script.item, 70);
       if (stuck) p.pop((t - 2.5) / 0.3, 820, 830, () => p.text('ピタッ！', 820, 870, 100, { color: ROSE }));
     } else {
-      const looking = kind === 'look';
+      const looking = kind === 'look' || kind === 'check';
       const pose = particleStage(p, script.particle, looking ? 400 : 540, 1220, looking ? 1.35 : 1.7, t - 0.8);
       // 見る動きでは相手は離れた所に置き、ほかの動きでは一緒に運ぶ
       if (!looking && pose.scale > 0) itemBox(p, pose.x + 40 * pose.scale, pose.y - 24 * pose.scale, script.item, 44);
