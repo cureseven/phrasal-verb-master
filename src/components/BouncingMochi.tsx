@@ -7,7 +7,7 @@ import { mediaUrl } from '@/lib/media';
 import { readMochiHidden, storeMochiHidden, subscribeMochiHidden } from '@/lib/mochiVisibility';
 
 interface Props {
-  /** 置き場所（absolute を含める） */
+  /** 置き場所（absolute か fixed を含める） */
   className: string;
 }
 
