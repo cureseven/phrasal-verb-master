@@ -21,6 +21,7 @@ export type PrivacyPolicy = {
 
 const GA_POLICY_URL = 'https://policies.google.com/technologies/partner-sites';
 const GA_OPTOUT_URL = 'https://tools.google.com/dlpage/gaoptout';
+const INSTAGRAM_POLICY_URL = 'https://privacycenter.instagram.com/policy';
 
 // プライバシーポリシーの本文。扱うデータや使う外部サービスを変えたら、ここも合わせて直す。
 const ja: PrivacyPolicy = {
@@ -52,7 +53,9 @@ const ja: PrivacyPolicy = {
         'ログイン用のCookie：ログインした状態を保つために使います。ログアウトすると削除されます。',
         '表示言語のCookie：選んだ表示言語（日本語・中国語）を覚えておくために使います。',
         'Googleアナリティクスが使うCookie：アクセス状況の分析に使います（次の項目を参照してください）。',
+        'Instagramの埋め込み：一部のページには、Instagramの動画を埋め込んでいます。そのページを開くと、IPアドレスやブラウザの情報などがMeta Platforms, Inc.に送られ、MetaがCookieを使うことがあります。',
       ],
+      links: [{ label: 'Instagramのプライバシーポリシー', url: INSTAGRAM_POLICY_URL }],
     },
     {
       heading: '4. Googleアナリティクス',
@@ -105,7 +108,7 @@ const ja: PrivacyPolicy = {
   contactBody: 'このポリシーや情報の取り扱いについてのお問い合わせは、次のフォームからお願いします。',
   contactLinkLabel: 'お問い合わせフォーム',
   contactPending: 'お問い合わせフォームは準備中です。',
-  established: '制定日：2026年12月10日　改定日：2026年12月29日',
+  established: '制定日：2026年12月10日　改定日：2026年12月30日',
 };
 
 const zh: PrivacyPolicy = {
@@ -137,7 +140,9 @@ const zh: PrivacyPolicy = {
         '登录用 Cookie：用于保持登录状态。退出登录后会被删除。',
         '显示语言 Cookie：用于记住您选择的显示语言（日语・中文）。',
         'Google Analytics 使用的 Cookie：用于分析访问情况（详见下一项）。',
+        'Instagram 嵌入内容：部分页面嵌入了 Instagram 视频。打开这些页面时，IP 地址、浏览器信息等会发送给 Meta Platforms, Inc.，Meta 可能会使用 Cookie。',
       ],
+      links: [{ label: 'Instagram 隐私政策', url: INSTAGRAM_POLICY_URL }],
     },
     {
       heading: '4. Google Analytics',
@@ -188,7 +193,7 @@ const zh: PrivacyPolicy = {
   contactBody: '关于本政策或信息处理的咨询，请通过以下表单联系我们。',
   contactLinkLabel: '咨询表单',
   contactPending: '咨询表单正在准备中。',
-  established: '制定日期：2026年12月10日　修订日期：2026年12月29日',
+  established: '制定日期：2026年12月10日　修订日期：2026年12月30日',
 };
 
 const policies: Record<Locale, PrivacyPolicy> = { ja, zh };
