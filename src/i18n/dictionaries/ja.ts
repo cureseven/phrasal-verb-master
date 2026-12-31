@@ -46,7 +46,11 @@ export const ja = {
   },
   blog: {
     title: '作者ブログ',
-    description: '新機能や新しい単語のお知らせと、私が実際に聞いたり使ったりした句動詞を紹介します。',
+    description: '私が実際に聞いたり使ったりした句動詞を紹介します。',
+    postsTab: '記事',
+    releasesTab: 'リリースノート',
+    releasesDescription: '新機能や新しい単語のお知らせです。',
+    backToReleases: '← リリースノートの一覧へ',
     empty: '記事はまだありません。',
     backToList: '← ブログの一覧へ',
     readInJapanese: '日本語の記事を読む',

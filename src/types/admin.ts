@@ -1,3 +1,4 @@
+import type { BlogCategory } from '@/lib/blog';
 import type { PageKind } from '@/lib/pageKind';
 import type { Locale } from '@/i18n/config';
 
@@ -45,6 +46,7 @@ export interface AdminBlogPostSummary {
   id: string;
   slug: string;
   title: string;
+  category: BlogCategory;
   isPublished: boolean;
   publishedAt: string | null;
   updatedAt: string;

@@ -6,12 +6,20 @@ import { AdminShare } from '@/components/AdminShare';
 import { MarkdownBody } from '@/components/MarkdownBody';
 import { DEFAULT_LOCALE } from '@/i18n/config';
 import { apiFetch, ApiError } from '@/lib/api';
-import { MAX_BLOG_BODY_LENGTH, MAX_BLOG_SLUG_LENGTH, MAX_BLOG_TITLE_LENGTH } from '@/lib/blog';
+import {
+  BLOG_CATEGORIES,
+  MAX_BLOG_BODY_LENGTH,
+  MAX_BLOG_SLUG_LENGTH,
+  MAX_BLOG_TITLE_LENGTH,
+  type BlogCategory,
+} from '@/lib/blog';
 import type { LinkableVerb } from '@/lib/linkPhrasalVerbs';
 import { shrinkImage } from '@/lib/shrinkImage';
 import { AdminBlogPost } from '@/types/admin';
 
 const INPUT_CLASS = 'rounded-lg border border-gray-300 px-3 py-2 disabled:bg-gray-50 disabled:text-gray-500';
+
+const CATEGORY_LABELS: Record<BlogCategory, string> = { blog: 'Blog', release: 'Release notes' };
 
 /** 記事の作成と編集。post が無ければ新規作成 */
 export function AdminBlogEditor({ post }: { post?: AdminBlogPost }) {
@@ -20,6 +28,7 @@ export function AdminBlogEditor({ post }: { post?: AdminBlogPost }) {
   const [title, setTitle] = useState(post?.title ?? '');
   const [slug, setSlug] = useState(post?.slug ?? '');
   const [body, setBody] = useState(post?.body ?? '');
+  const [category, setCategory] = useState<BlogCategory>(post?.category ?? 'blog');
   const [preview, setPreview] = useState(false);
   const [verbs, setVerbs] = useState<LinkableVerb[]>([]);
   const [busy, setBusy] = useState(false);
@@ -78,7 +87,7 @@ export function AdminBlogEditor({ post }: { post?: AdminBlogPost }) {
     try {
       const result = await apiFetch<AdminBlogPost>(saved ? `/api/admin/blog/${saved.id}` : '/api/admin/blog', {
         method: saved ? 'PATCH' : 'POST',
-        body: JSON.stringify({ title, slug, body, isPublished: publish }),
+        body: JSON.stringify({ title, slug, body, category, isPublished: publish }),
       });
       if (!saved) {
         router.replace(`/blog/${result.id}${publish ? '?published' : ''}`);
@@ -125,8 +134,25 @@ export function AdminBlogEditor({ post }: { post?: AdminBlogPost }) {
             <span className="ml-2 text-gray-400">Public page: /ja/blog/{saved.slug}</span>
           )}
         </p>
-        {isPublished && saved && <AdminShare postId={saved.id} slug={saved.slug} justPublished={justPublished} />}
+        {isPublished && saved && (
+          <AdminShare postId={saved.id} slug={saved.slug} category={saved.category} justPublished={justPublished} />
+        )}
       </div>
+
+      <label className="flex flex-col gap-1 text-sm text-gray-700">
+        Type
+        <select
+          value={category}
+          onChange={(e) => setCategory(BLOG_CATEGORIES.find((c) => c === e.target.value) ?? 'blog')}
+          className={INPUT_CLASS}
+        >
+          {BLOG_CATEGORIES.map((c) => (
+            <option key={c} value={c}>
+              {CATEGORY_LABELS[c]}
+            </option>
+          ))}
+        </select>
+      </label>
 
       <label className="flex flex-col gap-1 text-sm text-gray-700">
         Title

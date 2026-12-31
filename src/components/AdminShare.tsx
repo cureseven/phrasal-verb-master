@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { AdminInstagramReel } from '@/components/AdminInstagramReel';
 import { AdminXShare } from '@/components/AdminXShare';
 import { SnsIcon, type SnsName } from '@/components/SnsIcon';
+import type { BlogCategory } from '@/lib/blog';
 
 const LABELS: Record<SnsName, string> = { X: 'Post on X', Instagram: 'Instagram video' };
 
@@ -11,10 +12,20 @@ const LABELS: Record<SnsName, string> = { X: 'Post on X', Instagram: 'Instagram 
  * 公開した記事の SNS 投稿。小さなマークを押すと開く。
  * 閉じても中身は残す（作った文や動画が消えないように）。justPublished のときは X を開いて文を作る
  */
-export function AdminShare({ postId, slug, justPublished }: { postId: string; slug: string; justPublished: boolean }) {
+export function AdminShare({
+  postId,
+  slug,
+  category,
+  justPublished,
+}: {
+  postId: string;
+  slug: string;
+  category: BlogCategory;
+  justPublished: boolean;
+}) {
   const [open, setOpen] = useState<SnsName | null>(justPublished ? 'X' : null);
-  // バージョンアップのお知らせ（URL が release- で始まる記事）は、Instagram には出さない
-  const hasReel = !slug.startsWith('release-');
+  // バージョンアップのお知らせは、Instagram には出さない
+  const hasReel = category !== 'release';
   const names: SnsName[] = hasReel ? ['X', 'Instagram'] : ['X'];
 
   return (

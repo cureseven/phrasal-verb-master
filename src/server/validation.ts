@@ -4,6 +4,8 @@ import {
   MAX_BLOG_BODY_LENGTH,
   MAX_BLOG_SLUG_LENGTH,
   MAX_BLOG_TITLE_LENGTH,
+  isBlogCategory,
+  RELEASES_SLUG,
 } from '@/lib/blog';
 import type { ErrorCode } from '@/server/lib/errorCode';
 import type { BlogPostInput } from '@/server/services/blogService';
@@ -71,18 +73,24 @@ export const EXAMPLES_REQUIRED_MESSAGE = `${EXAMPLE_COUNT} examples (English, Ja
 
 /** ブログ記事の入力を確かめる。問題があれば、管理画面にそのまま出すメッセージを返す */
 export function parseBlogPost(value: Record<string, unknown>): BlogPostInput | string {
-  const { title, slug, body, isPublished } = value;
+  const { title, slug, body, category, isPublished } = value;
   if (typeof title !== 'string' || !title.trim() || title.trim().length > MAX_BLOG_TITLE_LENGTH) {
     return `Title must be 1–${MAX_BLOG_TITLE_LENGTH} characters.`;
   }
   if (typeof slug !== 'string' || slug.length > MAX_BLOG_SLUG_LENGTH || !BLOG_SLUG_PATTERN.test(slug)) {
     return `URL may use lowercase letters, numbers and hyphens, up to ${MAX_BLOG_SLUG_LENGTH} characters.`;
   }
+  if (slug === RELEASES_SLUG) {
+    return `"${RELEASES_SLUG}" is used by the release notes list. Choose another URL.`;
+  }
   if (typeof body !== 'string' || !body.trim() || body.length > MAX_BLOG_BODY_LENGTH) {
     return `Body must be 1–${MAX_BLOG_BODY_LENGTH} characters.`;
+  }
+  if (!isBlogCategory(category)) {
+    return 'Choose the type of the post.';
   }
   if (typeof isPublished !== 'boolean') {
     return 'Specify whether to publish.';
   }
-  return { title: title.trim(), slug, body, isPublished };
+  return { title: title.trim(), slug, body, category, isPublished };
 }
