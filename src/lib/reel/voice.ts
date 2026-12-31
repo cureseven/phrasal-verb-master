@@ -86,10 +86,18 @@ export async function prepareClips(audio: AudioContext, wavs: Record<ClipKey, st
   ) as Record<ClipKey, Clip>;
 }
 
-function tone(audio: AudioContext, output: AudioNode, frequency: number, at: number, seconds: number, volume: number) {
+function tone(
+  audio: AudioContext,
+  output: AudioNode,
+  frequency: number,
+  at: number,
+  seconds: number,
+  volume: number,
+  type: OscillatorType = 'triangle'
+) {
   const oscillator = audio.createOscillator();
   const gain = audio.createGain();
-  oscillator.type = 'triangle';
+  oscillator.type = type;
   oscillator.frequency.value = frequency;
   gain.gain.setValueAtTime(0, at);
   gain.gain.linearRampToValueAtTime(volume, at + 0.01);
@@ -99,20 +107,72 @@ function tone(audio: AudioContext, output: AudioNode, frequency: number, at: num
   oscillator.stop(at + seconds + 0.05);
 }
 
-/** この場で鳴らす短いくり返しの曲と効果音（自作なので、権利の心配がない） */
-export function scheduleSounds(audio: AudioContext, output: AudioNode, begin: number, { scenes, total }: Timeline) {
-  const starts = Object.fromEntries(scenes.map((scene) => [scene.name, scene.start]));
-  const melody = [523.25, 659.25, 783.99, 659.25, 880, 783.99, 659.25, 587.33];
-  const bass = [130.81, 174.61, 196, 174.61];
-  const beat = 0.25;
-  for (let i = 0; i * beat < total; i++) {
-    const at = i * beat;
+// BGM は自作の4小節のくり返し（C → Am → F → G）。Instagram の曲を足さなくていいように、動画に入れておく
+const STEP = 0.25; // 8分音符（1分間に120拍）
+const MUSIC_VOLUME = 2.2; // BGM 全体の大きさ
+const CHORDS = [
+  { bass: 130.81, notes: [261.63, 329.63, 392] },
+  { bass: 110, notes: [261.63, 329.63, 440] },
+  { bass: 174.61, notes: [261.63, 349.23, 440] },
+  { bass: 196, notes: [293.66, 392, 493.88] },
+];
+// 1行が1小節（8分音符8個）。0 は休み
+const MELODY = [
+  659.25, 0, 783.99, 659.25, 0, 523.25, 587.33, 0,
+  659.25, 0, 880, 783.99, 0, 659.25, 0, 0,
+  698.46, 0, 880, 698.46, 0, 523.25, 659.25, 0,
+  587.33, 0, 783.99, 587.33, 659.25, 587.33, 0, 0,
+];
+
+/** シャカシャカという軽いリズム */
+function shaker(audio: AudioContext, output: AudioNode, noise: AudioBuffer, at: number, volume: number) {
+  const source = audio.createBufferSource();
+  const filter = audio.createBiquadFilter();
+  const gain = audio.createGain();
+  source.buffer = noise;
+  filter.type = 'highpass';
+  filter.frequency.value = 6000;
+  gain.gain.setValueAtTime(volume, at);
+  gain.gain.exponentialRampToValueAtTime(0.001, at + 0.05);
+  source.connect(filter).connect(gain).connect(output);
+  source.start(at);
+}
+
+function scheduleMusic(audio: AudioContext, output: AudioNode, begin: number, starts: Record<string, number>, total: number) {
+  const music = audio.createGain();
+  music.gain.setValueAtTime(MUSIC_VOLUME, begin);
+  music.gain.setValueAtTime(MUSIC_VOLUME, begin + total - 1);
+  music.gain.linearRampToValueAtTime(0, begin + total);
+  music.connect(output);
+  const noise = audio.createBuffer(1, Math.ceil(audio.sampleRate * 0.05), audio.sampleRate);
+  noise.getChannelData(0).set(Float32Array.from({ length: noise.length }, () => Math.random() * 2 - 1));
+
+  for (let i = 0; i * STEP < total; i++) {
+    const at = i * STEP;
+    // 考える3秒は、カウントの音だけにする
     if (at >= starts.count && at < starts.reveal) continue;
     // 考える場面の手前は、ゆっくり低く
     const slow = at >= starts.story2 && at < starts.count;
-    if (!slow || i % 2 === 0) tone(audio, output, melody[i % melody.length] * (slow ? 0.5 : 1), begin + at, 0.4, 0.015);
-    if (i % 4 === 0) tone(audio, output, bass[(i / 4) % bass.length], begin + at, 0.5, 0.025);
+    const chord = CHORDS[Math.floor(i / 8) % CHORDS.length];
+    const beat = i % 8;
+    const note = MELODY[i % MELODY.length];
+    const time = begin + at;
+    if (note && (!slow || i % 2 === 0)) {
+      tone(audio, music, note * (slow ? 0.5 : 1), time, 0.35, 0.05, 'sine');
+      // 木琴のような、当たりの音
+      if (!slow) tone(audio, music, note * 2, time, 0.1, 0.012, 'sine');
+    }
+    if (beat === 0 || (beat === 4 && !slow)) tone(audio, music, chord.bass, time, 0.45, 0.07);
+    if (slow) continue;
+    if (beat === 2 || beat === 6) chord.notes.forEach((f) => tone(audio, music, f, time, 0.18, 0.016));
+    if (i % 2 === 1) shaker(audio, music, noise, time, 0.02);
   }
+}
+
+/** この場で鳴らす BGM と効果音（自作なので、権利の心配がない） */
+export function scheduleSounds(audio: AudioContext, output: AudioNode, begin: number, { scenes, total }: Timeline) {
+  const starts = Object.fromEntries(scenes.map((scene) => [scene.name, scene.start]));
+  scheduleMusic(audio, output, begin, starts, total);
   [0, 1, 2].forEach((n) => tone(audio, output, 880, begin + starts.count + n, 0.25, 0.15));
   [783.99, 1046.5, 1318.5].forEach((f, i) => tone(audio, output, f, begin + starts.reveal + i * 0.08, 0.7, 0.1));
   tone(audio, output, 196, begin + starts.exp3 + 2.5, 0.3, 0.2);
