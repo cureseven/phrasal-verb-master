@@ -3,7 +3,7 @@ import { OUTFITS, type Outfit } from '@/lib/reel/art';
 import { createPainter, HEIGHT, WIDTH } from '@/lib/reel/paint';
 import { buildTimeline, drawFrame, type ClipKey, type FrameContext } from '@/lib/reel/scenes';
 import type { ReelScript } from '@/lib/reel/script';
-import { clipSeconds, prepareClips, scheduleSounds } from '@/lib/reel/voice';
+import { clipSeconds, estimateSeconds, prepareClips, scheduleSounds } from '@/lib/reel/voice';
 
 const FPS = 30;
 // Instagram に上げられるのは MP4 なので先に試す。作れないブラウザでは WebM になる
@@ -39,7 +39,7 @@ async function loadPictures(ctx: CanvasRenderingContext2D, context: FrameContext
 const OUTFIT_KEY = 'reelOutfit';
 
 /** 前の動画の次の色にする（この端末で覚える） */
-function nextOutfit(): Outfit {
+export function nextOutfit(): Outfit {
   try {
     const last = OUTFITS.findIndex((outfit) => outfit === window.localStorage.getItem(OUTFIT_KEY));
     const next = OUTFITS[(last + 1) % OUTFITS.length];
@@ -52,12 +52,14 @@ function nextOutfit(): Outfit {
 }
 
 /**
+ * wavs が null なら、声を入れない下書き（BGM と効果音だけ）を作る。
  * 画面に描いたものをそのまま録画するので、動画と同じ時間がかかる。
  * その間はタブを表に出しておく（隠すと描く回数が減って、動きが飛ぶ）
  */
 export async function recordReel(
   script: ReelScript,
-  wavs: Record<ClipKey, string>,
+  wavs: Record<ClipKey, string> | null,
+  outfit: Outfit,
   logoFont: string,
   onProgress: (ratio: number) => void
 ): Promise<ReelVideo> {
@@ -77,14 +79,16 @@ export async function recordReel(
   const audio = new AudioContext();
   try {
     await audio.resume();
-    const clips = await prepareClips(audio, wavs);
-    const seconds = Object.fromEntries(Object.entries(clips).map(([key, clip]) => [key, clipSeconds(clip)])) as Record<ClipKey, number>;
+    const clips = wavs ? await prepareClips(audio, wavs) : null;
+    const seconds = clips
+      ? (Object.fromEntries(Object.entries(clips).map(([key, clip]) => [key, clipSeconds(clip)])) as Record<ClipKey, number>)
+      : estimateSeconds(script);
     const timeline = buildTimeline(seconds);
-    const context: FrameContext = { script, timeline, logoFont, outfit: nextOutfit() };
+    const context: FrameContext = { script, timeline, logoFont, outfit };
     const painter = createPainter(ctx, await loadPictures(ctx, context), new Set());
 
     const destination = audio.createMediaStreamDestination();
-    Object.values(clips).forEach((clip) => audio.createMediaElementSource(clip.element).connect(destination));
+    Object.values(clips ?? {}).forEach((clip) => audio.createMediaElementSource(clip.element).connect(destination));
     const stream = canvas.captureStream(FPS);
     destination.stream.getAudioTracks().forEach((track) => stream.addTrack(track));
     const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 8_000_000 });
@@ -99,11 +103,11 @@ export async function recordReel(
       recorder.start();
       const begin = audio.currentTime;
       scheduleSounds(audio, destination, begin, timeline);
-      const waiting = [...timeline.voices];
+      const waiting = clips ? [...timeline.voices] : [];
       const playing: { element: HTMLAudioElement; until: number }[] = [];
       timer = window.setInterval(() => {
         const t = audio.currentTime - begin;
-        while (waiting.length > 0 && waiting[0].at <= t) {
+        while (clips && waiting.length > 0 && waiting[0].at <= t) {
           const clip = clips[waiting[0].clip];
           clip.element.currentTime = clip.from;
           clip.element.playbackRate = clip.tempo;
@@ -121,7 +125,7 @@ export async function recordReel(
         if (t >= timeline.total && recorder.state === 'recording') recorder.stop();
       }, 1000 / FPS);
     }).finally(() => window.clearInterval(timer));
-    Object.values(clips).forEach((clip) => URL.revokeObjectURL(clip.element.src));
+    Object.values(clips ?? {}).forEach((clip) => URL.revokeObjectURL(clip.element.src));
     return { blob: new Blob(chunks, { type: mimeType }), isMp4: mimeType.startsWith('video/mp4') };
   } finally {
     await audio.close();

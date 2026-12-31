@@ -310,8 +310,12 @@ function drawScene(p: Painter, context: FrameContext, scene: Scene, t: number) {
   } else if (name === 'quote') {
     stage(p, context, second.mood, 9, script.pile ? [9, 9] : [0, 0]);
     companion(p, script, second.mood, 9);
-    const rows = p.wrap(`「${script.ja}」`, 74, 780);
-    const height = 80 + rows.length * 116;
+    // 3行になる長い文は、顔に重ならないように小さくする
+    const long = p.wrap(`「${script.ja}」`, 74, 780).length > 2;
+    const size = long ? 62 : 74;
+    const line = long ? 96 : 116;
+    const rows = p.wrap(`「${script.ja}」`, size, long ? 820 : 780);
+    const height = 80 + rows.length * line;
     p.pop(t / 0.3, WIDTH / 2, 580, () => {
       p.box(110, 455, 860, height, 90, '#fff');
       p.ctx.beginPath();
@@ -319,7 +323,7 @@ function drawScene(p: Painter, context: FrameContext, scene: Scene, t: number) {
       p.ctx.lineTo(560, 525 + height);
       p.ctx.lineTo(600, 450 + height);
       p.ctx.fill();
-      rows.forEach((row, i) => p.text(row, WIDTH / 2, 565 + i * 116, 74));
+      rows.forEach((row, i) => p.text(row, WIDTH / 2, 449 + (i + 1) * line, size));
     });
   } else if (name === 'count') {
     p.background('lilac');

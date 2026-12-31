@@ -31,7 +31,7 @@ export async function findExamples(body: string): Promise<FoundExample[]> {
       if (!found) return [];
       const { verb, particle } = found.verb;
       // look forward to のように、後ろの to まで含めて覚える形は、まとめて穴埋めにする
-      const to = particle === 'forward' && sentenceEn.includes(`${found.text} to `) ? ' to' : '';
+      const to = particle === 'forward' && new RegExp(`${found.text} to\\b`, 'i').test(sentenceEn) ? ' to' : '';
       return [{ sentenceEn, sentenceJa, verb, particle, blank: found.text + to, phrase: `${verb} ${particle}${to}` }];
     })
     .map((example, index) => ({ ...example, index }));
@@ -208,10 +208,19 @@ async function completeRuby(script: Written): Promise<Written> {
 }
 
 /** 例文1つ分の台本を作る。決まりを外した返事は、理由を伝えて一度だけ直してもらう */
-export async function generateReelScript(post: { title: string; body: string }, index: number): Promise<ReelScript> {
-  const example = (await findExamples(post.body))[index];
-  if (!example) {
+export async function generateReelScript(
+  post: { title: string; body: string },
+  index: number,
+  translation = ''
+): Promise<ReelScript> {
+  const found = (await findExamples(post.body))[index];
+  if (!found) {
     throw new HttpError("That example sentence isn't in the saved article.", 400);
+  }
+  // 記事で和訳が引用になっていない文は、画面で入力した訳を使う
+  const example = { ...found, sentenceJa: found.sentenceJa || translation.trim() };
+  if (!example.sentenceJa) {
+    throw new HttpError('Enter the Japanese translation of the sentence.', 400);
   }
   const { sentenceEn, sentenceJa, blank, verb, particle, phrase } = example;
   const [[registered], words] = await Promise.all([
