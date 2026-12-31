@@ -1,6 +1,6 @@
 /** 動画の場面。時刻を渡すと、その1コマを描く */
 import * as art from '@/lib/reel/art';
-import { ease, itemBox, particleStage, verbKind, verbMotion } from '@/lib/reel/motions';
+import { ease, hug, itemBox, particleStage, verbKind, verbMotion } from '@/lib/reel/motions';
 import { AMBER, HEIGHT, INK, ORANGE, ROSE, WIDTH, type Background, type Painter } from '@/lib/reel/paint';
 import type { ReelScript, StoryMood } from '@/lib/reel/script';
 
@@ -138,10 +138,16 @@ function banner(p: Painter, script: ReelScript, v = 1) {
   });
 }
 
+/** 出しておく問題の英文の行と、カードの下の端 */
+function questionCard(p: Painter, script: ReelScript) {
+  const lines = sentenceLines(p, script, true, 44, 900);
+  return { lines, bottom: 392 + lines.length * 56 };
+}
+
 /** ストーリーとカウントの間、ずっと出しておく問題 */
 function question(p: Painter, script: ReelScript) {
-  const lines = sentenceLines(p, script, true, 44, 900);
-  p.box(50, 212, 980, 180 + lines.length * 56, 36, '#fff', 0.96);
+  const { lines, bottom } = questionCard(p, script);
+  p.box(50, 212, 980, bottom - 212, 36, '#fff', 0.96);
   p.text(`${script.ja}${QUESTION}`, WIDTH / 2, 308, 36, { weight: 'normal', maxWidth: 920 });
   drawSentence(p, lines, 392, 44, 'normal');
 }
@@ -310,20 +316,22 @@ function drawScene(p: Painter, context: FrameContext, scene: Scene, t: number) {
   } else if (name === 'quote') {
     stage(p, context, second.mood, 9, script.pile ? [9, 9] : [0, 0]);
     companion(p, script, second.mood, 9);
-    // 3行になる長い文は、顔に重ならないように小さくする
-    const long = p.wrap(`「${script.ja}」`, 74, 780).length > 2;
-    const size = long ? 62 : 74;
-    const line = long ? 96 : 116;
-    const rows = p.wrap(`「${script.ja}」`, size, long ? 820 : 780);
+    // 長い文は、顔に重ならないように、2行に収まるまで小さくする
+    const quoted = `「${script.ja}」`;
+    const fits = [[74, 116, 780], [62, 96, 820], [54, 86, 820]] as const;
+    const [size, line, maxWidth] = fits.find(([fontSize, , width]) => p.wrap(quoted, fontSize, width).length <= 2) ?? fits[2];
+    const rows = p.wrap(quoted, size, maxWidth);
     const height = 80 + rows.length * line;
-    p.pop(t / 0.3, WIDTH / 2, 580, () => {
-      p.box(110, 455, 860, height, 90, '#fff');
+    // 問題の英文が2行のときは、吹き出しがカードの下に隠れないようにずらす
+    const top = Math.max(455, questionCard(p, script).bottom + 24);
+    p.pop(t / 0.3, WIDTH / 2, top + 125, () => {
+      p.box(110, top, 860, height, 90, '#fff');
       p.ctx.beginPath();
-      p.ctx.moveTo(490, 450 + height);
-      p.ctx.lineTo(560, 525 + height);
-      p.ctx.lineTo(600, 450 + height);
+      p.ctx.moveTo(490, top - 5 + height);
+      p.ctx.lineTo(560, top + 70 + height);
+      p.ctx.lineTo(600, top - 5 + height);
       p.ctx.fill();
-      rows.forEach((row, i) => p.text(row, WIDTH / 2, 449 + (i + 1) * line, size));
+      rows.forEach((row, i) => p.text(row, WIDTH / 2, top - 6 + (i + 1) * line, size));
     });
   } else if (name === 'count') {
     p.background('lilac');
@@ -375,7 +383,14 @@ function drawScene(p: Painter, context: FrameContext, scene: Scene, t: number) {
     p.background('sun');
     banner(p, script);
     const kind = verbKind(script.verb);
-    if (kind === 'grab' && script.particle === 'on') {
+    if (kind === 'keep' && script.particle === 'on') {
+      // 抱えたまま、ずっと進み続ける（地面が後ろへ流れる）
+      const walk = Math.max(0, t - 0.5);
+      const step = Math.abs(Math.sin(walk * 7)) * 40;
+      for (let i = 0; i < 6; i++) p.box(60 + ((((i * 160 - walk * 260) % 960) + 960) % 960), 1232, 80, 18, 9, '#fdba74');
+      p.sprite(art.mochi('joy', 'gold'), 430, 1215 - step, { scale: 7 });
+      hug(p, 430, 1215 - step, 7, script.item, 64, t);
+    } else if (kind === 'grab' && script.particle === 'on') {
       // 取ったものが、体にくっつく
       const reach = ease((t - 0.3) / 0.9);
       const pull = ease((t - 1.6) / 0.9);

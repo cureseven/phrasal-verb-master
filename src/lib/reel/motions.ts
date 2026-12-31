@@ -4,12 +4,13 @@ import { AMBER, INK, type Painter } from '@/lib/reel/paint';
 
 export const ease = (v: number) => 1 - (1 - Math.max(0, Math.min(1, v))) ** 3;
 
-export type VerbKind = 'look' | 'move' | 'give' | 'grab';
+export type VerbKind = 'look' | 'move' | 'give' | 'keep' | 'grab';
 
 export const verbKind = (verb: string): VerbKind => {
   if (['look', 'see', 'watch'].includes(verb)) return 'look';
   if (['go', 'come', 'run', 'walk', 'move', 'head'].includes(verb)) return 'move';
   if (['give', 'put', 'set', 'send', 'throw', 'hand', 'pass', 'lay'].includes(verb)) return 'give';
+  if (['keep', 'hold'].includes(verb)) return 'keep';
   return 'grab';
 };
 
@@ -18,6 +19,28 @@ export function itemBox(p: Painter, x: number, y: number, label: string, size: n
   const width = Math.max(size * 3, p.width(label, size) + size);
   p.box(x - width / 2, y - size * 1.25, width, size * 2.4, size * 0.35, '#fcd34d');
   p.text(label, x, y + size * 0.55, size);
+}
+
+/** 抱えて、離さない。(x, y) はキャラクターの足もと、scale はその大きさ、u は始まってからの秒 */
+export function hug(p: Painter, x: number, y: number, scale: number, item: string, size: number, u: number) {
+  // キャラクターの絵は、横の半分が 22
+  const half = 22 * scale;
+  const width = Math.max(size * 3, p.width(item, size) + size);
+  // ときどきぎゅっと引き寄せる
+  const squeeze = size * 0.3 * Math.max(0, Math.sin(u * 5));
+  const center = x + half + width / 2 - squeeze;
+  const middle = y - size * 1.4;
+  const right = center + width / 2 - size * 0.2;
+  itemBox(p, center, middle, item, size);
+  // 上と下から腕を回す
+  [-1, 1].forEach((side) => {
+    const hand = middle + side * size;
+    p.stroke(AMBER, size * 0.65, (c) => {
+      c.moveTo(x + half * 0.55, middle + side * size * 1.9);
+      c.quadraticCurveTo(center, middle + side * size * 2.2, right, hand);
+    });
+    p.circle(right, hand, size * 0.55, '#fbbf24');
+  });
 }
 
 /** 動詞そのものの動き。(x, y) はキャラクターの足もと、u は始まってからの秒 */
@@ -34,6 +57,9 @@ export function verbMotion(p: Painter, kind: VerbKind, x: number, y: number, u: 
   } else if (kind === 'give') {
     p.sprite(art.mochi('happy'), x, y, { scale: 3.6 });
     itemBox(p, x + 110 + 220 * k, y - 100, item, 40);
+  } else if (kind === 'keep') {
+    p.sprite(art.mochi('joy'), x, y, { scale: 3.6 });
+    hug(p, x, y, 3.6, item, 40, u);
   } else {
     // 手を伸ばして、手に取る
     const itemX = x + 330 - 150 * k;
