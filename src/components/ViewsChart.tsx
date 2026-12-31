@@ -8,6 +8,8 @@ import { formatViewCount } from '@/lib/viewAnalytics';
 const LABEL_COUNT = 7;
 /** これより区切りが多いときは、点を省いて線だけにする */
 const MAX_DOTS = 31;
+/** グラフの高さ。低い画面（13インチのPCなど）でも、管理画面のトップが1画面に収まるようにする */
+const CHART_HEIGHT = 'h-[clamp(9rem,calc(100dvh-34rem),14rem)]';
 
 /** 線を分けて出すときの1本。counts は区切りの順 */
 export interface ViewLine {
@@ -33,7 +35,7 @@ export function ViewsChart({ buckets, caption, lines }: { buckets: Bucket[]; cap
   return (
     <>
       <div className="mt-4 flex gap-2" aria-hidden="true">
-        <div className="relative h-56 w-8 text-right text-[10px] text-gray-400">
+        <div className={`relative w-8 text-right text-[10px] text-gray-400 ${CHART_HEIGHT}`}>
           {[top, top / 2, 0].map((tick) => (
             <span key={tick} className="absolute right-0 -translate-y-1/2" style={{ top: `${y(tick)}%` }}>
               {tick}
@@ -41,7 +43,7 @@ export function ViewsChart({ buckets, caption, lines }: { buckets: Bucket[]; cap
           ))}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="relative h-56" onPointerLeave={() => setActive(null)}>
+          <div className={`relative ${CHART_HEIGHT}`} onPointerLeave={() => setActive(null)}>
             {[top, top / 2, 0].map((tick) => (
               <div key={tick} className="absolute inset-x-0 border-t border-gray-100" style={{ top: `${y(tick)}%` }} />
             ))}
@@ -117,29 +119,32 @@ export function ViewsChart({ buckets, caption, lines }: { buckets: Bucket[]; cap
         </div>
       </div>
 
-      <table className="sr-only">
-        <caption>{caption}</caption>
-        <thead>
-          <tr>
-            <td />
-            {shown.map((line) => (
-              <th key={line.key} scope="col">
-                {line.name}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {buckets.map((b, i) => (
-            <tr key={b.key}>
-              <th scope="row">{b.name}</th>
+      {/* table は sr-only でも 1px に縮まらず、ページを右と下へ広げるので、箱で包んで隠す */}
+      <div className="sr-only">
+        <table>
+          <caption>{caption}</caption>
+          <thead>
+            <tr>
+              <td />
               {shown.map((line) => (
-                <td key={line.key}>{formatViewCount(line.counts[i])}</td>
+                <th key={line.key} scope="col">
+                  {line.name}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {buckets.map((b, i) => (
+              <tr key={b.key}>
+                <th scope="row">{b.name}</th>
+                {shown.map((line) => (
+                  <td key={line.key}>{formatViewCount(line.counts[i])}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }

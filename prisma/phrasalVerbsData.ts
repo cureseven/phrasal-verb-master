@@ -401,7 +401,7 @@ export const phrasalVerbsData: PhrasalVerbSeed[] = [
     { en: 'The teacher called on a student to answer the question.', ja: '先生は質問に答えるよう生徒を指名した。' },
     { en: 'We may need to call on you for help later.', ja: '後であなたに助けを求めるかもしれません。' },
   ] },
-  { verb: 'keep', particle: 'on', meaningJa: '続け る', examples: [
+  { verb: 'keep', particle: 'on', meaningJa: '続ける', examples: [
     { en: 'Keep on trying and you will succeed.', ja: '続けて挑戦すれば成功するよ。' },
     { en: 'She kept on smiling despite the bad news.', ja: '彼女は悪い知らせにもかかわらず笑顔を続けた。' },
     { en: 'He kept on working late every night that week.', ja: '彼はその週、毎晩遅くまで働き続けた。' },
