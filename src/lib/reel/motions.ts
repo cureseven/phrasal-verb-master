@@ -4,14 +4,16 @@ import { AMBER, INK, type Painter } from '@/lib/reel/paint';
 
 export const ease = (v: number) => 1 - (1 - Math.max(0, Math.min(1, v))) ** 3;
 
-export type VerbKind = 'look' | 'move' | 'give' | 'keep' | 'grab';
+export type VerbKind = 'look' | 'check' | 'move' | 'give' | 'keep' | 'grab' | 'other';
 
 export const verbKind = (verb: string): VerbKind => {
   if (['look', 'see', 'watch'].includes(verb)) return 'look';
   if (['go', 'come', 'run', 'walk', 'move', 'head'].includes(verb)) return 'move';
   if (['give', 'put', 'set', 'send', 'throw', 'hand', 'pass', 'lay'].includes(verb)) return 'give';
   if (['keep', 'hold'].includes(verb)) return 'keep';
-  return 'grab';
+  if (['check', 'find'].includes(verb)) return 'check';
+  if (['take', 'grab', 'pick', 'bring', 'catch', 'pull'].includes(verb)) return 'grab';
+  return 'other';
 };
 
 /** 相手になるものを書いた箱 */
@@ -60,7 +62,19 @@ export function verbMotion(p: Painter, kind: VerbKind, x: number, y: number, u: 
   } else if (kind === 'keep') {
     p.sprite(art.mochi('joy'), x, y, { scale: 3.6 });
     hug(p, x, y, 3.6, item, 40, u);
-  } else {
+  } else if (kind === 'check') {
+    // 虫めがねで、よく見て確かめる
+    const itemX = x + 210;
+    const lens = itemX + 55 * Math.sin(u * 2.5);
+    p.sprite(art.mochi('think'), x, y, { scale: 3.6 });
+    itemBox(p, itemX, y - 90, item, 40);
+    p.stroke(AMBER, 20, (c) => {
+      c.moveTo(lens - 40, y - 50);
+      c.lineTo(lens - 92, y - 4);
+    });
+    p.circle(lens, y - 90, 56, 'rgba(186, 230, 253, 0.4)');
+    p.stroke(AMBER, 14, (c) => c.arc(lens, y - 90, 56, 0, Math.PI * 2));
+  } else if (kind === 'grab') {
     // 手を伸ばして、手に取る
     const itemX = x + 330 - 150 * k;
     p.stroke(AMBER, 26, (c) => {
@@ -70,6 +84,10 @@ export function verbMotion(p: Painter, kind: VerbKind, x: number, y: number, u: 
     p.circle(itemX - 66, y - 100, 24, '#fbbf24');
     p.sprite(art.mochi('happy'), x, y, { scale: 3.6 });
     itemBox(p, itemX + 20, y - 100, item, 40);
+  } else {
+    // 専用の動きがない動詞は、相手の横で元気に跳ねる（「取る」に見えないように手は出さない）
+    p.sprite(art.mochi('joy'), x, y - Math.abs(Math.sin(u * 5)) * 30, { scale: 3.6 });
+    p.pop((u - 0.5) / 0.3, x + 220, y - 90, () => itemBox(p, x + 220, y - 90, item, 40));
   }
 }
 
