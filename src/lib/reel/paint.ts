@@ -109,7 +109,7 @@ export function createPainter(ctx: CanvasRenderingContext2D, images: Map<string,
         ? [...list.slice(0, -1), previous + word]
         : [...list, word];
     }, []);
-    // 読点のあとを優先し、入らないときは助詞のあと、それでも入らなければ語の切れ目で折り返す
+    // 読点のあとを優先し、入らないときは助詞のあと、次に「の」のあと、それでも入らなければ語の切れ目で折り返す
     const cut = (list: string[], after: RegExp) =>
       list
         .reduce<string[][]>(
@@ -125,7 +125,7 @@ export function createPainter(ctx: CanvasRenderingContext2D, images: Map<string,
       const [first, ...rest] = breaks;
       return first ? cut(list, first).flatMap((group) => split(group, rest)) : list;
     };
-    return fill(cut(glued, /[、。！？]$/).flatMap((clause) => split(clause, [/(?:[はをがにでとも]|から|ので)$/])));
+    return fill(cut(glued, /[、。！？]$/).flatMap((clause) => split(clause, [/(?:[はをがにでとも]|から|ので)$/, /の$/])));
   };
 
   const box = (x: number, y: number, w: number, h: number, radius: number, color: string, alpha = 1) => {
